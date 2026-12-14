@@ -78,14 +78,21 @@ main {
 
 .matrix {
   width: 100%;
-  border-collapse: collapse;
+  /* collapse だと隣セルと境界線を共有し、sticky 列の右線が
+     通過するセルと一緒に消えたり隙間から中身が透ける。
+     separate + 「各セルが右と下だけ描く」で全て自分の線にする */
+  border-collapse: separate;
+  border-spacing: 0;
   background: var(--header-bg);
   table-layout: auto;
   min-width: 100%;
 }
 
 .matrix th, .matrix td {
-  border: 1px solid var(--border);
+  /* 右と下だけ。上は thead の border-bottom / 左は first-child の
+     border-left が担う (separate で二重線にならないための役割分担) */
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
   padding: 0.5rem 0.6rem;
   text-align: center;
   vertical-align: middle;
@@ -97,7 +104,7 @@ main {
 }
 
 .table-wrap { border: none; }
-.table-wrap .matrix { border: 1px solid var(--border); }
+/* セル個別の線で外周は構成済み。matrix 自体の外枠は二重線になるので付けない */
 
 /* 表現名列は横スクロール時に左に固定。
    右端に太めの境界線 + うっすら影を入れ、
@@ -110,6 +117,7 @@ main {
   background: var(--header-bg) padding-box;
   z-index: 1;
   min-width: 12rem;
+  border-left: 1px solid var(--border);
   border-right: 2px solid var(--border);
   box-shadow: 6px 0 8px -6px rgba(0, 0, 0, 0.25);
 }
@@ -118,11 +126,11 @@ main {
   z-index: 3;
 }
 
-/* detail 行の1列目は全幅セルなので固定と区切り線を解除 */
+/* detail 行の1列目は全幅セルなので固定と太い区切り線を解除 */
 .matrix tr.detail-row td:first-child {
   position: static;
   max-width: none;
-  border-right: none;
+  border-right: 1px solid var(--border);
   box-shadow: none;
 }
 
@@ -132,6 +140,7 @@ main {
       ページ最下部で wrap 上端が画面外に出るとヘッダも見切れるため) */
   position: relative;
   background: var(--header-bg) padding-box;
+  border-top: 1px solid var(--border);
   z-index: 2;
   font-size: 0.85rem;
 }
