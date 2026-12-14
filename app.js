@@ -173,20 +173,17 @@ function createDetailRow(expr, lang) {
 
   // 表現の説明は1列目ホバーのツールチップに移動したので、
   // ここには言語ごとの可変部分だけを出す
-  const card = document.createElement("div");
-  card.className = "lang-card single";
-
-  const cardHeader = document.createElement("div");
-  cardHeader.className = "lang-card-header";
-  cardHeader.innerHTML =
-    `<span class="lang-card-name">${escapeHtml(lang.name)}</span>` +
+  const head = document.createElement("div");
+  head.className = "lang-detail-head";
+  head.innerHTML =
+    `${escapeHtml(lang.name)}` +
     `<span class="badge ${entry.status}">${st.mark} ${st.label}</span>`;
-  card.appendChild(cardHeader);
+  inner.appendChild(head);
 
   const note = document.createElement("p");
   note.className = "note";
   note.textContent = entry.note;
-  card.appendChild(note);
+  inner.appendChild(note);
 
   if (entry.code) {
     const pre = document.createElement("pre");
@@ -203,10 +200,9 @@ function createDetailRow(expr, lang) {
       }
     }
     pre.appendChild(code);
-    card.appendChild(pre);
+    inner.appendChild(pre);
   }
 
-  inner.appendChild(card);
   td.appendChild(inner);
   tr.appendChild(td);
   return tr;

@@ -181,42 +181,21 @@ tr.detail-row > td {
   border-left: 3px solid var(--accent);
 }
 
-.detail-desc {
-  max-width: 60rem;
-  margin: 0 0 1.25rem;
-}
-
-.lang-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(26rem, 1fr));
-  gap: 1rem;
-}
-
-@media (max-width: 600px) {
-  .lang-cards { grid-template-columns: 1fr; }
-}
-
-.lang-card {
-  background: var(--header-bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.lang-card-header {
+/* 言語ごとの詳細は囲いのカードではなくフラットに:
+   言語名 + バッジ → ノート → コード、の順に読む */
+.lang-detail-head {
+  font-size: 1.05rem;
+  font-weight: 600;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
-  border-bottom: 1px solid var(--border);
-  font-weight: 600;
+  gap: 0.6rem;
+  margin-bottom: 0.5rem;
 }
 
-.lang-card-header .badge {
-  margin-left: auto;
-  font-size: 0.72rem;
+.lang-detail-head .badge {
+  font-size: 0.75rem;
   font-weight: 600;
-  padding: 0.1rem 0.5rem;
+  padding: 0.1rem 0.55rem;
   border-radius: 999px;
   border: 1px solid currentColor;
 }
@@ -225,28 +204,30 @@ tr.detail-row > td {
 .badge.partial { color: var(--partial); }
 .badge.no { color: var(--no); }
 
-.lang-card .note {
-  margin: 0;
-  padding: 0.6rem 0.75rem;
-  font-size: 0.85rem;
+.detail-inner .note {
+  margin: 0 0 0.9rem;
+  font-size: 0.88rem;
   color: var(--muted);
+  max-width: 56rem;
 }
 
-.lang-card pre {
+.detail-inner pre {
   margin: 0;
   padding: 0.75rem;
   background: var(--code-bg);
+  border-radius: 8px;
   overflow-x: auto;
   font-size: 0.8rem;
   line-height: 1.5;
+  max-width: 56rem;
 }
 
-.lang-card pre code {
+.detail-inner pre code {
   font-family: "SF Mono", Menlo, Consolas, "Courier New", monospace;
 }
 
-/* hljs テーマの背景色はカード側の背景と二重になるので消す */
-.lang-card pre code.hljs {
+/* hljs テーマの背景色はこちら側の背景と二重になるので消す */
+.detail-inner pre code.hljs {
   background: transparent;
   padding: 0;
 }
@@ -270,22 +251,6 @@ td.status-cell:hover {
 td.status-cell.active {
   background: color-mix(in srgb, var(--accent) 18%, transparent);
   box-shadow: inset 0 0 0 2px var(--accent);
-}
-
-.lang-card-header .lang-card-name {
-  font-size: 1rem;
-}
-
-.lang-card-header .badge {
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 0.1rem 0.55rem;
-  border-radius: 999px;
-  border: 1px solid currentColor;
-}
-
-.lang-card.single {
-  max-width: 56rem;
 }
 
 .hint {
