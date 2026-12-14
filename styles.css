@@ -272,45 +272,6 @@ td.status-cell.active {
   box-shadow: inset 0 0 0 2px var(--accent);
 }
 
-/* 表現の説明部分は全言語で共通の固定コンテンツ。
-   可変の言語カードと分けるため、薄い囲い + 控えめな文字にする */
-.expr-fixed {
-  border: 1px dashed var(--border);
-  border-radius: 8px;
-  padding: 0.6rem 0.9rem;
-  margin-bottom: 1.1rem;
-  background: color-mix(in srgb, var(--header-bg) 60%, transparent);
-}
-
-.expr-fixed-title {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  margin-bottom: 0.3rem;
-}
-
-.fixed-tag {
-  flex: none;
-  font-size: 0.68rem;
-  font-weight: 600;
-  color: var(--muted);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 0.05rem 0.5rem;
-  white-space: nowrap;
-}
-
-.expr-fixed-name {
-  font-weight: 600;
-  font-size: 0.95rem;
-}
-
-.expr-fixed .detail-desc {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-
 .lang-card-header .lang-card-name {
   font-size: 1rem;
 }
@@ -368,4 +329,33 @@ td.status-cell.active {
   border-color: var(--accent);
   color: var(--accent);
   font-weight: 600;
+}
+
+/* 表現説明ツールチップ (1列目ホバー) */
+.expr-tooltip {
+  position: fixed;
+  z-index: 50;
+  background: var(--header-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  padding: 0.7rem 0.9rem;
+  font-size: 0.85rem;
+  max-width: 480px;
+  pointer-events: none;
+}
+
+.expr-tooltip-title {
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.expr-tooltip p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+td.expr-cell {
+  cursor: help;
 }

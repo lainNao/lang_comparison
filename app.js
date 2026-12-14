@@ -107,6 +107,13 @@ function buildBody() {
     exprCell.innerHTML =
       `<span class="expr-title">${escapeHtml(expr.title)}</span>` +
       `<span class="expr-sub">${escapeHtml(expr.subtitle)}</span>`;
+    exprCell.addEventListener("mouseenter", () => showExprTooltip(expr, exprCell));
+    exprCell.addEventListener("mouseleave", () => hideExprTooltip());
+    // タッチ端末向け: タップで表示をピン留め/解除できるようにする
+    exprCell.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      toggleExprTooltipPin(expr, exprCell);
+    });
     row.appendChild(exprCell);
 
     for (const lang of LANG_ORDER) {
@@ -164,26 +171,8 @@ function createDetailRow(expr, lang) {
   const inner = document.createElement("div");
   inner.className = "detail-inner";
 
-  // 表現の説明はどのセルを開いても同じ固定コンテンツ。
-  // 言語別の部分と視覚的に分離し「共通の参照情報」であることを表す
-  const fixed = document.createElement("div");
-  fixed.className = "expr-fixed";
-
-  const fixedTitle = document.createElement("div");
-  fixedTitle.className = "expr-fixed-title";
-  fixedTitle.innerHTML =
-    `<span class="fixed-tag">全言語共通</span>` +
-    `<span class="expr-fixed-name">${escapeHtml(expr.title)}</span>`;
-  fixed.appendChild(fixedTitle);
-
-  const desc = document.createElement("p");
-  desc.className = "detail-desc";
-  desc.textContent = expr.description;
-  fixed.appendChild(desc);
-  inner.appendChild(fixed);
-
-  // ここから下は言語ごとに変わる可変部分。
-  // 言語名とステータスはコード例のすぐ上 (カードのヘッダ) に置く
+  // 表現の説明は1列目ホバーのツールチップに移動したので、
+  // ここには言語ごとの可変部分だけを出す
   const card = document.createElement("div");
   card.className = "lang-card single";
 
@@ -248,6 +237,57 @@ function initFeedbackLink() {
     a.style.textDecoration = "none";
   }
 }
+
+// ---- 表現説明ツールチップ (1列目ホバー/タップで表示) ----
+// テーブルは overflow-x: auto でクリップされるため、
+// body 直下に fixed 配置した1要素を使い回す
+const exprTooltip = document.createElement("div");
+exprTooltip.className = "expr-tooltip";
+exprTooltip.hidden = true;
+document.body.appendChild(exprTooltip);
+
+let pinnedTooltipCell = null; // タップでピン留め中のセル
+
+function showExprTooltip(expr, cell) {
+  exprTooltip.innerHTML =
+    `<div class="expr-tooltip-title">${escapeHtml(expr.title)}</div>` +
+    `<p>${escapeHtml(expr.description)}</p>`;
+  exprTooltip.hidden = false;
+
+  const rect = cell.getBoundingClientRect();
+  const margin = 8;
+  const width = Math.min(480, window.innerWidth - margin * 2);
+  exprTooltip.style.width = width + "px";
+  let left = Math.max(margin, Math.min(rect.left, window.innerWidth - width - margin));
+  exprTooltip.style.left = left + "px";
+  // 下に収まらなければ上にフリップ
+  let top = rect.bottom + 6;
+  if (top + exprTooltip.offsetHeight > window.innerHeight - margin) {
+    top = rect.top - exprTooltip.offsetHeight - 6;
+  }
+  exprTooltip.style.top = Math.max(margin, top) + "px";
+}
+
+function hideExprTooltip(force = false) {
+  if (!force && pinnedTooltipCell) return; // ピン留め中はホバーアウトで消えない
+  exprTooltip.hidden = true;
+}
+
+function toggleExprTooltipPin(expr, cell) {
+  if (pinnedTooltipCell === cell) {
+    pinnedTooltipCell = null;
+    hideExprTooltip(true);
+    return;
+  }
+  pinnedTooltipCell = cell;
+  showExprTooltip(expr, cell);
+}
+
+// スクロールしたらセルとの位置関係が崩れるので消す
+document.addEventListener("scroll", () => {
+  pinnedTooltipCell = null;
+  hideExprTooltip(true);
+}, true);
 
 function renderTable() {
   closeDetail();
