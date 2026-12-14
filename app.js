@@ -124,13 +124,11 @@ function buildBody() {
     exprCell.className = "expr-cell";
     exprCell.innerHTML =
       `<span class="expr-title">${escapeHtml(expr.title)}</span>` +
-      `<span class="expr-sub">${escapeHtml(expr.subtitle)}</span>`;
-    exprCell.addEventListener("mouseenter", () => showExprTooltip(expr, exprCell));
-    exprCell.addEventListener("mouseleave", () => hideExprTooltip());
-    // タッチ端末向け: タップで表示をピン留め/解除できるようにする
-    exprCell.addEventListener("click", (ev) => {
+      `<span class="expr-sub">${escapeHtml(expr.subtitle)}</span>` +
+      `<button class="expr-info-btn" aria-label="${escapeHtml(expr.title)} の説明" title="表現の説明">?</button>`;
+    exprCell.querySelector(".expr-info-btn").addEventListener("click", (ev) => {
       ev.stopPropagation();
-      toggleExprTooltipPin(expr, exprCell);
+      toggleExprTooltipPin(expr, exprCell, ev.currentTarget);
     });
     row.appendChild(exprCell);
 
@@ -254,7 +252,7 @@ function initFeedbackLink() {
   }
 }
 
-// ---- 表現説明ツールチップ (1列目ホバー/タップで表示) ----
+// ---- 表現説明ツールチップ (1列目の ? アイコンをクリックで開閉) ----
 // テーブルは overflow-x: auto でクリップされるため、
 // body 直下に fixed 配置した1要素を使い回す
 const exprTooltip = document.createElement("div");
@@ -262,7 +260,7 @@ exprTooltip.className = "expr-tooltip";
 exprTooltip.hidden = true;
 document.body.appendChild(exprTooltip);
 
-let pinnedTooltipCell = null; // タップでピン留め中のセル
+let pinnedTooltipCell = null; // ツールチップを開いているセル
 
 function showExprTooltip(expr, cell) {
   exprTooltip.innerHTML =
@@ -285,11 +283,14 @@ function showExprTooltip(expr, cell) {
 }
 
 function hideExprTooltip(force = false) {
-  if (!force && pinnedTooltipCell) return; // ピン留め中はホバーアウトで消えない
+  if (!force && pinnedTooltipCell) return;
   exprTooltip.hidden = true;
+  document
+    .querySelectorAll(".expr-info-btn.active")
+    .forEach((b) => b.classList.remove("active"));
 }
 
-function toggleExprTooltipPin(expr, cell) {
+function toggleExprTooltipPin(expr, cell, btn) {
   if (pinnedTooltipCell === cell) {
     pinnedTooltipCell = null;
     hideExprTooltip(true);
@@ -297,7 +298,19 @@ function toggleExprTooltipPin(expr, cell) {
   }
   pinnedTooltipCell = cell;
   showExprTooltip(expr, cell);
+  document
+    .querySelectorAll(".expr-info-btn.active")
+    .forEach((b) => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
 }
+
+// ツールチップ以外をクリックしたら閉じる (? アイコンは stopPropagation 済み)
+document.addEventListener("click", () => {
+  if (pinnedTooltipCell) {
+    pinnedTooltipCell = null;
+    hideExprTooltip(true);
+  }
+});
 
 // スクロールしたらセルとの位置関係が崩れるので消す
 document.addEventListener("scroll", () => {

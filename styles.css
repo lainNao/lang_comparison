@@ -40,7 +40,6 @@ body {
   padding: 1.75rem 1.5rem 1rem;
   max-width: 1400px;
   margin: 0 auto;
-  border-bottom: 1px solid var(--border);
 }
 
 .site-header h1 {
@@ -49,13 +48,6 @@ body {
   letter-spacing: 0.01em;
 }
 
-.title-marks {
-  font-size: 0.6em;
-  vertical-align: middle;
-  letter-spacing: 0.15em;
-  margin-left: 0.4em;
-  opacity: 0.9;
-}
 
 .tagline {
   margin: 0;
@@ -282,8 +274,8 @@ td.status-cell.active {
 
 .hint {
   color: var(--muted);
-  font-size: 0.85rem;
-  margin-top: 0.75rem;
+  font-size: 0.82rem;
+  margin: 1.4rem 0 0.3rem;
 }
 
 .site-footer {
@@ -327,10 +319,10 @@ td.status-cell.active {
 .expr-tooltip {
   position: fixed;
   z-index: 50;
-  background: var(--header-bg);
-  border: 1px solid var(--border);
+  background: var(--code-bg);
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border));
   border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
   padding: 0.7rem 0.9rem;
   font-size: 0.85rem;
   max-width: 480px;
@@ -349,7 +341,31 @@ td.status-cell.active {
 }
 
 td.expr-cell {
-  cursor: help;
+  position: relative;
+}
+
+/* 1列目セル右上の「?」アイコン。クリックで表現説明を開閉する */
+.expr-info-btn {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  width: 1.15rem;
+  height: 1.15rem;
+  padding: 0;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.75;
+}
+.expr-info-btn:hover,
+.expr-info-btn.active {
+  color: var(--accent);
+  border-color: var(--accent);
+  opacity: 1;
 }
 
 /* スクロール連動アニメーション (scroll-driven animations) 対応ブラウザでは、
