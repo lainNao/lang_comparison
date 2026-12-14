@@ -27,6 +27,36 @@ const SORTED_EXPRESSIONS = [...EXPRESSIONS].sort((a, b) => exprScore(b) - exprSc
 // 現在開いている詳細: { exprId, langId } or null
 let openCell = null;
 
+// highlight.js の言語名への対応。
+// 文法定義がないマイナー言語は構文が近い言語で近似ハイライトにする
+const HLJS_LANG = {
+  typescript: "typescript",
+  rust: "rust",
+  go: "go",
+  csharp: "csharp",
+  cpp: "cpp",
+  swift: "swift",
+  java: "java",
+  kotlin: "kotlin",
+  scala: "scala",
+  moonbit: "rust",     // 近似 (moonbit の文法定義は無い)
+  php: "php",
+  haskell: "haskell",
+  fsharp: "fsharp",
+  ocaml: "ocaml",
+  python: "python",
+  ruby: "ruby",
+  c: "c",
+  julia: "julia",
+  elixir: "elixir",
+  clojure: "clojure",
+  dart: "dart",
+  zig: "c",          // 近似 (zig の文法定義は CDN 配布に無い)
+  idris: "haskell",    // 近似
+  agda: "haskell",     // 近似
+  lean: "haskell",     // 近似
+};
+
 function buildHeader() {
   const thead = document.querySelector("#matrix thead");
   const tr = document.createElement("tr");
@@ -133,7 +163,17 @@ function createDetailRow(expr, lang) {
   if (entry.code) {
     const pre = document.createElement("pre");
     const code = document.createElement("code");
+    const hljsLang = HLJS_LANG[lang.id];
+    if (hljsLang) code.className = `language-${hljsLang}`;
     code.textContent = entry.code;
+    if (window.hljs && hljsLang) {
+      // textContent 設定後にハイライト。失敗しても平文のまま残るよう握り潰す
+      try {
+        hljs.highlightElement(code);
+      } catch (e) {
+        console.warn("highlight failed:", lang.id, e);
+      }
+    }
     pre.appendChild(code);
     card.appendChild(pre);
   }

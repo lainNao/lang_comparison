@@ -236,6 +236,12 @@ tr.detail-row > td {
   font-family: "SF Mono", Menlo, Consolas, "Courier New", monospace;
 }
 
+/* hljs テーマの背景色はカード側の背景と二重になるので消す */
+.lang-card pre code.hljs {
+  background: transparent;
+  padding: 0;
+}
+
 .lang-version {
   font-weight: 400;
   font-size: 0.72rem;
