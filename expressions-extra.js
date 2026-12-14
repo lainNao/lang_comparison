@@ -9247,3 +9247,4425 @@ EXPRESSIONS.push({
     }
   }
 });
+
+EXPRESSIONS.push({
+  "id": "unsigned-integers",
+  "title": "符号なし整数型",
+  "subtitle": "u8 / u32 / usize を区別するか",
+  "description": "負数を取らない整数型を型として持つか。u8〜u64、usize のような区別があるとメモリレイアウトと値域が型で表せる。Java は byte すら符号つき。",
+  "entries": {
+    "typescript": {
+      "status": "no",
+      "note": "number のみ。符号なし整数型はない。",
+      "code": "const x = 255;  // number\nnew Uint8Array(4)  // 型ではなくクラス"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "u8/u16/u32/u64/u128/usize が独立した型。",
+      "code": "let a: u8 = 255;\nlet b: u64 = 1_000_000;"
+    },
+    "go": {
+      "status": "yes",
+      "note": "uint8〜uint64/uintptr。",
+      "code": "var a uint8 = 255\nvar b uint64 = 1_000_000"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "byte/ushort/uint/ulong/nuint。",
+      "code": "uint a = 255;\nulong b = 1_000_000;\nuintptr p = 0;"
+    },
+    "cpp": {
+      "status": "yes",
+      "note": "unsigned int/uint8_t/size_t 等。",
+      "code": "unsigned int a = 255;\nuint8_t b = 0xff;\nsize_t n = 100;"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "UInt8〜UInt64/UInt。",
+      "code": "let a: UInt8 = 255\nlet b: UInt64 = 1_000_000"
+    },
+    "java": {
+      "status": "no",
+      "note": "全て符号つき。Byte.compareUnsigned 等の対症療法。",
+      "code": "byte b = (byte) 255;        // -1 になる\nint u = Byte.toUnsignedInt(b);"
+    },
+    "kotlin": {
+      "status": "partial",
+      "note": "UByte/UInt 等は experimental 的立ち位置。",
+      "code": "val a: UByte = 255u\nval b: UInt = 1_000_000u"
+    },
+    "scala": {
+      "status": "no",
+      "note": "符号つきのみ。",
+      "code": "// Byte/Int/Long は全て符号つき"
+    },
+    "moonbit": {
+      "status": "yes",
+      "note": "UInt/UInt16/UInt64/Byte。",
+      "code": "let a : UInt = 255\nlet b : Byte = 0xff"
+    },
+    "php": {
+      "status": "no",
+      "note": "int のみ。",
+      "code": "$x = 255;  // 符号つき"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "Word8〜Word64。",
+      "code": "import Data.Word\na = 255 :: Word8"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "byte/uint16/uint32/uint64/unativeint。",
+      "code": "let a: byte = 255uy\nlet b: uint64 = 1_000_000UL"
+    },
+    "ocaml": {
+      "status": "no",
+      "note": "int のみ (符号つき)。",
+      "code": "(* Uint モジュールは無い *)"
+    },
+    "python": {
+      "status": "no",
+      "note": "int は任意精度で符号つきのみ。",
+      "code": "x = 255  # 負にもなれる"
+    },
+    "ruby": {
+      "status": "no",
+      "note": "Integer のみ。",
+      "code": "x = 255"
+    },
+    "c": {
+      "status": "yes",
+      "note": "unsigned char〜unsigned long long/size_t。",
+      "code": "unsigned int a = 255;\nuint8_t b = 0xff;\nsize_t n = 100;"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "UInt8〜UInt128/UInt。",
+      "code": "a = 0xff            # UInt8\nb = UInt64(1_000_000)"
+    },
+    "elixir": {
+      "status": "no",
+      "note": "integer は任意精度符号つき。",
+      "code": "x = 255"
+    },
+    "clojure": {
+      "status": "no",
+      "note": "long のみ。",
+      "code": "(def x 255)"
+    },
+    "dart": {
+      "status": "no",
+      "note": "int のみ (Uint8List 等はバッファ)。",
+      "code": "var x = 255;"
+    },
+    "zig": {
+      "status": "yes",
+      "note": "u1〜u65535 の任意幅 + usize。",
+      "code": "const a: u8 = 255;\nconst b: u7 = 100;   // 任意のビット幅"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "Bits8/16/32/64 + Fin。",
+      "code": "a : Bits8\na = 255"
+    },
+    "agda": {
+      "status": "partial",
+      "note": "Nat は自然数だが有限幅ではない。",
+      "code": "open import Data.Nat\na : Nat\na = 255"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "UInt8〜UInt64/USize。",
+      "code": "def a : UInt8 := 255\ndef b : UInt64 := 1_000_000"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "function-overloading",
+  "title": "関数オーバーロード",
+  "subtitle": "同名で引数の型が違う関数を持つ",
+  "description": "同じ名前で引数の型・個数が違う定義を複数持てるか。`f(int)` と `f(string)`。動的言語は「引数を調べて自分で分岐」で代用する。",
+  "entries": {
+    "typescript": {
+      "status": "yes",
+      "note": "オーバーロードシグネチャ (宣言のみ)。",
+      "code": "function f(x: number): void;\nfunction f(x: string): void;\nfunction f(x: unknown) {}"
+    },
+    "rust": {
+      "status": "no",
+      "note": "不可。trait で似たことをする。",
+      "code": "fn f(x: i32) {}\n// fn f(x: &str) {}  // エラー"
+    },
+    "go": {
+      "status": "no",
+      "note": "不可。",
+      "code": "// f(int) と f(string) は別名にする"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "型・個数・ref で区別できる。",
+      "code": "void F(int x) {}\nvoid F(string x) {}\nvoid F(int x, int y) {}"
+    },
+    "cpp": {
+      "status": "yes",
+      "note": "強力。ADL も効く。",
+      "code": "void f(int) {}\nvoid f(const std::string&) {}\nvoid f(double, int = 0) {}"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "引数ラベルも含めて区別。",
+      "code": "func f(x: Int) {}\nfunc f(x: String) {}\nfunc f(x: Int, y: Int) {}"
+    },
+    "java": {
+      "status": "yes",
+      "note": "型・個数で区別。",
+      "code": "void f(int x) {}\nvoid f(String x) {}"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "型・個数で区別。",
+      "code": "fun f(x: Int) {}\nfun f(x: String) {}"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "型で区別 (デフォルト引数との組み合わせ注意)。",
+      "code": "def f(x: Int) = x\ndef f(x: String) = x"
+    },
+    "moonbit": {
+      "status": "partial",
+      "note": "同名メソッドは trait 経由。自由関数の overload なし。",
+      "code": "// trait Show にまとめる"
+    },
+    "php": {
+      "status": "no",
+      "note": "不可。引数を調べて自分で分岐。",
+      "code": "function f($x) {\n    if (is_int($x)) { ... }\n    if (is_string($x)) { ... }\n}"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "同名関数は持てない。typeclass で似たことをする。",
+      "code": "class F a where f :: a -> String\ninstance F Int where f = show\ninstance F String where f = id"
+    },
+    "fsharp": {
+      "status": "partial",
+      "note": "モジュール関数は不可。メソッドはオーバーロード可。",
+      "code": "type T() =\n    static member F(x: int) = 1\n    static member F(x: string) = 2"
+    },
+    "ocaml": {
+      "status": "no",
+      "note": "不可。",
+      "code": "-- f : int -> .. と f : string -> .. は同居不可"
+    },
+    "python": {
+      "status": "no",
+      "note": "不可。引数の型を調べる。",
+      "code": "def f(x):\n    if isinstance(x, int): ...\n    if isinstance(x, str): ..."
+    },
+    "ruby": {
+      "status": "no",
+      "note": "不可。可変長引数で受けて分岐。",
+      "code": "def f(x)\n  case x\n  when Integer then ...\n  when String then ...\n  end\nend"
+    },
+    "c": {
+      "status": "partial",
+      "note": "_Generic マクロで擬似オーバーロード (C11+)。",
+      "code": "#define f(X) _Generic((X), int: f_int, char*: f_str)(X)\nint f_int(int);\nint f_str(char*);"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "多重ディスパッチがそのもの。全引数で区別。",
+      "code": "f(x::Int) = 1\nf(x::String) = 2\nf(x, y) = 3"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "関数 head / ガードで区別 (マルチプルクローズ)。",
+      "code": "def f(x) when is_integer(x), do: :int\ndef f(x) when is_binary(x), do: :str"
+    },
+    "clojure": {
+      "status": "partial",
+      "note": "arity でのみ区別可能。型での分岐は defmulti。",
+      "code": "(defn f ([x] ...) ([x y] ...))\n(defmulti g type)"
+    },
+    "dart": {
+      "status": "no",
+      "note": "不可。",
+      "code": "void f(int x) {}\n// void f(String x) {}  // エラー"
+    },
+    "zig": {
+      "status": "no",
+      "note": "不可。anytype 引数で1関数で受ける。",
+      "code": "fn f(x: anytype) void {\n    _ = x;\n}"
+    },
+    "idris": {
+      "status": "partial",
+      "note": "同名関数は持てない。interface で。",
+      "code": "interface F a where f : a -> String"
+    },
+    "agda": {
+      "status": "no",
+      "note": "同名定義は持てない。",
+      "code": "-- instance で振り分け"
+    },
+    "lean": {
+      "status": "no",
+      "note": "同名定義は持てない。typeclass で。",
+      "code": "class F (a : Type) where f : a → String"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "partial-application",
+  "title": "部分適用・カリー化",
+  "subtitle": "f(a)(b) で一部だけ適用する",
+  "description": "複数引数関数に一部の引数だけ渡して新しい関数を得る。カリー化された言語 (Haskell/OCaml/F#/Scala3) では自然にできる。カリー化されない言語では `bind`/`partial` で代用。",
+  "entries": {
+    "typescript": {
+      "status": "partial",
+      "note": "bind/partial アプリで。カリー化は手動。",
+      "code": "const add = (a: number) => (b: number) => a + b;\nconst add5 = add(5);\nadd5(3);"
+    },
+    "rust": {
+      "status": "no",
+      "note": "カリー化されない。クロージャで包む。",
+      "code": "let add = |a| move |b| a + b;\nlet add5 = add(5);"
+    },
+    "go": {
+      "status": "no",
+      "note": "カリー化されない。",
+      "code": "add := func(a int) func(int) int {\n    return func(b int) int { return a + b }\n}\nadd5 := add(5)"
+    },
+    "csharp": {
+      "status": "partial",
+      "note": "Func 連鎖で書けるが不格好。",
+      "code": "Func<int,Func<int,int>> add = a => b => a + b;\nvar add5 = add(5);"
+    },
+    "cpp": {
+      "status": "partial",
+      "note": "std::bind/lambda/curry ヘルパ。",
+      "code": "auto add5 = [a = 5](int b){ return a + b; };\nauto p = std::bind(add, 5, std::placeholders::_1);"
+    },
+    "swift": {
+      "status": "partial",
+      "note": "関数型を入れ子にして手動で。",
+      "code": "func add(_ a: Int) -> (Int) -> Int {\n    { b in a + b }\n}\nlet add5 = add(5)"
+    },
+    "java": {
+      "status": "partial",
+      "note": "Function 入れ子で手動。",
+      "code": "Function<Integer,Function<Integer,Integer>> add =\n    a -> b -> a + b;\nvar add5 = add.apply(5);"
+    },
+    "kotlin": {
+      "status": "partial",
+      "note": "関数型の入れ子で手動。",
+      "code": "val add: (Int) -> (Int) -> Int = { a -> { b -> a + b } }\nval add5 = add(5)"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "カリー化と _ で部分適用が第一級。",
+      "code": "def add(a: Int)(b: Int) = a + b\nval add5 = add(5)\nval inc = (a: Int, b: Int) => _ + _"
+    },
+    "moonbit": {
+      "status": "partial",
+      "note": "fn で包む。",
+      "code": "fn add5(b : Int) -> Int { add(5, b) }"
+    },
+    "php": {
+      "status": "partial",
+      "note": "Closure::fromCallable + 手動カリー化。",
+      "code": "$add = fn(int $a) => fn(int $b) => $a + $b;\n$add5 = $add(5);"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "全関数がカリー化されている。",
+      "code": "add a b = a + b\nadd5 = add 5\ninc = (+1)"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "全関数がカリー化されている。",
+      "code": "let add a b = a + b\nlet add5 = add 5"
+    },
+    "ocaml": {
+      "status": "yes",
+      "note": "全関数がカリー化されている。",
+      "code": "let add a b = a + b\nlet add5 = add 5"
+    },
+    "python": {
+      "status": "partial",
+      "note": "functools.partial で。",
+      "code": "from functools import partial\nadd5 = partial(add, 5)\nadd5(3)"
+    },
+    "ruby": {
+      "status": "partial",
+      "note": "Method#curry / proc curry。",
+      "code": "add = ->(a, b) { a + b }.curry\nadd5 = add.(5)"
+    },
+    "c": {
+      "status": "no",
+      "note": "関数ポインタのみ。",
+      "code": "/* 引数を包んだ構造体を渡す */"
+    },
+    "julia": {
+      "status": "partial",
+      "note": "Base.Fix1/Fix2 や anonymous で。",
+      "code": "add5 = Base.Fix1(add, 5)\nadd5 = x -> add(5, x)"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "カリー化 + 部分適用。",
+      "code": "add = &+/2\nadd5 = &(add.(5, &1))\nadd5.(3)"
+    },
+    "clojure": {
+      "status": "partial",
+      "note": "partial で。",
+      "code": "(def add5 (partial + 5))\n(add5 3)"
+    },
+    "dart": {
+      "status": "partial",
+      "note": "手動カリー化。",
+      "code": "int Function(int) add(int a) => (b) => a + b;\nvar add5 = add(5);"
+    },
+    "zig": {
+      "status": "no",
+      "note": "なし。",
+      "code": "fn add5(b: i32) i32 { return add(5, b); }"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "全関数がカリー化。",
+      "code": "add : Int -> Int -> Int\nadd a b = a + b\nadd5 = add 5"
+    },
+    "agda": {
+      "status": "yes",
+      "note": "全関数がカリー化。",
+      "code": "add : Nat → Nat → Nat\nadd a b = a + b\nadd5 = add 5"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "全関数がカリー化。",
+      "code": "def add (a b : Int) := a + b\ndef add5 := add 5"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "spread-rest",
+  "title": "スプレッド・rest",
+  "subtitle": "...args で展開・残りを受ける",
+  "description": "`f(...list)` でリストを引数に展開、または `let [a, ...rest]` で残りを受け取る構文。パターンマッチ系言語では cons パターンがこれに相当。",
+  "entries": {
+    "typescript": {
+      "status": "yes",
+      "note": "...spread / ...rest。",
+      "code": "const a = [...xs, 4];\nconst [h, ...rest] = list;\nf(...args);"
+    },
+    "rust": {
+      "status": "partial",
+      "note": "配列/構造体の .. rest。汎用展開はない。",
+      "code": "let [a, rest @ ..] = arr;\nlet p2 = Point { x: 5, ..p1 };"
+    },
+    "go": {
+      "status": "partial",
+      "note": "... で variadic 展開。代入 rest は無い。",
+      "code": "f(xs...)\ns := append([]int{1}, rest...)"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": ".. slice / .. で spread (C#12)。",
+      "code": "int[] a = [..xs, 4];\nparams int[] rest = args;"
+    },
+    "cpp": {
+      "status": "partial",
+      "note": "パック展開 ... はテンプレートのみ。",
+      "code": "template<class... A>\nvoid f(A... a) {}\nf(1,2,3);"
+    },
+    "swift": {
+      "status": "partial",
+      "note": "rest パターンはタプル/enum のみ。配列展開は variadic。",
+      "code": "let (h, rest) = (arr[0], arr.dropFirst())\nfunc f(_ xs: Int...) {}"
+    },
+    "java": {
+      "status": "no",
+      "note": "なし。",
+      "code": "// varargs で受けるのみ"
+    },
+    "kotlin": {
+      "status": "partial",
+      "note": "* スプレッド (配列のみ) + vararg。",
+      "code": "f(*array)\nval (a, b) = list  // componentN"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "_* 展開 + case の rest パターン。",
+      "code": "case head :: rest =>\nval all = xs ++ ys\ncase Array(h, rest*) =>"
+    },
+    "moonbit": {
+      "status": "partial",
+      "note": ".. で rest 風。",
+      "code": "match xs {\n  [h, ..rest] =>\n}"
+    },
+    "php": {
+      "status": "yes",
+      "note": "...spread + ...rest。",
+      "code": "f(...$args);\n[$h, ...$rest] = $list;\n$a = [...$xs, 4];"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "x:xs パターンが rest。展開構文はない。",
+      "code": "case xs of\n    h : rest -> ..."
+    },
+    "fsharp": {
+      "status": "partial",
+      "note": "| h :: rest パターン。",
+      "code": "match xs with\n| h :: rest -> ..."
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "h :: rest パターン。",
+      "code": "match xs with\n| h :: rest -> ..."
+    },
+    "python": {
+      "status": "yes",
+      "note": "*args / **kwargs / *rest 代入。",
+      "code": "a, *rest = [1,2,3]\nf(*args, **kwargs)\nb = [*xs, 4]"
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "*splat。",
+      "code": "a, *rest = [1,2,3]\nf(*args)\nb = [*xs, 4]"
+    },
+    "c": {
+      "status": "no",
+      "note": "なし。",
+      "code": "/* memcpy で結合 */"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "... splatting。",
+      "code": "a, rest... = [1,2,3]\nf(args...)\nb = [xs..., 4]"
+    },
+    "elixir": {
+      "status": "partial",
+      "note": "[h | rest] パターン。",
+      "code": "[h | rest] = [1,2,3]"
+    },
+    "clojure": {
+      "status": "yes",
+      "note": "& rest / apply。",
+      "code": "(let [[h & rest] xs] ...)\n(apply f args)"
+    },
+    "dart": {
+      "status": "yes",
+      "note": "...spread + ...rest 代入。",
+      "code": "var a = [...xs, 4];\nvar [h, ...rest] = list;"
+    },
+    "zig": {
+      "status": "partial",
+      "note": "args の tuple 展開は @call/comptime のみ。",
+      "code": "// 実行時 spread はない"
+    },
+    "idris": {
+      "status": "partial",
+      "note": "x :: xs パターン。",
+      "code": "case xs of\n    h :: rest => ..."
+    },
+    "agda": {
+      "status": "partial",
+      "note": "x ∷ xs パターン。",
+      "code": "f (h ∷ rest) = ..."
+    },
+    "lean": {
+      "status": "partial",
+      "note": "h :: rest パターン + 可変長引数。",
+      "code": "match xs with\n| h :: rest => ..."
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "bitwise-ops",
+  "title": "ビット演算",
+  "subtitle": "& | ^ ~ << >> の低レベル操作",
+  "description": "ビット単位の AND/OR/XOR/シフト/回転。ローテーター演算や popcount、ビットフィールドの有無も差が出る。数値が float な言語では扱いが面倒。",
+  "entries": {
+    "typescript": {
+      "status": "yes",
+      "note": "& | ^ ~ << >> >>>。number は 32bit int として演算される。",
+      "code": "const a = 0b1010 & 0b1100;\nconst r = x >>> 1;"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "& | ^ ! << >> + rotate_left/wrapping 系。",
+      "code": "let a = x & y;\nlet r = n.rotate_left(3);\nlet c = v.count_ones();"
+    },
+    "go": {
+      "status": "yes",
+      "note": "& | ^ << >> &^ (AND NOT) がある。",
+      "code": "a := x & y\nb := x &^ y  // AND NOT"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "& | ^ ~ << >> >>> + BitOperations。",
+      "code": "var a = x & y;\nvar r = BitOperations.PopCount(v);"
+    },
+    "cpp": {
+      "status": "yes",
+      "note": "& | ^ ~ << >> + std::popcount 等。",
+      "code": "auto a = x & y;\nauto c = std::popcount(v);"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "& | ^ ~ << >> &+ &* (オーバーフロー版)。",
+      "code": "let a = x & y\nlet c = v.nonzeroBitCount"
+    },
+    "java": {
+      "status": "yes",
+      "note": "& | ^ ~ << >> >>>。",
+      "code": "int a = x & y;\nint c = Integer.bitCount(v);"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "and/or/xor/shl/shr/ushr (中置関数)。",
+      "code": "val a = x and y\nval r = v shr 1"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "& | ^ ~ << >>。",
+      "code": "val a = x & y\nval c = Integer.bitCount(v)"
+    },
+    "moonbit": {
+      "status": "yes",
+      "note": "& | ^ << >> 等。",
+      "code": "let a = x & y\nlet r = v >> 1"
+    },
+    "php": {
+      "status": "yes",
+      "note": "& | ^ ~ << >>。文字列にも作用する。",
+      "code": "$a = $x & $y;\n$r = $v >> 1;"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "Data.Bits で & | xor shift rotate popCount。",
+      "code": "import Data.Bits\na = x .&. y\nr = rotateL v 3"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "&&& ||| ^^^ ~~~ <<< >>>。",
+      "code": "let a = x &&& y\nlet r = v >>> 1"
+    },
+    "ocaml": {
+      "status": "yes",
+      "note": "land lor lxor lnot lsl lsr asr。",
+      "code": "let a = x land y\nlet r = v lsr 1"
+    },
+    "python": {
+      "status": "yes",
+      "note": "& | ^ ~ << >> + int.bit_count()。",
+      "code": "a = x & y\nc = v.bit_count()"
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "& | ^ ~ << >>。",
+      "code": "a = x & y\nr = v >> 1"
+    },
+    "c": {
+      "status": "yes",
+      "note": "& | ^ ~ << >> + _BitInt。",
+      "code": "int a = x & y;\nint r = v >> 1;"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "& | xor ~ << >> + count_ones。",
+      "code": "a = x & y\nc = count_ones(v)"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "Bitwise モジュール or import Bitwise。",
+      "code": "import Bitwise\na = x &&& y\nr = v >>> 1"
+    },
+    "clojure": {
+      "status": "yes",
+      "note": "bit-and/bit-or/bit-xor/bit-shift-*。",
+      "code": "(bit-and x y)\n(bit-shift-right v 1)"
+    },
+    "dart": {
+      "status": "yes",
+      "note": "& | ^ ~ << >> >>>。",
+      "code": "var a = x & y;\nvar r = v >> 1;"
+    },
+    "zig": {
+      "status": "yes",
+      "note": "& | ^ ~ << >> + @popCount 等。",
+      "code": "const a = x & y;\nconst c = @popCount(v);"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "Data.Bits で & | xor shift。",
+      "code": "a = x .&. y"
+    },
+    "agda": {
+      "status": "partial",
+      "note": "Data.Bit 等で定義はあるが演算子ではない。",
+      "code": "-- ライブラリ経由"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "&&& ||| ^^^ ~~~ <<< >>>。",
+      "code": "def a := x &&& y\ndef r := v >>> 1"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "effect-handlers",
+  "title": "エフェクトハンドラ・継続",
+  "subtitle": "作用を捕まえて再開する",
+  "description": "「効果 (IO・例外・状態) を発生させて、ハンドラが捕まえて継続を再開する」という次世代の制御構造。OCaml 5 の effect、Koka/Lean の実装が有名。ほとんどの言語は未導入。",
+  "entries": {
+    "typescript": {
+      "status": "no",
+      "note": "なし。generator が遠い近似。",
+      "code": "function* f() {\n  yield 1;  // 一種の継続だがエフェクトではない\n}"
+    },
+    "rust": {
+      "status": "no",
+      "note": "なし。",
+      "code": "// async/.await が別解決"
+    },
+    "go": {
+      "status": "no",
+      "note": "なし。",
+      "code": "// goroutine で代替"
+    },
+    "csharp": {
+      "status": "no",
+      "note": "なし。",
+      "code": "// yield/async が別解決"
+    },
+    "cpp": {
+      "status": "no",
+      "note": "なし。",
+      "code": "// coroutine が別解決"
+    },
+    "swift": {
+      "status": "no",
+      "note": "なし。",
+      "code": "// async/await が別解決"
+    },
+    "java": {
+      "status": "no",
+      "note": "なし。",
+      "code": "// 仮想スレッドが別解決"
+    },
+    "kotlin": {
+      "status": "partial",
+      "note": "suspend 関数が制限された継続。エフェクト宣言なし。",
+      "code": "suspend fun f() {\n    val x = g()  // 継続として捕捉される\n}"
+    },
+    "scala": {
+      "status": "partial",
+      "note": "実験的 API はある。言語機能ではない。",
+      "code": "// cats-effect / kyo ライブラリで実現"
+    },
+    "moonbit": {
+      "status": "no",
+      "note": "なし。",
+      "code": "// なし"
+    },
+    "php": {
+      "status": "no",
+      "note": "なし。",
+      "code": "// fiber があるがエフェクトではない"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "エフェクトライブラリ (polysemy等)。言語機能ではない。",
+      "code": "-- eff/fused-effects/polysemy で実装"
+    },
+    "fsharp": {
+      "status": "no",
+      "note": "なし。",
+      "code": "// computation expression が別解決"
+    },
+    "ocaml": {
+      "status": "yes",
+      "note": "OCaml 5 でエフェクトが言語機能に。",
+      "code": "effect E : int\ntry perform E with\n| effect E, k -> continue k 42"
+    },
+    "python": {
+      "status": "partial",
+      "note": "generator/coroutine が制限付き近似。",
+      "code": "def f():\n    x = yield  # 一種の継続"
+    },
+    "ruby": {
+      "status": "partial",
+      "note": "Fiber が継続に近い。",
+      "code": "f = Fiber.new do\n  Fiber.yield 1\nend"
+    },
+    "c": {
+      "status": "no",
+      "note": "なし。",
+      "code": "// setjmp/longjmp が遠い近似"
+    },
+    "julia": {
+      "status": "partial",
+      "note": "Coroutine (Task) が継続に近い。",
+      "code": "t = @task begin\n    produce(1)\nend"
+    },
+    "elixir": {
+      "status": "no",
+      "note": "プロセスモデルが別解決。",
+      "code": "# エフェクトハンドラではない"
+    },
+    "clojure": {
+      "status": "no",
+      "note": "なし。",
+      "code": "-- 継続サポートなし"
+    },
+    "dart": {
+      "status": "partial",
+      "note": "async* generator が近似。",
+      "code": "Stream<int> f() async* {\n    yield 1;\n}"
+    },
+    "zig": {
+      "status": "no",
+      "note": "なし。async が未実装。",
+      "code": "// なし"
+    },
+    "idris": {
+      "status": "partial",
+      "note": "継続ライブラリはある。言語機能は実験的。",
+      "code": "-- Cont モナドや Effects ライブラリ"
+    },
+    "agda": {
+      "status": "no",
+      "note": "なし。",
+      "code": "-- なし"
+    },
+    "lean": {
+      "status": "partial",
+      "note": "Continuation Passing Style が組み込み。エフェクトシステムは研究中。",
+      "code": "def f : Cont r Int := do ..."
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "string-unicode",
+  "title": "文字列とUnicode",
+  "subtitle": "文字列が bytes か chars か",
+  "description": "文字列が「バイト列」「コードポイント列」「書記素クラスタ」のどれを指すか。`.length` が取る単位、絵文字や結合文字の扱いが言語で違う。",
+  "entries": {
+    "typescript": {
+      "status": "partial",
+      "note": "UTF-16 コードユニット列。絵文字で length が化ける。",
+      "code": "\"a\\u{1f600}\".length  // 3 (UTF-16)\n[...\"a\\u{1f600}\"].length  // 2"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "&str は UTF-8 バイト列だが chars() で文字単位。",
+      "code": "let s = \"a\\u{1f600}\";\ns.len()          // 5 (bytes)\ns.chars().count() // 2"
+    },
+    "go": {
+      "status": "yes",
+      "note": "string は UTF-8 バイト列。[]rune で文字。",
+      "code": "s := \"a\\U0001f600\"\nlen(s)                    // 5\nlen([]rune(s))          // 2"
+    },
+    "csharp": {
+      "status": "partial",
+      "note": "UTF-16。Rune/StringInfo で書記素対応。",
+      "code": "\"a\\uD83D\\uDE00\".Length  // 3"
+    },
+    "cpp": {
+      "status": "partial",
+      "note": "char8_t/char16_t/char32_t/wchar_t の複数型。",
+      "code": "auto u8s = u8\"a\\u{1f600}\";\nauto u32s = U\"a\\u{1f600}\";"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "Character は書記素クラスタ。String はコレクション。",
+      "code": "\"a\\u{1F600}\".count  // 2 (書記素)\n\"\\u{1F1EF}\\u{1F1F5}\".count  // 1 (国旗)"
+    },
+    "java": {
+      "status": "partial",
+      "note": "UTF-16。codePoints() で補助平面対応。",
+      "code": "\"a\\uD83D\\uDE00\".length()         // 3\n\"a\\uD83D\\uDE00\".codePointCount(0,3)  // 2"
+    },
+    "kotlin": {
+      "status": "partial",
+      "note": "Java と同じ UTF-16。",
+      "code": "\"a\\uD83D\\uDE00\".length  // 3"
+    },
+    "scala": {
+      "status": "partial",
+      "note": "Java と同じ UTF-16。",
+      "code": "\"a\\uD83D\\uDE00\".length  // 3"
+    },
+    "moonbit": {
+      "status": "partial",
+      "note": "UTF-16 ベースの String + Char。",
+      "code": "let s = \"a\\u{1f600}\"\ns.length()  // 3"
+    },
+    "php": {
+      "status": "partial",
+      "note": "バイト列。mb_* 関数でマルチバイト対応。",
+      "code": "strlen(\"a\\u{1f600}\")     // 5\nmb_strlen(\"a\\u{1f600}\")  // 2"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "String は Char リスト (コードポイント)。Text が実務。",
+      "code": "length \"a\\x1F600\"  -- 2"
+    },
+    "fsharp": {
+      "status": "partial",
+      "note": "UTF-16 + StringInfo。",
+      "code": "\"a\\uD83D\\uDE00\".Length  // 3"
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "string はバイト列。Uchar でコードポイント。",
+      "code": "String.length \"a\\u{1f600}\"  -- 5"
+    },
+    "python": {
+      "status": "yes",
+      "note": "str はコードポイント列。",
+      "code": "len(\"a\\U0001f600\")   # 2\nlen(\"a\\U0001f600\".encode())  # 5"
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "String はエンコーディングつきバイト列。",
+      "code": "\"a\\u{1f600}\".length            # 2\n\"a\\u{1f600}\".bytesize           # 5"
+    },
+    "c": {
+      "status": "no",
+      "note": "char* はバイト列。",
+      "code": "\"a\\u{1f600}\" は実装依存"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "String は UTF-8。Char でコードポイント。",
+      "code": "length(\"a\\U0001f600\")   # 2\nncodeunits(\"a\\U0001f600\")  # 5"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "バイナリは UTF-8。String.length は書記素。",
+      "code": "String.length(\"a\\u{1f600}\")  # 2"
+    },
+    "clojure": {
+      "status": "partial",
+      "note": "UTF-16 + Java API。",
+      "code": "(.length \"a\\uD83D\\uDE00\")  -- 3"
+    },
+    "dart": {
+      "status": "partial",
+      "note": "UTF-16 + characters パッケージ。",
+      "code": "\"a\\u{1f600}\".length             // 3\n\"a\\u{1f600}\".characters.length  // 2"
+    },
+    "zig": {
+      "status": "partial",
+      "note": "文字列は []const u8。UTF-8 前提。",
+      "code": "const s = \"a\\u{1f600}\";\ns.len  // 5 (bytes)"
+    },
+    "idris": {
+      "status": "partial",
+      "note": "String は UTF-8 で Char はコードポイント。",
+      "code": "length \"a\\x1F600\"  -- 2 (文字)"
+    },
+    "agda": {
+      "status": "partial",
+      "note": "String/Char。",
+      "code": "-- String は文字列だがユニコードの区別は実装依存"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "String は UTF-8。Char はコードポイント。",
+      "code": "\"a\\u{1f600}\".length  -- 2\n\"a\\u{1f600}\".utf8ByteSize  -- 5"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "value-vs-reference",
+  "title": "値型 vs 参照型",
+  "subtitle": "代入するとコピーになるか、共有になるか",
+  "description": "`b = a` としたとき、b を変えたら a も変わるか (参照型)、独立か (値型)。Swift/Go は構造体が値型、Java は全て参照 (プリミティブ除く)、Python は全て共有参照。",
+  "entries": {
+    "typescript": {
+      "status": "partial",
+      "note": "オブジェクトは参照のみ。プリミティブのみ値。",
+      "code": "const a = {x: 1};\nconst b = a;\nb.x = 9;  // a.x も 9"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "struct は値型。共有は & / Box / Rc で明示。",
+      "code": "let a = Point {x: 1};\nlet mut b = a;   // コピー\nb.x = 9;        // a.x は 1 のまま"
+    },
+    "go": {
+      "status": "yes",
+      "note": "struct は値型。配列も値型。",
+      "code": "a := Point{1, 2}\nb := a        // コピー\nb.X = 9       // a.X は 1"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "struct が値型、class が参照型。明示的に選ぶ。",
+      "code": "var a = new PointS(1,2);\nvar b = a;  // struct ならコピー"
+    },
+    "cpp": {
+      "status": "yes",
+      "note": "デフォルト値型。ポインタ/参照は明示。",
+      "code": "Point a{1,2};\nPoint b = a;   // コピー\nPoint& r = a;  // 参照"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "struct は値型、class は参照型。",
+      "code": "var a = Point(x: 1, y: 2)\nvar b = a     // struct ならコピー"
+    },
+    "java": {
+      "status": "partial",
+      "note": "クラスは全て参照型。record も参照。",
+      "code": "var a = new Point(1,2);\nvar b = a;   // 参照の共有"
+    },
+    "kotlin": {
+      "status": "partial",
+      "note": "全て参照型 (data class も)。",
+      "code": "val a = Point(1, 2)\nval b = a     // 同じ参照"
+    },
+    "scala": {
+      "status": "partial",
+      "note": "全て参照型 (case class も)。",
+      "code": "val a = Point(1, 2)\nval b = a     // 同じ参照"
+    },
+    "moonbit": {
+      "status": "yes",
+      "note": "struct は値型。",
+      "code": "let a = { x: 1, y: 2 }\nlet b = a    // コピー"
+    },
+    "php": {
+      "status": "partial",
+      "note": "配列は値、オブジェクトは参照。",
+      "code": "$a = [1,2,3];\n$b = $a;      // コピー\n$o = new P;   // 参照"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "全て値 (不変)。参照は Ref。",
+      "code": "let a = Point 1 2\nlet b = a     -- b を変えると a ではない別物"
+    },
+    "fsharp": {
+      "status": "partial",
+      "note": "record は値、class は参照。",
+      "code": "let a = { X = 1 }\nlet b = a     -- 不変 record なので実質値"
+    },
+    "ocaml": {
+      "status": "yes",
+      "note": "値は全て immutable。ref で可変を作る。",
+      "code": "let a = { x = 1 }\nlet b = a     -- 値のコピー"
+    },
+    "python": {
+      "status": "no",
+      "note": "全て参照。コピーは明示 (copy.copy)。",
+      "code": "a = [1,2]\nb = a        # 参照\nb.append(3) # a も [1,2,3]"
+    },
+    "ruby": {
+      "status": "no",
+      "note": "全て参照 (object)。dup で明示コピー。",
+      "code": "a = [1,2]\nb = a\nb << 3      # a も [1,2,3]"
+    },
+    "c": {
+      "status": "yes",
+      "note": "struct/配列は値型。ポインタは別物。",
+      "code": "struct Point a = {1,2};\nstruct Point b = a;  // コピー"
+    },
+    "julia": {
+      "status": "partial",
+      "note": "struct は値、mutable struct と配列は参照。",
+      "code": "a = Point(1,2)\nb = a         # struct は値コピー"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "全て値 (不変)。共有はプロセス間メッセージのみ。",
+      "code": "a = %{x: 1}\nb = a        # 値"
+    },
+    "clojure": {
+      "status": "yes",
+      "note": "全て永続データ構造。値。",
+      "code": "(def a {:x 1})\n(def b a)   -- 値"
+    },
+    "dart": {
+      "status": "no",
+      "note": "全て参照型 (record は値)。",
+      "code": "var a = Point(1,2);\nvar b = a;    // 参照"
+    },
+    "zig": {
+      "status": "yes",
+      "note": "値型。ポインタは明示。",
+      "code": "var a = Point{ .x = 1 };\nvar b = a;   // コピー"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "全て値 (不変)。",
+      "code": "a = MkPoint 1 2\nb = a        -- 値"
+    },
+    "agda": {
+      "status": "yes",
+      "note": "全て値 (不変)。",
+      "code": "a = record { x = 1 }\nb = a        -- 値"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "全て値 (不変)。",
+      "code": "def a : Point := { x := 1 }\ndef b := a   -- 値"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "equality-semantics",
+  "title": "等価性の意味",
+  "subtitle": "== が値比較か参照比較か",
+  "description": "`a == b` で「同じ値か」を比べるのか「同じオブジェクトか」を比べるのか。Ruby の `==`/`equal?`、Java の `==`/`equals`、Go の値比較、PHP の `==`/`===` の違いはバグの温床。",
+  "entries": {
+    "typescript": {
+      "status": "partial",
+      "note": "=== は参照比較。構造比較はライブラリ。",
+      "code": "const a = {x:1}, b = {x:1};\na === b   // false (別オブジェクト)\nJSON.stringify(a) === JSON.stringify(b)  // true"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "== は PartialEq で値比較。ptr_eq で参照。",
+      "code": "let a = Point{x:1}; let b = Point{x:1};\na == b               // true (値が等しい)\nstd::ptr::eq(&a,&b) // false (別場所)"
+    },
+    "go": {
+      "status": "yes",
+      "note": "== は comparable 型の値比較。",
+      "code": "a := Point{1,2}; b := Point{1,2}\na == b   // true"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "== はデフォルト参照、== 演算子で値比較可。record は値。",
+      "code": "var a = new P(1); var b = new P(1);\na == b            // class は参照比較\na.Equals(b)      // Equals で値比較\nnew P(1) == new P(1)  // record なら値比較"
+    },
+    "cpp": {
+      "status": "yes",
+      "note": "operator== は値比較 (ユーザー定義可)。",
+      "code": "Point a{1,2}, b{1,2};\na == b  // operator== があれば値比較\n&a == &b  // アドレス比較"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "== は Equatable で値比較。=== が参照比較。",
+      "code": "let a = P(1,2), b = P(1,2)\na == b   // Equatable\na === b  // 同じインスタンスか"
+    },
+    "java": {
+      "status": "partial",
+      "note": "== は参照比較。値比較は equals() を書く。",
+      "code": "var a = new P(1), b = new P(1);\na == b            // false\na.equals(b)       // 実装次第"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "== が構造比較 (equals)、=== が参照比較。",
+      "code": "val a = P(1); val b = P(1)\na == b   // equals (値)\na === b  // 参照"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "== は値比較 (universal equality)。eq が参照。",
+      "code": "val a = P(1); val b = P(1)\na == b   // 値\na eq b   // 参照"
+    },
+    "moonbit": {
+      "status": "partial",
+      "note": "== は値比較 (Eq trait)。",
+      "code": "// Eq を derive すると == で値比較"
+    },
+    "php": {
+      "status": "partial",
+      "note": "== は弱い比較 (型変換あり)、=== は厳密。",
+      "code": "$a = new P(1); $b = new P(1);\n$a == $b   // プロパティが等しければ true\n$a === $b  // 同じインスタンスのみ"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "== は Eq で値比較。",
+      "code": "a = Point 1 2; b = Point 1 2\na == b   -- True"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "= は値比較。obj.ReferenceEquals で参照。",
+      "code": "let a = {X=1}; let b = {X=1}\na = b                // true\nobj.ReferenceEquals(a,b)  // false"
+    },
+    "ocaml": {
+      "status": "yes",
+      "note": "= は構造比較 (深い)。== は物理比較。",
+      "code": "let a = {x=1}; let b = {x=1}\na = b    -- true (構造)\na == b  -- false (物理)"
+    },
+    "python": {
+      "status": "partial",
+      "note": "== は __eq__ (値)。is が同一性。",
+      "code": "a = [1]; b = [1]\na == b   # True (値)\na is b   # False"
+    },
+    "ruby": {
+      "status": "partial",
+      "note": "== は値比較 (実装次第)。equal? が同一性。",
+      "code": "a = [1]; b = [1]\na == b     # true\na.equal?(b)  # false"
+    },
+    "c": {
+      "status": "no",
+      "note": "== は int/ポインタ比較のみ。構造比較は memcmp。",
+      "code": "struct P a={1}, b={1};\nmemcmp(&a,&b,sizeof a)==0  // 手動"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "== は値比較。=== (egals) はビット同一。",
+      "code": "a = Point(1,2); b = Point(1,2)\na == b   # true\na === b  # immutable なら true"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "== は値比較 (1==1.0 true)。=== は厳密。",
+      "code": "%{x:1} == %{x:1}   # true\n1 == 1.0           # true\n1 === 1.0          # false"
+    },
+    "clojure": {
+      "status": "yes",
+      "note": "= は値比較。identical? が参照。",
+      "code": "(= {:x 1} {:x 1})   -- true\n(identical? a b)    -- false"
+    },
+    "dart": {
+      "status": "partial",
+      "note": "== は値比較 (実装次第)。identical() が参照。",
+      "code": "var a = P(1), b = P(1);\na == b            // operator==\nidentical(a, b)  // 同じインスタンスか"
+    },
+    "zig": {
+      "status": "yes",
+      "note": "== は値比較。構造体も。",
+      "code": "const a = P{.x=1}; const b = P{.x=1};\na == b  // true"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "== は Eq で値比較。",
+      "code": "a == b  -- Eq で定義された比較"
+    },
+    "agda": {
+      "status": "yes",
+      "note": "≡ は propositional equality。",
+      "code": "a ≡ b  -- 証明としての等しさ"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "== は BEq で値比較。= は論理等しさ。",
+      "code": "a == b   -- BEq\na = b    -- 論理等しさ (proof)"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "expression-oriented",
+  "title": "式指向 (何でも値を返す)",
+  "subtitle": "if や switch が式として値を返す",
+  "description": "`let x = if cond {1} else {2}` のように制御構造が値を持つか。文と式を区別する言語では `let` の右辺に書けない。最近は式化が進んでいる。",
+  "entries": {
+    "typescript": {
+      "status": "partial",
+      "note": "if/switch は文。条件演算子 ?: か IIFE。",
+      "code": "const x = c ? 1 : 2;\n// const x = if (...) {} // 文なので不可"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "if/match/loop/block 全て式。",
+      "code": "let x = if c { 1 } else { 2 };\nlet y = loop { break 42 };"
+    },
+    "go": {
+      "status": "no",
+      "note": "if/for は文。値を返さない。",
+      "code": "// x := if c { 1 } else { 2 } // 不可\nx := 0\nif c { x = 1 } else { x = 2 }"
+    },
+    "csharp": {
+      "status": "partial",
+      "note": "switch 式 (8.0+) と ?? が式。if は文。",
+      "code": "var x = c ? 1 : 2;\nvar y = value switch { 1 => \"a\", _ => \"b\" };"
+    },
+    "cpp": {
+      "status": "partial",
+      "note": "条件演算子とラムダ即時実行。if は文。",
+      "code": "int x = c ? 1 : 2;\nint y = [&]{ if(c) return 1; return 2; }();"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "if/switch が式として値を返す (5.9+)。",
+      "code": "let x = if c { 1 } else { 2 }\nlet y = switch v { case 1: \"a\" default: \"b\" }"
+    },
+    "java": {
+      "status": "partial",
+      "note": "switch 式 (14+) は式。if は文。",
+      "code": "var x = c ? 1 : 2;\nvar y = switch (v) { case 1 -> \"a\"; default -> \"b\"; };"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "if/when/try が式。",
+      "code": "val x = if (c) 1 else 2\nval y = when (v) { 1 -> \"a\"; else -> \"b\" }"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "全て式。{} ブロックも式。",
+      "code": "val x = if c then 1 else 2\nval y = { val t = f(); t + 1 }"
+    },
+    "moonbit": {
+      "status": "yes",
+      "note": "if/match が式。",
+      "code": "let x = if c { 1 } else { 2 }"
+    },
+    "php": {
+      "status": "partial",
+      "note": "match 式 (8.0+)。if は文。",
+      "code": "$x = $c ? 1 : 2;\n$y = match ($v) { 1 => \"a\", default => \"b\" };"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "全て式。文という概念がない。",
+      "code": "x = if c then 1 else 2\ny = let z = f() in z + 1"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "全て式。",
+      "code": "let x = if c then 1 else 2\nlet y =\n    let z = f()\n    z + 1"
+    },
+    "ocaml": {
+      "status": "yes",
+      "note": "全て式。",
+      "code": "let x = if c then 1 else 2\nlet y = (let z = f () in z + 1)"
+    },
+    "python": {
+      "status": "partial",
+      "note": "条件式 (三項演算子) は式。if は文。",
+      "code": "x = 1 if c else 2\n# if文自体は文"
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "if/case/begin が式として値を返す。",
+      "code": "x = if c then 1 else 2 end\ny = case v\n    when 1 then \"a\"\n    else \"b\"\n    end"
+    },
+    "c": {
+      "status": "partial",
+      "note": "条件演算子のみ。if は文。",
+      "code": "int x = c ? 1 : 2;"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "if/for/begin が式として値を返す。",
+      "code": "x = if c 1 else 2 end\ny = [i*2 for i in 1:3]"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "if/case/cond が式。",
+      "code": "x = if c, do: 1, else: 2\ny = case v do\n  1 -> \"a\"\n  _ -> \"b\"\nend"
+    },
+    "clojure": {
+      "status": "yes",
+      "note": "全て式 (Lisp の性質)。",
+      "code": "(def x (if c 1 2))\n(def y (case v 1 \"a\" \"b\"))"
+    },
+    "dart": {
+      "status": "partial",
+      "note": "三項演算子は式。if は文。",
+      "code": "var x = c ? 1 : 2;"
+    },
+    "zig": {
+      "status": "yes",
+      "note": "if/switch/while が式。",
+      "code": "const x = if (c) 1 else 2;\nconst y = switch (v) { 1 => \"a\", else => \"b\" };"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "全て式。",
+      "code": "x = if c then 1 else 2"
+    },
+    "agda": {
+      "status": "yes",
+      "note": "全て式。",
+      "code": "x = if c then 1 else 2"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "全て式。",
+      "code": "let x := if c then 1 else 2"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "type-alias-newtype",
+  "title": "型エイリアス・newtype",
+  "subtitle": "同じ構造に別の名前をつける",
+  "description": "`type UserId = Int` で同じ表現に違う名前をつけるか (alias)、違う型として区別するか (newtype)。「本当に別の型として扱われるか」が重要な違い。",
+  "entries": {
+    "typescript": {
+      "status": "yes",
+      "note": "type エイリアス。ただし構造的に同一。",
+      "code": "type UserId = number;\nconst id: UserId = 42;  // number としても使える"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "type alias (同一) + struct タプルで newtype。",
+      "code": "type UserId = i32;          // alias\nstruct UserId2(i32);       // newtype"
+    },
+    "go": {
+      "status": "yes",
+      "note": "type alias + type 定義で区別。",
+      "code": "type UserId = int      // alias\ntype UserId2 int        // 別型"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "using alias + record/struct で newtype。",
+      "code": "using UserId = int;\nrecord struct UserId2(int Value);"
+    },
+    "cpp": {
+      "status": "yes",
+      "note": "using/typedef (同一) + struct で newtype。",
+      "code": "using UserId = int;\nstruct UserId2 { int v; };"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "typealias (同一) + struct で区別。",
+      "code": "typealias UserId = Int\nstruct UserId2 { let value: Int }"
+    },
+    "java": {
+      "status": "partial",
+      "note": "型エイリアスなし。record で newtype。",
+      "code": "record UserId(int value) {}\n// int の別名は作れない"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "typealias (同一) + value class で newtype。",
+      "code": "typealias UserId = Int\n@JvmInline\nvalue class UserId2(val v: Int)"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "type alias + opaque type で newtype。",
+      "code": "type UserId = Int\nopaque type UserId2 = Int  // 真に別型"
+    },
+    "moonbit": {
+      "status": "yes",
+      "note": "type alias + struct で newtype。",
+      "code": "typealias UserId = Int\nstruct UserId2 { v : Int }"
+    },
+    "php": {
+      "status": "no",
+      "note": "型エイリアスなし。class で包む。",
+      "code": "final class UserId {\n  public function __construct(public int $v) {}\n}"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "type alias + newtype (別型,実行時無料)。",
+      "code": "type UserId = Int\nnewtype UserId2 = UserId2 Int"
+    },
+    "fsharp": {
+      "status": "partial",
+      "note": "type alias + single-case DU で newtype。",
+      "code": "type UserId = int\ntype UserId2 = UserId2 of int"
+    },
+    "ocaml": {
+      "status": "yes",
+      "note": "type alias + 抽象型/private で newtype。",
+      "code": "type user_id = int\ntype user_id2 = private int"
+    },
+    "python": {
+      "status": "partial",
+      "note": "TypeAlias (同一) + NewType (静的に別)。",
+      "code": "from typing import NewType\nUserId = int\nUserId2 = NewType('UserId2', int)"
+    },
+    "ruby": {
+      "status": "no",
+      "note": "型エイリアスなし。",
+      "code": "class UserId\n  def initialize(v); @v = v; end\nend"
+    },
+    "c": {
+      "status": "yes",
+      "note": "typedef (同一)。struct で newtype。",
+      "code": "typedef int UserId;\nstruct UserId2 { int v; };"
+    },
+    "julia": {
+      "status": "partial",
+      "note": "const UserId = Int は alias。struct で newtype。",
+      "code": "const UserId = Int\nstruct UserId2 v::Int end"
+    },
+    "elixir": {
+      "status": "partial",
+      "note": "@type は spec 用。実体型ではない。",
+      "code": "@type user_id :: integer()\ndefstruct [:v]"
+    },
+    "clojure": {
+      "status": "no",
+      "note": "型そのものがない。",
+      "code": "(defrecord UserId [v])"
+    },
+    "dart": {
+      "status": "partial",
+      "note": "typedef alias + class で newtype。",
+      "code": "typedef UserId = int;\nclass UserId2 { final int v; }"
+    },
+    "zig": {
+      "status": "yes",
+      "note": "const T = で型に別名 (同一)。別型は struct。",
+      "code": "const UserId = i32;\nconst UserId2 = struct { v: i32 };"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "type alias + record/data で newtype。",
+      "code": "UserId : Type\nUserId = Int\ndata UserId2 = MkUserId2 Int"
+    },
+    "agda": {
+      "status": "yes",
+      "note": "定義は alias。別型は data/record。",
+      "code": "UserId = Nat\ndata UserId2 : Set where mk : Nat → UserId2"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "def alias + structure で newtype。",
+      "code": "abbrev UserId := Int\nstructure UserId2 where v : Int"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "delegation",
+  "title": "委譲",
+  "subtitle": "実装を別オブジェクトに丸投げする",
+  "description": "「is-a ではなく has-a で振る舞いを借りる」仕組み。Kotlin の `by` が有名。継承なしにメソッド群を転送するか、手動で転送メソッドを書くか。",
+  "entries": {
+    "typescript": {
+      "status": "partial",
+      "note": "手動転送 or ミックスインで。",
+      "code": "class C implements I {\n  constructor(private inner: I) {}\n  m() { return this.inner.m(); }\n}"
+    },
+    "rust": {
+      "status": "partial",
+      "note": "Deref トレイトでメソッド解決を転送。",
+      "code": "impl Deref for Wrapper {\n    type Target = Inner;\n    fn deref(&self) -> &Inner { &self.0 }\n}"
+    },
+    "go": {
+      "status": "yes",
+      "note": "struct 埋め込みでメソッドが昇格する。",
+      "code": "type C struct{ Inner }  // Inner のメソッドが使える\nc.M()  // Inner.M() に転送"
+    },
+    "csharp": {
+      "status": "partial",
+      "note": "手動転送 or dynamic proxy。",
+      "code": "class C : I {\n    private readonly I _inner;\n    public void M() => _inner.M();\n}"
+    },
+    "cpp": {
+      "status": "partial",
+      "note": "using 宣言で基底メソッドを引き継ぐ程度。",
+      "code": "class C : public Inner {\n    using Inner::m;   // 継承で引き継ぐ\n};"
+    },
+    "swift": {
+      "status": "partial",
+      "note": "手動転送。protocol extension が近い。",
+      "code": "class C: I {\n    let inner: I\n    func m() { inner.m() }\n}"
+    },
+    "java": {
+      "status": "partial",
+      "note": "手動転送のみ。",
+      "code": "class C implements I {\n    private final I inner;\n    public void m() { inner.m(); }\n}"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "by キーワードで実装を委譲。",
+      "code": "class C(inner: I) : I by inner\n// inner のメソッドが自動転送される"
+    },
+    "scala": {
+      "status": "partial",
+      "note": "export (Scala3) でメンバーを転送。",
+      "code": "class C {\n    private val inner = Inner()\n    export inner.*\n}"
+    },
+    "moonbit": {
+      "status": "partial",
+      "note": "struct 埋め込み相当は trait impl 転送。",
+      "code": "// 手動転送"
+    },
+    "php": {
+      "status": "partial",
+      "note": "__call マジックメソッドで動的転送。",
+      "code": "public function __call($m, $a) {\n    return $this->inner->$m(...$a);\n}"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "deriving via で型クラス実装を委譲。",
+      "code": "newtype W = W Int\n    deriving Num via Int"
+    },
+    "fsharp": {
+      "status": "partial",
+      "note": "interface 実装の手動転送。",
+      "code": "type C(inner: I) =\n    interface I with\n        member _.M() = inner.M()"
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "関数で手動転送。",
+      "code": "let m c = Inner.m c.inner"
+    },
+    "python": {
+      "status": "partial",
+      "note": "__getattr__ で動的転送。",
+      "code": "class C:\n    def __getattr__(self, name):\n        return getattr(self._inner, name)"
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "method_missing / delegate / SimpleDelegator。",
+      "code": "class C < SimpleDelegator; end\nC.new(inner).m  # inner に転送"
+    },
+    "c": {
+      "status": "no",
+      "note": "なし。",
+      "code": "// 手動転送のみ"
+    },
+    "julia": {
+      "status": "partial",
+      "note": "マクロ/手動転送。",
+      "code": "m(c::C, a...) = m(c.inner, a...)"
+    },
+    "elixir": {
+      "status": "partial",
+      "note": "defdelegate で転送。",
+      "code": "defdelegate m(x), to: Inner"
+    },
+    "clojure": {
+      "status": "no",
+      "note": "なし。",
+      "code": "(defn m [c] (inner/m (:inner c)))"
+    },
+    "dart": {
+      "status": "partial",
+      "note": "implements + noSuchMethod か手動。",
+      "code": "class C implements I {\n  final I inner;\n  @override\n  dynamic noSuchMethod(i) => ...\n}"
+    },
+    "zig": {
+      "status": "partial",
+      "note": "usingnamespace で名前を引き継ぐ。",
+      "code": "const C = struct {\n    inner: Inner,\n    pub usingnamespace Inner;  // Inner の定義を引き継ぐ\n};"
+    },
+    "idris": {
+      "status": "partial",
+      "note": "interface の実装は手動。",
+      "code": "-- 手動"
+    },
+    "agda": {
+      "status": "partial",
+      "note": "instance の転送は手動。",
+      "code": "-- 手動"
+    },
+    "lean": {
+      "status": "partial",
+      "note": "instance の委譲は手動 or deriving。",
+      "code": "instance : Add C := ⟨fun a b => ⟨a.v + b.v⟩⟩"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "bounds-checking",
+  "title": "配列の範囲チェック",
+  "subtitle": "a[i] で i が範囲外だとどうなるか",
+  "description": "`arr[100]` のような範囲外アクセス。C++ は未定義動作、Rust は panic、Java は例外、JavaScript は undefined を返す。安全性の根本的な違いが見える。",
+  "entries": {
+    "typescript": {
+      "status": "partial",
+      "note": "undefined を返す。エラーにならない。",
+      "code": "const a = [1,2,3];\na[10];   // undefined (エラーなし)\n// a.at(-1) で末尾アクセス"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "panic になる。get() で Option を取るのが安全。",
+      "code": "let a = vec![1,2,3];\n// a[10]      // panic!\na.get(10)    // None"
+    },
+    "go": {
+      "status": "yes",
+      "note": "panic になる。",
+      "code": "a := []int{1,2,3}\n// a[10]  // panic: index out of range"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "IndexOutOfRangeException。",
+      "code": "var a = new[]{1,2,3};\n// a[10]  // IndexOutOfRangeException"
+    },
+    "cpp": {
+      "status": "no",
+      "note": "未定義動作。at() はチェックする。",
+      "code": "int a[] = {1,2,3};\n// a[10]     // UB\nstd::vector<int> v;\nv.at(10);   // out_of_range"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "ランタイムエラー (fatal error)。",
+      "code": "let a = [1,2,3]\n// a[10]  // Fatal error: index out of range"
+    },
+    "java": {
+      "status": "yes",
+      "note": "ArrayIndexOutOfBoundsException。",
+      "code": "int[] a = {1,2,3};\n// a[10]  // ArrayIndexOutOfBoundsException"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "IndexOutOfBoundsException。",
+      "code": "val a = listOf(1,2,3)\n// a[10]  // IndexOutOfBoundsException"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "IndexOutOfBoundsException。",
+      "code": "val a = List(1,2,3)\n// a(10)  // IndexOutOfBoundsException"
+    },
+    "moonbit": {
+      "status": "yes",
+      "note": "abort (panic 相当)。",
+      "code": "let a = [1,2,3]\n// a[10]  // abort"
+    },
+    "php": {
+      "status": "partial",
+      "note": "配列は存在しないキーで warning+null。",
+      "code": "$a = [1,2,3];\n$a[10];  // Warning + null"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "!! は実行時エラー。Vector と組み合わせる。",
+      "code": "let a = [1,2,3]\n-- a !! 10  -- *** Exception: index too large"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "IndexOutOfRangeException。",
+      "code": "let a = [|1;2;3|]\n// a[10]  // IndexOutOfRangeException"
+    },
+    "ocaml": {
+      "status": "yes",
+      "note": "Invalid_argument で例外。",
+      "code": "let a = [|1;2;3|]\n-- a.(10)  -- Invalid_argument"
+    },
+    "python": {
+      "status": "yes",
+      "note": "IndexError 例外。",
+      "code": "a = [1,2,3]\na[10]  # IndexError"
+    },
+    "ruby": {
+      "status": "partial",
+      "note": "nil を返す (エラーにならない)。",
+      "code": "a = [1,2,3]\na[10]  # nil"
+    },
+    "c": {
+      "status": "no",
+      "note": "未定義動作。",
+      "code": "int a[] = {1,2,3};\n// a[10]  // UB (読み取り先不明)"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "BoundsError。1-indexed。",
+      "code": "a = [1,2,3]\na[10]  # BoundsError"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "Enum.fetch! で例外、Enum.at で nil。",
+      "code": "a = [1,2,3]\nEnum.at(a, 10)     # nil\nEnum.fetch!(a, 10) # ArgumentError"
+    },
+    "clojure": {
+      "status": "yes",
+      "note": "IndexOutOfBoundsException。nth で制御可。",
+      "code": "(nth [1 2 3] 10)        -- IndexOutOfBounds\n(nth [1 2 3] 10 :none)  -- :none"
+    },
+    "dart": {
+      "status": "yes",
+      "note": "RangeError。",
+      "code": "var a = [1,2,3];\n// a[10]  // RangeError"
+    },
+    "zig": {
+      "status": "yes",
+      "note": "安全ビルドでは panic。ReleaseFast では UB。",
+      "code": "const a = [_]i32{1,2,3};\n// a[10]  // Debug/ReleaseSafe: panic, ReleaseFast: UB"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "List の index は Fin で範囲を型で強制。",
+      "code": "index 10 [1,2,3]  -- 型エラー (Fin が範囲外)"
+    },
+    "agda": {
+      "status": "yes",
+      "note": "Fin で範囲を型で強制。",
+      "code": "lookup (1 ∷ 2 ∷ 3 ∷ []) (suc (suc zero))  -- Fin の型で保証"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "a[i]'h で証明つき。get? で Option。",
+      "code": "let a := [1,2,3].toArray\n-- a[10]      -- コンパイルエラー\n-- a[10]'(by decide)  -- 証明つき\na[10]?          -- none"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "gc-memory",
+  "title": "メモリ管理・GC",
+  "subtitle": "メモリを誰が解放するか",
+  "description": "GC があるか、参照カウントか、所有権/RAII か、手動か。実行時コストとプログラマの負担が根本的に違う言語設計の分かれ目。",
+  "entries": {
+    "typescript": {
+      "status": "yes",
+      "note": "GC (V8)。メモリは自動。",
+      "code": "const o = {};\n// GC が不要になったら解放"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "所有権 + RAII。GC なしで自動解放。",
+      "code": "let s = String::new();\n// スコープを抜けると自動で drop"
+    },
+    "go": {
+      "status": "yes",
+      "note": "GC (並行マーク&スイープ)。",
+      "code": "s := make([]int, 100)\n// GC が解放"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "GC (世代別 + 圧縮)。",
+      "code": "var s = new int[100];\n// GC が解放"
+    },
+    "cpp": {
+      "status": "partial",
+      "note": "unique_ptr で RAII (手動管理)。GC なし。",
+      "code": "auto p = std::make_unique<int>(42);\n// スコープを抜けると解放"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "ARC (参照カウント)。サイクルに注意。",
+      "code": "var o: AnyObject? = Obj()\n// ARC で自動解放"
+    },
+    "java": {
+      "status": "yes",
+      "note": "GC (ZGC/G1 など複数選択可)。",
+      "code": "var o = new Object();\n// GC が解放"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "GC (JVM) / Native も ARC + cycle detection。",
+      "code": "val o = Any()\n// GC が解放"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "GC (JVM)。",
+      "code": "val o = new Object()\n// GC が解放"
+    },
+    "moonbit": {
+      "status": "yes",
+      "note": "GC (Wasm GC / 自前)。",
+      "code": "let o = { x: 1 }\n// GC が解放"
+    },
+    "php": {
+      "status": "yes",
+      "note": "参照カウント + cycle collector。",
+      "code": "$o = new stdClass;\n// 参照カウント 0 で解放"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "GC (GHC の並行 GC)。",
+      "code": "x = [1..]\n-- 必要な部分だけ評価されて GC が回収"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "GC (.NET)。",
+      "code": "let o = obj()\n// GC が解放"
+    },
+    "ocaml": {
+      "status": "yes",
+      "note": "GC (世代別コピー+マークスイープ)。",
+      "code": "let x = [1;2;3]\n(* GC が解放 *)"
+    },
+    "python": {
+      "status": "yes",
+      "note": "参照カウント + cycle detector。",
+      "code": "o = []\n# 参照が 0 で即解放、循環は GC が回収"
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "GC (マーク&スイープ)。",
+      "code": "o = []\n# GC が解放"
+    },
+    "c": {
+      "status": "no",
+      "note": "手動。malloc/free。",
+      "code": "int *p = malloc(sizeof *p);\nfree(p);"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "GC。",
+      "code": "o = []\n# GC が解放"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "GC (プロセスごとに分離したヒープ)。",
+      "code": "x = []\n# プロセス終了時にヒープごと解放"
+    },
+    "clojure": {
+      "status": "yes",
+      "note": "GC (JVM)。",
+      "code": "(def x [1 2 3])\n-- GC が解放"
+    },
+    "dart": {
+      "status": "yes",
+      "note": "GC (世代別)。",
+      "code": "var o = [];\n// GC が解放"
+    },
+    "zig": {
+      "status": "no",
+      "note": "手動。Allocator で明示管理。",
+      "code": "var gpa = std.heap.GeneralPurposeAllocator(.{}){};\nconst p = try gpa.allocator().create(i32);\n// 解放も手動"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "GC (Chez Scheme ベース)。",
+      "code": "x = [1,2,3]"
+    },
+    "agda": {
+      "status": "yes",
+      "note": "GC (GHC ランタイム経由)。",
+      "code": "x = 1 ∷ 2 ∷ []"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "参照カウント + コンパイラ最適化。",
+      "code": "def x := [1,2,3]"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "shadowing",
+  "title": "変数のシャドーイング",
+  "subtitle": "内側のスコープで同名変数を再定義",
+  "description": "`let x = 1; { let x = 2; }` で内側の x が外側を隠せるか。Rust では同じスコープでも再束縛できる、Python では内側で代入するとローカル扱いで UnboundLocalError になるなど罠がある。",
+  "entries": {
+    "typescript": {
+      "status": "yes",
+      "note": "let/const で内側をシャドーできる。",
+      "code": "let x = 1;\n{ let x = 2; }\nconsole.log(x);  // 1"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "同じスコープでも let で再束縛できる。",
+      "code": "let x = 1;\nlet x = x + 1;  // 新しい x (2)\nlet x = \"str\"; // 型も変えられる"
+    },
+    "go": {
+      "status": "yes",
+      "note": "内側スコープで := でシャドー。",
+      "code": "x := 1\n{\n    x := 2  // 別の x\n    _ = x\n}"
+    },
+    "csharp": {
+      "status": "partial",
+      "note": "ローカル変数のシャドーはエラー (警告)。",
+      "code": "int x = 1;\n// { int x = 2; }  // エラー CS0136"
+    },
+    "cpp": {
+      "status": "yes",
+      "note": "内側スコープで同名を宣言できる。",
+      "code": "int x = 1;\n{ int x = 2; }\n// x は 1"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "内側スコープで同名を宣言できる。",
+      "code": "var x = 1\ndo {\n    let x = 2\n}\n// x は 1"
+    },
+    "java": {
+      "status": "partial",
+      "note": "ローカル変数のシャドーはコンパイルエラー。",
+      "code": "int x = 1;\n// { int x = 2; }  // エラー"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "内側スコープで同名を宣言できる (警告)。",
+      "code": "var x = 1\nrun {\n    val x = 2\n}\n// x は 1"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "内側スコープで同名を宣言できる。",
+      "code": "var x = 1\nlocally {\n    val x = 2\n}"
+    },
+    "moonbit": {
+      "status": "partial",
+      "note": "同一スコープでの再束縛は warn または不可。",
+      "code": "// let での同名再束縛は制限される"
+    },
+    "php": {
+      "status": "no",
+      "note": "関数スコープではシャドー不可。",
+      "code": "$x = 1;\nfunction f() { $x = 2; }  // 別変数"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "let/where で内側を再定義できる。",
+      "code": "let x = 1 in\nlet x = 2 in\nx  -- 2"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "let で内側を再定義できる。",
+      "code": "let x = 1\nlet x = 2\n// x は 2"
+    },
+    "ocaml": {
+      "status": "yes",
+      "note": "let で内側を再定義できる。",
+      "code": "let x = 1 in\nlet x = 2 in\nx  (* 2 *)"
+    },
+    "python": {
+      "status": "partial",
+      "note": "代入するとローカル扱いで UnboundLocalError になる罠。",
+      "code": "x = 1\ndef f():\n    x = 2  # この x はローカル (global x 宣言が必要)"
+    },
+    "ruby": {
+      "status": "partial",
+      "note": "ブロック内はスコープが違う。代入はできても outer を隠す。",
+      "code": "x = 1\n[1].each do |x|\n  # この x はブロック引数 (outer と別)\nend"
+    },
+    "c": {
+      "status": "yes",
+      "note": "内側ブロックで同名宣言できる。",
+      "code": "int x = 1;\n{ int x = 2; }\n// x は 1"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "let ブロックで新スコープを作れる。",
+      "code": "x = 1\nlet x = 2\n    println(x)  # 2\nend"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "再束縛自体が shadow に近い。",
+      "code": "x = 1\nx = 2  # 前の束縛を隠す"
+    },
+    "clojure": {
+      "status": "yes",
+      "note": "let でシャドーできる。",
+      "code": "(let [x 1]\n  (let [x 2]\n    x))  -- 2"
+    },
+    "dart": {
+      "status": "yes",
+      "note": "内側スコープで var 同名宣言できる。",
+      "code": "var x = 1;\n{\n  var x = 2;\n}"
+    },
+    "zig": {
+      "status": "no",
+      "note": "同名のシャドーはコンパイルエラー。",
+      "code": "const x = 1;\n// const x = 2;  // エラー (ローカル変数でグローバルを隠せない)"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "let で内側を再定義できる。",
+      "code": "let x = 1 in\nlet x = 2 in\nx  -- 2"
+    },
+    "agda": {
+      "status": "partial",
+      "note": "let で内側を再定義できる。",
+      "code": "let x = 1 in\nlet x = 2 in\nx"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "let で内側を再定義できる。",
+      "code": "let x := 1\nlet x := 2\n#eval x  -- 2"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "gradual-typing",
+  "title": "動的型との共存",
+  "subtitle": "any/dynamic で型チェックを緩める",
+  "description": "静的型言語の中で「この部分だけ動的に」を許すか。TypeScript の `any`、C# の `dynamic`、Dart の `dynamic`、Kotlin の `Any?`。`any` は型チェックを完全にスキップする。",
+  "entries": {
+    "typescript": {
+      "status": "yes",
+      "note": "any で型チェックをバイパス。",
+      "code": "let x: any = 1;\nx.foo();         // エラーにならない\nlet y: unknown = 1;  // unknown は安全な any"
+    },
+    "rust": {
+      "status": "no",
+      "note": "any は無い。dyn Trait が近い。",
+      "code": "// dyn Any / dyn Trait 経由\nlet x: &dyn std::fmt::Debug = &1;"
+    },
+    "go": {
+      "status": "yes",
+      "note": "any (interface{}) が全てを受ける。",
+      "code": "var x any = 1\nx = \"str\"\nx = f()  // 実行時型は分岐が必要"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "dynamic でバインディングを実行時に延期。",
+      "code": "dynamic x = 1;\nx.Foo();   // 実行時解決"
+    },
+    "cpp": {
+      "status": "no",
+      "note": "void* か std::any。言語機能の any なし。",
+      "code": "std::any x = 1;\n// x の型は実行時に any_cast が必要"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "Any / AnyObject。",
+      "code": "var x: Any = 1\nx = \"str\"\nx = Date()"
+    },
+    "java": {
+      "status": "no",
+      "note": "Object 型で受けるがキャストが必要。",
+      "code": "Object x = 1;\n// ((String)x).length() が必要"
+    },
+    "kotlin": {
+      "status": "partial",
+      "note": "Any? で受けるが型チェックは効く。",
+      "code": "var x: Any? = 1\n// x.foo()  // エラー (is 判定が必要)"
+    },
+    "scala": {
+      "status": "partial",
+      "note": "Any で受けるが型チェックは効く。",
+      "code": "var x: Any = 1\n// x.foo()  // エラー"
+    },
+    "moonbit": {
+      "status": "no",
+      "note": "全て静的型。",
+      "code": "// dynamic 相当なし"
+    },
+    "php": {
+      "status": "yes",
+      "note": "mixed 型で全てを受ける。",
+      "code": "function f(mixed $x) {}\nf(1); f(\"a\"); f([]);"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "Dynamic + Typeable で動的値を作れる。",
+      "code": "import Data.Dynamic\nx = toDyn (1 :: Int)"
+    },
+    "fsharp": {
+      "status": "partial",
+      "note": "obj 型 + :?> で動的。",
+      "code": "let x: obj = 1\n(x :?> string)"
+    },
+    "ocaml": {
+      "status": "no",
+      "note": "動的型なし。型は全て静的。",
+      "code": "(* Obj.t で無理やりだが非推奨 *)"
+    },
+    "python": {
+      "status": "yes",
+      "note": "Any で全てを受ける (実質全て動的)。",
+      "code": "def f(x): ...\nx = 1\nx = \"a\"  # 型制約なし"
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "全て動的。",
+      "code": "x = 1\nx = \"a\""
+    },
+    "c": {
+      "status": "no",
+      "note": "void* のみ。",
+      "code": "void *x = &n;\n// *((int*)x) が必要"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "Any が全ての親型。",
+      "code": "x::Any = 1\nx = \"a\""
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "全て動的。typespec はあっても実効性は実行時。",
+      "code": "x = 1\nx = \"a\""
+    },
+    "clojure": {
+      "status": "yes",
+      "note": "全て動的。",
+      "code": "(def x 1)\n(def x \"a\")"
+    },
+    "dart": {
+      "status": "yes",
+      "note": "dynamic と Object?。",
+      "code": "dynamic x = 1;\nx = \"str\"\nx.foo();   // 実行時解決"
+    },
+    "zig": {
+      "status": "partial",
+      "note": "anytype で comptime 多態。実行時動的型なし。",
+      "code": "fn f(x: anytype) void {\n    _ = x;\n}"
+    },
+    "idris": {
+      "status": "no",
+      "note": "全て静的型。",
+      "code": "-- Dynamic 相当なし"
+    },
+    "agda": {
+      "status": "no",
+      "note": "全て静的型。",
+      "code": "-- なし"
+    },
+    "lean": {
+      "status": "no",
+      "note": "全て静的型。",
+      "code": "-- なし"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "simd-vectors",
+  "title": "SIMD・ベクトル演算",
+  "subtitle": "1命令で複数データを並列処理する",
+  "description": "x86 の AVX、ARM の NEON、WASM の SIMD など、1命令で複数値を計算する CPU 機能を使えるか。`f32x4` のようなベクトル型や auto-vectorization をどこまで言語がサポートするか。",
+  "entries": {
+    "typescript": {
+      "status": "no",
+      "note": "言語に SIMD なし。WebAssembly 経由のみ。",
+      "code": "// WASM 経由か TypedArray の通常演算"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "std::simd (nightly) + 自動ベクトル化。",
+      "code": "use std::simd::f32x4;\nlet a = f32x4::from_array([1.0; 4]);\nlet b = a * a;"
+    },
+    "go": {
+      "status": "partial",
+      "note": "math/bits の intrinsic のみ。明示 SIMD なし。",
+      "code": "// golang.org/x/sys/cpu + アセンブリでやる"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "Vector<T> / Vector128<T> / intrinsics。",
+      "code": "var a = new Vector<float>(1f);\nvar b = a * a;\nAvx.Add(x, y);"
+    },
+    "cpp": {
+      "status": "yes",
+      "note": "intrinsic + auto-vectorization。",
+      "code": "__m128 a = _mm_set1_ps(1.0f);\n__m128 b = _mm_mul_ps(a, a);"
+    },
+    "swift": {
+      "status": "partial",
+      "note": "simd フレームワーク (vector types)。",
+      "code": "import simd\nvar a = simd_float4(repeating: 1)\nvar b = a * a"
+    },
+    "java": {
+      "status": "yes",
+      "note": "Vector API (incubator)。",
+      "code": "var s = FloatVector.SPECIES_128;\nvar a = FloatVector.fromArray(s, arr, 0);"
+    },
+    "kotlin": {
+      "status": "partial",
+      "note": "JVM 経由で Vector API。",
+      "code": "// Panama Vector API を呼ぶ"
+    },
+    "scala": {
+      "status": "partial",
+      "note": "JVM 経由で Vector API。",
+      "code": "// Vector API を呼ぶ"
+    },
+    "moonbit": {
+      "status": "partial",
+      "note": "Wasm SIMD を直接は書けない。",
+      "code": "// コンパイラの auto-vectorize 次第"
+    },
+    "php": {
+      "status": "no",
+      "note": "なし。",
+      "code": "// 拡張 C 関数で間接的にのみ"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "GHC の SIMD 拡張 + ライブラリ。",
+      "code": "-- SIMD プリミティブは限定的"
+    },
+    "fsharp": {
+      "status": "partial",
+      "note": "Vector<T> 経由。",
+      "code": "// System.Numerics.Vector<float>"
+    },
+    "ocaml": {
+      "status": "no",
+      "note": "なし。",
+      "code": "(* なし *)"
+    },
+    "python": {
+      "status": "partial",
+      "note": "NumPy で ufunc 呼び出し。言語自体には無い。",
+      "code": "import numpy as np\na = np.array([1.,2.,3.,4.])\nb = a * a  # SIMD 化される"
+    },
+    "ruby": {
+      "status": "no",
+      "note": "なし。",
+      "code": "# なし"
+    },
+    "c": {
+      "status": "yes",
+      "note": "GCC/Clang vector extensions + intrinsics。",
+      "code": "typedef float v4 __attribute__((vector_size(16)));\nv4 a = {1,1,1,1};\nv4 b = a * a;"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "LLVM auto-vectorize + SIMD.jl。",
+      "code": "a = [1.,2.,3.,4.]\nb = a .* a  -- 自動ベクトル化"
+    },
+    "elixir": {
+      "status": "no",
+      "note": "なし。",
+      "code": "# NIF で間接的にのみ"
+    },
+    "clojure": {
+      "status": "no",
+      "note": "なし。",
+      "code": "-- なし"
+    },
+    "dart": {
+      "status": "partial",
+      "note": "Float32x4 (dart:typed_data)。",
+      "code": "var a = Float32x4(1,1,1,1);\nvar b = a * a;"
+    },
+    "zig": {
+      "status": "yes",
+      "note": "@Vector builtin で第一級サポート。",
+      "code": "const a: @Vector(4, f32) = @splat(1);\nconst b = a * a;"
+    },
+    "idris": {
+      "status": "no",
+      "note": "なし。",
+      "code": "-- なし"
+    },
+    "agda": {
+      "status": "no",
+      "note": "なし。",
+      "code": "-- なし"
+    },
+    "lean": {
+      "status": "no",
+      "note": "なし。",
+      "code": "-- なし"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "assertions",
+  "title": "表明・事前条件チェック",
+  "subtitle": "assert で「ここではこうあるべき」を書く",
+  "description": "`assert(x > 0)` で実行時に前提を確認する仕組み。リリースビルドで消えるか、型として残るか、エラーメッセージをカスタマイズできるか。",
+  "entries": {
+    "typescript": {
+      "status": "partial",
+      "note": "Node の assert / console.assert。言語構文ではない。",
+      "code": "import assert from \"node:assert\";\nassert(x > 0, \"x must be positive\");"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "assert!/debug_assert! でリリース時に消せる。",
+      "code": "assert!(x > 0);\ndebug_assert!(y != 0);  // debug only"
+    },
+    "go": {
+      "status": "partial",
+      "note": "言語に assert なし。テスト or panic。",
+      "code": "if x <= 0 {\n    panic(\"x must be positive\")\n}"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "Debug.Assert / Contract / ランタイム assert。",
+      "code": "Debug.Assert(x > 0);\nContract.Requires(x > 0);"
+    },
+    "cpp": {
+      "status": "yes",
+      "note": "assert() マクロ。NDEBUG で消える。",
+      "code": "assert(x > 0);\nstatic_assert(sizeof(int) >= 4);"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "assert/precondition/fatalError。",
+      "code": "assert(x > 0)\nprecondition(y != 0)"
+    },
+    "java": {
+      "status": "yes",
+      "note": "assert キーワード。-ea で有効化。",
+      "code": "assert x > 0 : \"x must be positive\";"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "assert() (JVM で -ea) + require/check。",
+      "code": "assert(x > 0)\nrequire(x > 0) { \"x must be positive\" }"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "assert/require/ensuring。",
+      "code": "assert(x > 0)\nrequire(y != 0)"
+    },
+    "moonbit": {
+      "status": "yes",
+      "note": "assert_eq / inspect 等のテスト表明。",
+      "code": "assert_eq(x, 42)"
+    },
+    "php": {
+      "status": "yes",
+      "note": "assert()。zend.assertions で制御。",
+      "code": "assert($x > 0);"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "assert は Debug.Trace など外部。",
+      "code": "import Control.Exception\nassert (x > 0) $ pure ()"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "assert 式。DEBUG で有効。",
+      "code": "assert (x > 0)"
+    },
+    "ocaml": {
+      "status": "yes",
+      "note": "assert 式。",
+      "code": "assert (x > 0)"
+    },
+    "python": {
+      "status": "yes",
+      "note": "assert 文。-O で消える。",
+      "code": "assert x > 0, \"x must be positive\""
+    },
+    "ruby": {
+      "status": "partial",
+      "note": "raise で書く。assert は Minitest のメソッド。",
+      "code": "raise \"x must be positive\" unless x > 0"
+    },
+    "c": {
+      "status": "yes",
+      "note": "assert() マクロ + static_assert。",
+      "code": "#include <assert.h>\nassert(x > 0);\nstatic_assert(sizeof(int)>=4);"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "@assert / @boundscheck マクロ。",
+      "code": "@assert x > 0\n@boundscheck a[i]"
+    },
+    "elixir": {
+      "status": "partial",
+      "note": "raise で書く。ExUnit の assert はテスト用。",
+      "code": "if x <= 0, do: raise(\"x must be positive\")"
+    },
+    "clojure": {
+      "status": "yes",
+      "note": "assert マクロ。*assert* で無効化可。",
+      "code": "(assert (> x 0) \"x must be positive\")"
+    },
+    "dart": {
+      "status": "yes",
+      "note": "assert 文。リリースで消える。",
+      "code": "assert(x > 0, \"x must be positive\");"
+    },
+    "zig": {
+      "status": "yes",
+      "note": "std.debug.assert。",
+      "code": "std.debug.assert(x > 0);"
+    },
+    "idris": {
+      "status": "partial",
+      "note": "assert_total/So で型レベル表明。",
+      "code": "assert_total (idris_crash \"x must be positive\")"
+    },
+    "agda": {
+      "status": "partial",
+      "note": "型レベルで表明 (propositional proof)。",
+      "code": "postulate positive : x > 0  -- 証明としての assert"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "assert! + Lean の証明。",
+      "code": "assert! x > 0\nhave h : x > 0 := by decide"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "nested-local-functions",
+  "title": "ローカル関数・ネストした定義",
+  "subtitle": "関数の中に関数を書けるか",
+  "description": "関数内でだけ使うヘルパー関数を、その関数の中に閉じ込めて定義できるか。外から見えないカプセル化になる。C++ は昔できなかったが今はできる (ラムダ経由)。",
+  "entries": {
+    "typescript": {
+      "status": "yes",
+      "note": "function 宣言もアローも内部に書ける。",
+      "code": "function outer() {\n  function helper() {}\n  const arrow = () => {};\n}"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "fn を fn の中に書ける。",
+      "code": "fn outer() {\n    fn helper() {}\n    let f = || {};\n}"
+    },
+    "go": {
+      "status": "yes",
+      "note": "func literal のみ (名前付き func は不可)。",
+      "code": "func outer() {\n    helper := func() {}\n    _ = helper\n}"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "ローカル関数 (C#7+)。",
+      "code": "void Outer() {\n    int Helper(int x) => x * 2;\n    var r = Helper(1);\n}"
+    },
+    "cpp": {
+      "status": "partial",
+      "note": "ラムダで事実上可能。名前付き関数定義は不可。",
+      "code": "void outer() {\n    auto helper = [](int x){ return x*2; };\n}"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "ネストした関数を定義できる。",
+      "code": "func outer() {\n    func helper() {}\n    helper()\n}"
+    },
+    "java": {
+      "status": "no",
+      "note": "メソッド内にメソッドは書けない。ラムダのみ。",
+      "code": "void outer() {\n    Runnable r = () -> {};   // ラムダのみ\n}"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "ローカル関数を定義できる。",
+      "code": "fun outer() {\n    fun helper() {}\n    val f = {}\n}"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "def をネストして定義できる。",
+      "code": "def outer() = {\n    def helper() = 1\n    helper()\n}"
+    },
+    "moonbit": {
+      "status": "yes",
+      "note": "fn 内に fn を書ける。",
+      "code": "fn outer() {\n  fn helper() {}\n  helper()\n}"
+    },
+    "php": {
+      "status": "yes",
+      "note": "関数内で関数を定義できる (条件付き)。",
+      "code": "function outer() {\n    function helper() {}\n}"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "where/let で補助関数を閉じ込める。",
+      "code": "outer = let helper = 1 in helper\nouter2 = result where helper = 1"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "let でネスト定義。",
+      "code": "let outer() =\n    let helper() = 1\n    helper()"
+    },
+    "ocaml": {
+      "status": "yes",
+      "note": "let でネスト定義。",
+      "code": "let outer () =\n    let helper () = 1 in\n    helper ()"
+    },
+    "python": {
+      "status": "yes",
+      "note": "def をネストして定義できる。",
+      "code": "def outer():\n    def helper(): return 1\n    return helper()"
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "def をネストして定義できる。",
+      "code": "def outer\n  def helper; 1; end\n  helper\nend"
+    },
+    "c": {
+      "status": "partial",
+      "note": "GCC 拡張でネスト関数が可能。標準では不可。",
+      "code": "void outer() {\n    auto int helper() { return 1; }  // GNU拡張\n}"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "function をネストして定義できる。",
+      "code": "function outer()\n    helper() = 1\n    helper()\nend"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "def をネストして定義できる。",
+      "code": "def outer do\n  def helper, do: 1\n  helper()\nend"
+    },
+    "clojure": {
+      "status": "yes",
+      "note": "letfn/defn をネスト。",
+      "code": "(defn outer []\n  (letfn [(helper [] 1)]\n    (helper)))"
+    },
+    "dart": {
+      "status": "yes",
+      "note": "関数内に関数を定義できる。",
+      "code": "void outer() {\n  int helper() => 1;\n  helper();\n}"
+    },
+    "zig": {
+      "status": "partial",
+      "note": "fn はネスト不可。struct で包む。",
+      "code": "fn outer() void {\n    const helper = struct {\n        fn run() void {}\n    };\n    helper.run();\n}"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "let/where でネスト定義。",
+      "code": "outer = let helper = 1 in helper"
+    },
+    "agda": {
+      "status": "yes",
+      "note": "where でネスト定義。",
+      "code": "outer = helper where\n    helper = 1"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "let/where でネスト定義。",
+      "code": "def outer :=\n    let helper := 1\n    helper"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "annotations-decorators",
+  "title": "アノテーション・デコレータ",
+  "subtitle": "宣言にメタデータを付ける",
+  "description": "@override、@deprecated、@JsonProperty のように宣言にメタ情報をつける構文。コンパイラ・フレームワーク・IDE が読んで警告・コード生成・シリアライズ制御に使う。",
+  "entries": {
+    "typescript": {
+      "status": "yes",
+      "note": "デコレータ + @ decorator。",
+      "code": "class C {\n  @deprecated\n  old() {}\n  @JsonProperty() name!: string;\n}"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "#[attribute]。derive/deprecated/must_use 等。",
+      "code": "#[derive(Debug)]\n#[deprecated = \"use f2\"]\nfn f() {}\n#[must_use]\nfn g() -> i32 { 0 }"
+    },
+    "go": {
+      "status": "partial",
+      "note": "//go: ディレクティブ + struct tag。",
+      "code": "//go:generate stringer -type=T\ntype T struct {\n    X int `json:\"x\"`\n}"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "[Attribute] + カスタム属性。",
+      "code": "[Obsolete]\n[JsonPropertyName(\"name\")]\npublic string Name { get; set; }"
+    },
+    "cpp": {
+      "status": "yes",
+      "note": "[[attribute]] + __attribute__。",
+      "code": "[[deprecated]] void f() {}\n[[nodiscard]] int g();"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "@attribute + @propertyWrapper。",
+      "code": "@available(*, deprecated)\n@MainActor class C {}"
+    },
+    "java": {
+      "status": "yes",
+      "note": "@Annotation + 自作アノテーション。",
+      "code": "@Override\n@Deprecated\npublic void f() {}"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "@Annotation + コンパイラが処理。",
+      "code": "@Deprecated(\"use g\")\n@JvmField\nval x = 1"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "@annotation + マクロアノテーション。",
+      "code": "@deprecated\ntype Old = Int"
+    },
+    "moonbit": {
+      "status": "partial",
+      "note": "#attribute 相当は限定的。",
+      "code": "// derive 相当は trait impl"
+    },
+    "php": {
+      "status": "yes",
+      "note": "#[Attribute] (8.0+)。",
+      "code": "#[Deprecated]\n#[JsonProperty(name: \"x\")]\npublic string $x;"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "{-# PRAGMA #-} + deriving 注釈。",
+      "code": "{-# DEPRECATED f \"use g\" #-}\nf = 1"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "[<Attribute>]。",
+      "code": "[<Obsolete>]\n[<CLIEvent>]\nmember _.E = event.Publish"
+    },
+    "ocaml": {
+      "status": "yes",
+      "note": "[@attribute] 構文。",
+      "code": "[@@deprecated]\n[@@@warning \"-32\"]"
+    },
+    "python": {
+      "status": "yes",
+      "note": "@decorator + 属性付き。",
+      "code": "@property\n@staticmethod\n@deprecated(\"use g\")"
+    },
+    "ruby": {
+      "status": "no",
+      "note": "アノテーション構文なし。メタプロで代替。",
+      "code": "# private_class_method 等のメソッド呼び出し"
+    },
+    "c": {
+      "status": "partial",
+      "note": "_Noreturn / __attribute__ 等。",
+      "code": "_Noreturn void die(void);\n__attribute__((deprecated)) void f(void);"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "@macro / @deprecate。",
+      "code": "@deprecate f() g()\nBase.@kwdef struct S x::Int end"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "@module_attribute でメタデータ。",
+      "code": "@moduledoc \"docs\"\n@deprecated \"use g\"\ndef f, do: 1"
+    },
+    "clojure": {
+      "status": "partial",
+      "note": "^:meta メタデータ。",
+      "code": "(defn ^:deprecated f [] 1)"
+    },
+    "dart": {
+      "status": "yes",
+      "note": "@Annotation + メタデータ。",
+      "code": "@override\n@Deprecated('use g')\nvoid f() {}"
+    },
+    "zig": {
+      "status": "no",
+      "note": "アノテーション構文なし。",
+      "code": "// builtin attribute のみ"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "%attribute でメタデータ。",
+      "code": "%default total\n%name Vect xs"
+    },
+    "agda": {
+      "status": "partial",
+      "note": "{-# PRAGMA #-} でコンパイラ指示。",
+      "code": "{-# COMPILE GHC f = ... #-}"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "@[attr] 属性。",
+      "code": "@[simp]\n@[deprecated]\ntheorem t : True := by trivial"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "statics-singletons",
+  "title": "静的メンバー・シングルトン",
+  "subtitle": "インスタンスを作らずに使える名前空間",
+  "description": "`Math.PI`、`Foo.create()` のような「インスタンス不要なメンバー」。object 宣言、companion object、static メンバー、モジュール自体が相当する言語もある。",
+  "entries": {
+    "typescript": {
+      "status": "yes",
+      "note": "static メンバー + namespace + object リテラル。",
+      "code": "class Math {\n  static PI = 3.14;\n  static square(x: number) { return x * x; }\n}\nconst Singleton = { value: 1 };"
+    },
+    "rust": {
+      "status": "partial",
+      "note": "関連関数 (impl Foo) + static 変数。",
+      "code": "impl Foo {\n    fn create() -> Self { ... }\n}\nstatic X: i32 = 1;"
+    },
+    "go": {
+      "status": "partial",
+      "note": "package レベル変数 + 関数が実質静的。",
+      "code": "var Config = struct{ X int }{1}\nfunc Create() *T { return &T{} }"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "static メンバー + static class。",
+      "code": "static class Math {\n    public const double PI = 3.14;\n    public static int Square(int x) => x * x;\n}"
+    },
+    "cpp": {
+      "status": "yes",
+      "note": "static メンバー + namespace + inline 変数。",
+      "code": "class Math {\n  public:\n    static constexpr double PI = 3.14;\n    static int square(int x) { return x*x; }\n};"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "static メンバー + enum で名前空間 (class 不可にする)。",
+      "code": "enum Math {\n    static let PI = 3.14\n    static func square(_ x: Int) -> Int { x * x }\n}"
+    },
+    "java": {
+      "status": "yes",
+      "note": "static メンバー + enum でシングルトン (Effective Java流)。",
+      "code": "class Math {\n    static final double PI = 3.14;\n    static int square(int x) { return x*x; }\n}"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "object + companion object。",
+      "code": "object Math {\n    const val PI = 3.14\n    fun square(x: Int) = x * x\n}\nclass C { companion object { val x = 1 } }"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "object がシングルトン + companion。",
+      "code": "object Math {\n    val PI = 3.14\n    def square(x: Int) = x * x\n}"
+    },
+    "moonbit": {
+      "status": "partial",
+      "note": "trait impl + package 関数。",
+      "code": "// オブジェクトメンバーというよりモジュール関数"
+    },
+    "php": {
+      "status": "yes",
+      "note": "static メンバー + self。",
+      "code": "class Math {\n    const PI = 3.14;\n    static function square(int $x) { return $x*$x; }\n}"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "module が名前空間。static という概念はない。",
+      "code": "module Math (pi, square) where\npi = 3.14\nsquare x = x*x"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "module + static member。",
+      "code": "module Math =\n    let PI = 3.14\n    let square x = x*x"
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "module が名前空間。",
+      "code": "module Math = struct\n    let pi = 3.14\n    let square x = x*x\nend"
+    },
+    "python": {
+      "status": "partial",
+      "note": "クラス変数 + @staticmethod/@classmethod。",
+      "code": "class Math:\n    PI = 3.14\n    @staticmethod\n    def square(x): return x*x"
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "module + クラスメソッド (self.x)。",
+      "code": "module Math\n  PI = 3.14\n  def self.square(x) = x*x\nend"
+    },
+    "c": {
+      "status": "no",
+      "note": "static はファイル内限定の意味。グローバル変数のみ。",
+      "code": "static int counter = 0;  // このファイル内のみ"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "module が名前空間。",
+      "code": "module Math\nPI = 3.14\nsquare(x) = x*x\nend"
+    },
+    "elixir": {
+      "status": "partial",
+      "note": "module が名前空間 + attribute で定数。",
+      "code": "defmodule Math do\n  @pi 3.14\n  def square(x), do: x*x\nend"
+    },
+    "clojure": {
+      "status": "partial",
+      "note": "ns が名前空間 + def が定数。",
+      "code": "(ns math)\n(def PI 3.14)\n(defn square [x] (* x x))"
+    },
+    "dart": {
+      "status": "yes",
+      "note": "static メンバー + top-level 関数。",
+      "code": "class Math {\n  static const PI = 3.14;\n  static int square(int x) => x * x;\n}"
+    },
+    "zig": {
+      "status": "yes",
+      "note": "struct の名前空間 + pub decl。",
+      "code": "pub const Math = struct {\n    pub const PI = 3.14;\n    pub fn square(x: i32) i32 { return x*x; }\n};"
+    },
+    "idris": {
+      "status": "partial",
+      "note": "module が名前空間。",
+      "code": "module Math\npublic export\nPI : Double\nPI = 3.14"
+    },
+    "agda": {
+      "status": "partial",
+      "note": "module が名前空間。",
+      "code": "module Math where\nPI = 3.14\nsquare : Nat → Nat\nsquare x = x * x"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "namespace + def が静的メンバー相当。",
+      "code": "namespace Math\ndef PI : Float := 3.14\ndef square (x : Int) := x * x\nend Math"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "raw-multiline-strings",
+  "title": "生文字列・複数行文字列",
+  "subtitle": "エスケープなしで \\n や \" を書く",
+  "description": "`r\"...\"`やトリプルクォート文字列、ヒアドキュメントなど、エスケープせずにバックスラッシュや改行を書けるか。正規表現やWindowsパス、JSON文字列で威力を発揮する。",
+  "entries": {
+    "typescript": {
+      "status": "partial",
+      "note": "テンプレート ` で複数行。raw は String.raw。",
+      "code": "const s = `line1\nline2`;\nconst r = String.raw`C:\\path`;\nconst re = /a\\/b/;  // 正規表現のみ \\/ が要る"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "r\"...\" / r#\"...\"# でエスケープ無効化。",
+      "code": "let s = r\"C:\\path\\to\\file\";\nlet j = r#\"{\"a\":1}\"#;"
+    },
+    "go": {
+      "status": "yes",
+      "note": "バッククォート文字列は改行もエスケープもそのまま。",
+      "code": "s := `line1\nline2`\nre := `\\d+`"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "@\"...\" / \"\"\"...\"\"\" raw string literal。",
+      "code": "var s = @\"C:\\path\";\nvar j = \"\"\"\n{\"a\":1}\n\"\"\";"
+    },
+    "cpp": {
+      "status": "yes",
+      "note": "R\"(...)\" 生文字列。",
+      "code": "auto s = R\"(C:\\path\\to)\";\nauto j = R\"json({\"a\":1})json\";"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "#\"...\"# でエスケープ無効化 + \"\"\" で複数行。",
+      "code": "let s = #\"C:\\path\"#\nlet j = \"\"\"\n{\"a\":1}\n\"\"\""
+    },
+    "java": {
+      "status": "yes",
+      "note": "Text Blocks \"\"\" (15+)。",
+      "code": "var j = \"\"\"\n{\"a\":1}\n\"\"\";"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "\"\"\" で生文字列 (エスケープ不要・複数行)。",
+      "code": "val s = \"\"\"C:\\path\"\"\"\nval j = \"\"\"\n{\"a\":1}\n\"\"\""
+    },
+    "scala": {
+      "status": "yes",
+      "note": "\"\"\" で複数行。.stripMargin で整形。",
+      "code": "val j = \"\"\"{\"a\":1}\"\"\"\nval s = \"\"\"|line1\n           |line2\"\"\".stripMargin"
+    },
+    "moonbit": {
+      "status": "partial",
+      "note": "#| 複数行文字列等 (限定的)。",
+      "code": "let s = \"a\\nb\"   -- raw 構文は限定的"
+    },
+    "php": {
+      "status": "yes",
+      "note": "ヒアドキュメント/nowdoc。",
+      "code": "$s = <<<EOT\nline1\nline2\nEOT;\n$r = <<<'EOT'\nC:\\path\nEOT;"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "エスケープは必要。QuasiQuotes で代用。",
+      "code": "s = \"line1\\nline2\"\n-- [r| raw |] という quasi-quote もある"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "@\"...\" verbatim + \"\"\" トリプルクォート。",
+      "code": "let s = @\"C:\\path\"\nlet j = \"\"\"{\"a\":1}\"\"\""
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "{id|...|id} で quoted string。",
+      "code": "let s = {|C:\\path|}\nlet j = {json|{\"a\":1}|json}"
+    },
+    "python": {
+      "status": "yes",
+      "note": "r\"...\" + \"\"\"...\"\"\" 複数行。",
+      "code": "s = r\"C:\\path\"\nj = \"\"\"\n{\"a\":1}\n\"\"\""
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "%q(...)/ヒアドキュメント。",
+      "code": "s = %q(C:\\path)\nj = <<~JSON\n  {\"a\":1}\nJSON"
+    },
+    "c": {
+      "status": "no",
+      "note": "エスケープ必須。複数行も結合のみ。",
+      "code": "const char *s = \"C:\\\\path\\\\to\";\nconst char *j = \"{\\\"a\\\":1}\";"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "\"\"\" 複数行 + raw\"...\" 相当は文字列リテラル自体が寛容。",
+      "code": "s = \"\"\"\nline1\nline2\n\"\"\"\nre = r\"\\d+\""
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "~S(...) シギル + \"\"\" ヒアドキュメント。",
+      "code": "s = ~S(C:\\path)\nj = \"\"\"\n{\"a\":1}\n\"\"\""
+    },
+    "clojure": {
+      "status": "partial",
+      "note": "\"...\" で複数行。エスケープは必要。",
+      "code": "(def s \"line1\\nline2\")\n-- raw string はない"
+    },
+    "dart": {
+      "status": "yes",
+      "note": "r'...' + '''...''' 複数行。",
+      "code": "var s = r'C:\\path';\nvar j = '''\n{\"a\":1}\n''';"
+    },
+    "zig": {
+      "status": "yes",
+      "note": "\\\\ で複数行文字列 (行ごとに \\\\)。",
+      "code": "const s =\n    \\\\line1\n    \\\\line2\n;"
+    },
+    "idris": {
+      "status": "partial",
+      "note": "\"\"\" 複数行文字列。",
+      "code": "s = \"\"\"\nline1\nline2\n\"\"\""
+    },
+    "agda": {
+      "status": "partial",
+      "note": "エスケープは必要。複数行はリテラルで可。",
+      "code": "s = \"line1\\nline2\""
+    },
+    "lean": {
+      "status": "partial",
+      "note": "`...` raw + 複数行リテラル。",
+      "code": "def s := \"line1\\nline2\"\ndef j := \"{\\\"a\\\":1}\""
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "pointers-references",
+  "title": "ポインタ・参照",
+  "subtitle": "メモリアドレスを直接扱えるか",
+  "description": "&x でアドレスを取り、*p で参照先を読み書きする。C/C++ は生ポインタ、Rust は借用チェッカつき参照、Go はポインタだが演算不可、Java はポインタを隠蔽。",
+  "entries": {
+    "typescript": {
+      "status": "no",
+      "note": "ポインタなし。オブジェクト参照は暗黙。",
+      "code": "// &x や *p は書けない"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "&T (借用) / *mut T (raw)。安全性が型で区別される。",
+      "code": "let x = 1;\nlet p = &x;          // 安全な参照\nlet r = &x as *const i32;  // raw pointer"
+    },
+    "go": {
+      "status": "yes",
+      "note": "*T と &x。演算は unsafe のみ。",
+      "code": "x := 1\np := &x\n*p = 2  // x は 2"
+    },
+    "csharp": {
+      "status": "partial",
+      "note": "unsafe ブロックでポインタ。ref 引数は安全。",
+      "code": "unsafe {\n    int x = 1;\n    int* p = &x;\n    *p = 2;\n}"
+    },
+    "cpp": {
+      "status": "yes",
+      "note": "生ポインタ + 参照 + スマートポインタ。",
+      "code": "int x = 1;\nint* p = &x;\n*p = 2;\nint& r = x;"
+    },
+    "swift": {
+      "status": "partial",
+      "note": "UnsafePointer + inout。日常では使わない。",
+      "code": "var x = 1\nwithUnsafePointer(to: &x) { print($0) }\nfunc f(_ p: inout Int) { p = 2 }"
+    },
+    "java": {
+      "status": "no",
+      "note": "ポインタは隠蔽。参照のみ。",
+      "code": "// &x や *p は書けない\nObject o = new Object();  // 参照だが見えない"
+    },
+    "kotlin": {
+      "status": "no",
+      "note": "JVM なのでポインタなし。",
+      "code": "// 参照はあるがアドレスは見えない"
+    },
+    "scala": {
+      "status": "no",
+      "note": "ポインタなし。",
+      "code": "// なし"
+    },
+    "moonbit": {
+      "status": "no",
+      "note": "ポインタなし。",
+      "code": "// なし"
+    },
+    "php": {
+      "status": "no",
+      "note": "ポインタなし。参照 &$x はある。",
+      "code": "$x = 1;\n$r = &$x;   // エイリアス\n$r = 2;     // $x も 2"
+    },
+    "haskell": {
+      "status": "no",
+      "note": "ポインタは FFI の Ptr のみ。",
+      "code": "-- Ptr a は foreign 用"
+    },
+    "fsharp": {
+      "status": "partial",
+      "note": "&&x / nativeptr (unsafe)。通常は使わない。",
+      "code": "let mutable x = 1\nlet p = &&x\nNativePtr.write p 2"
+    },
+    "ocaml": {
+      "status": "no",
+      "note": "ポインタなし。ref セルのみ。",
+      "code": "let r = ref 1\nr := 2"
+    },
+    "python": {
+      "status": "no",
+      "note": "ポインタなし。id() で仮想アドレスだけ取れる。",
+      "code": "id(x)  # オブジェクトのアドレス (CPython)"
+    },
+    "ruby": {
+      "status": "no",
+      "note": "ポインタなし。object_id で識別子のみ。",
+      "code": "x.object_id"
+    },
+    "c": {
+      "status": "yes",
+      "note": "ポインタが言語の中核。",
+      "code": "int x = 1;\nint *p = &x;\n*p = 2;\nint **pp = &p;"
+    },
+    "julia": {
+      "status": "partial",
+      "note": "Ref/Ptr で間接参照。日常では使わない。",
+      "code": "r = Ref(1)\nr[] = 2"
+    },
+    "elixir": {
+      "status": "no",
+      "note": "ポインタなし。",
+      "code": "# 全て値で受け渡す"
+    },
+    "clojure": {
+      "status": "no",
+      "note": "ポインタなし。",
+      "code": "-- なし"
+    },
+    "dart": {
+      "status": "no",
+      "note": "ポインタなし。",
+      "code": "// dart:ffi でのアドレスのみ"
+    },
+    "zig": {
+      "status": "yes",
+      "note": "*T と many-item pointer。ポインタ演算も可。",
+      "code": "var x: i32 = 1;\nconst p: *i32 = &x;\np.* = 2;"
+    },
+    "idris": {
+      "status": "no",
+      "note": "ポインタなし。",
+      "code": "-- なし"
+    },
+    "agda": {
+      "status": "no",
+      "note": "ポインタなし。",
+      "code": "-- なし"
+    },
+    "lean": {
+      "status": "no",
+      "note": "ポインタなし。",
+      "code": "-- なし"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "concepts-constraints",
+  "title": "ジェネリック制約・concept",
+  "subtitle": "T は Comparable でなければならない、を型で書く",
+  "description": "ジェネリック型パラメータに「この性質を持つ型だけ」を要求する仕組み。C++20 の concept、C# の where 句、Rust の trait bound、Haskell の型クラス制約など。",
+  "entries": {
+    "typescript": {
+      "status": "yes",
+      "note": "extends で制約。",
+      "code": "function f<T extends Comparable<T>>(x: T): T { return x; }\ntype C<T extends object> = keyof T;"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "trait bound で制約。",
+      "code": "fn f<T: Ord + Clone>(x: T) -> T { x.clone() }\nfn g<T>(x: T) where T: Ord + Clone { }"
+    },
+    "go": {
+      "status": "yes",
+      "note": "interface + comparable で制約。",
+      "code": "func Max[T constraints.Ordered](a, b T) T { return a }\nfunc F[T comparable](x T) {}"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "where 句で制約。",
+      "code": "void F<T>(T x) where T : IComparable<T> {}\nvoid G<T>(T x) where T : struct {}"
+    },
+    "cpp": {
+      "status": "yes",
+      "note": "concept + requires。",
+      "code": "template<typename T>\nconcept Ord = requires(T a, T b) { a < b };\nvoid f(Ord auto x) {}"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "where 句 + protocol 制約。",
+      "code": "func f<T: Comparable>(_ x: T) -> T { x }\nfunc g<T>(x: T) where T: Comparable {}"
+    },
+    "java": {
+      "status": "yes",
+      "note": "extends で上限。super で下限 (wildcard)。",
+      "code": "<T extends Comparable<T>> T f(T x) { return x; }\nvoid g(List<? super Integer> l) {}"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "where 句 + 上限。",
+      "code": "fun <T : Comparable<T>> f(x: T): T = x\nfun <T> g(x: T) where T : Comparable<T>, T : Cloneable {}"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "<: 上限 + コンテキスト bound。",
+      "code": "def f[T <: Comparable[T]](x: T) = x\ndef g[T : Ordering](x: T) = x"
+    },
+    "moonbit": {
+      "status": "yes",
+      "note": "trait bound で制約。",
+      "code": "fn f[T : Compare](x : T) -> T { x }"
+    },
+    "php": {
+      "status": "partial",
+      "note": "パラメータ型で interface 制約。",
+      "code": "function f(Comparable $x) {}\n// T extends Comparable のジェネリック記法はない"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "型クラス制約 => で制約。",
+      "code": "f :: (Ord a, Show a) => a -> String\nf x = show x"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "when 制約 + インライン制約。",
+      "code": "let f (x: 'T when 'T :> IComparable) = x\nlet inline g (x: ^T when ^T : (member CompareTo: _ -> int)) = x"
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "module type で制約。functor で受け取る。",
+      "code": "module type COMPARABLE = sig\n    type t\n    val compare : t -> t -> int\nend"
+    },
+    "python": {
+      "status": "partial",
+      "note": "Protocol + TypeVar(bound=)。",
+      "code": "from typing import TypeVar\nT = TypeVar('T', bound='Comparable')\ndef f(x: T) -> T: ..."
+    },
+    "ruby": {
+      "status": "no",
+      "note": "動的。ダックタイピング。",
+      "code": "def f(x)\n  x <=> y   # Comparable かどうかは実行時\nend"
+    },
+    "c": {
+      "status": "no",
+      "note": "ジェネリック自体がない。",
+      "code": "// _Generic で擬似的にのみ"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "型パラメータに <: で制約。",
+      "code": "f(x::T) where T <: Comparable = x\nf(x::Vector{<:Real}) = sum(x)"
+    },
+    "elixir": {
+      "status": "partial",
+      "note": "protocol/behaviour で制約。spec レベル。",
+      "code": "@spec f(Comparable.t()) :: Comparable.t()\ndef f(x), do: x"
+    },
+    "clojure": {
+      "status": "partial",
+      "note": "protocol で制約。spec で検証。",
+      "code": "(defprotocol Comparable (compare [a b]))\n(s/def ::comparable satisfies? Comparable)"
+    },
+    "dart": {
+      "status": "yes",
+      "note": "extends で制約。",
+      "code": "T f<T extends Comparable<T>>(T x) => x;"
+    },
+    "zig": {
+      "status": "yes",
+      "note": "comptime で trait bound 相当を書く。",
+      "code": "fn f(x: anytype) @TypeOf(x) {\n    comptime {\n        if (!@hasDecl(@TypeOf(x), \"compare\"))\n            @compileError(\"need compare\");\n    }\n    return x;\n}"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "interface 制約 =>。",
+      "code": "f : Ord a => a -> a\nf x = x"
+    },
+    "agda": {
+      "status": "yes",
+      "note": "instance 制約 {{ }} で制約。",
+      "code": "f : {{Ord A}} → A → A\nf x = x"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "[Ord α] で制約。",
+      "code": "def f [Ord α] (x : α) := x"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "significant-whitespace",
+  "title": "空白・インデントが意味を持つ",
+  "subtitle": "ブロックを {} ではなくインデントで書く",
+  "description": "ブロックの区切りを中括弧ではなくインデントで表すか。Python/Haskell/Agda が代表例。`{}` 言語ではフォーマットのズレがバグを隠すが、インデント言語は見た目と構造が一致する。",
+  "entries": {
+    "typescript": {
+      "status": "no",
+      "note": "{} でブロック。空白は無意味。",
+      "code": "if (x) {\n  f();\n  g();\n}"
+    },
+    "rust": {
+      "status": "no",
+      "note": "{} でブロック。",
+      "code": "if x {\n    f();\n    g();\n}"
+    },
+    "go": {
+      "status": "no",
+      "note": "{} でブロック。gofmt が強制するが意味は持たない。",
+      "code": "if x {\n    f()\n    g()\n}"
+    },
+    "csharp": {
+      "status": "no",
+      "note": "{} でブロック。",
+      "code": "if (x) {\n    f();\n    g();\n}"
+    },
+    "cpp": {
+      "status": "no",
+      "note": "{} でブロック。",
+      "code": "if (x) {\n    f();\n    g();\n}"
+    },
+    "swift": {
+      "status": "no",
+      "note": "{} でブロック。",
+      "code": "if x {\n    f()\n    g()\n}"
+    },
+    "java": {
+      "status": "no",
+      "note": "{} でブロック。",
+      "code": "if (x) {\n    f();\n    g();\n}"
+    },
+    "kotlin": {
+      "status": "no",
+      "note": "{} でブロック。",
+      "code": "if (x) {\n    f()\n    g()\n}"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "Scala3 でインデント構文が正式採用された。",
+      "code": "if x then\n    f()\n    g()\nend if  -- または中括弧"
+    },
+    "moonbit": {
+      "status": "no",
+      "note": "{} でブロック。",
+      "code": "if x {\n  f()\n  g()\n}"
+    },
+    "php": {
+      "status": "no",
+      "note": "{} でブロック。",
+      "code": "if ($x) {\n    f();\n    g();\n}"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "レイアウト (offside rule) でブロック。",
+      "code": "f x = do\n    a <- g x\n    b <- h a\n    pure (a + b)"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "インデントがブロック。#light がデフォルト。",
+      "code": "let f x =\n    let a = g x\n    let b = h a\n    a + b"
+    },
+    "ocaml": {
+      "status": "no",
+      "note": "begin..end / ( ) でブロック。",
+      "code": "let f x =\n  let a = g x in\n  let b = h a in\n  a + b"
+    },
+    "python": {
+      "status": "yes",
+      "note": "インデントが構文の中核。",
+      "code": "if x:\n    f()\n    g()\n# ここで if 終わり"
+    },
+    "ruby": {
+      "status": "no",
+      "note": "end でブロック。インデントは飾り。",
+      "code": "if x\n  f()\n  g()\nend"
+    },
+    "c": {
+      "status": "no",
+      "note": "{} でブロック。",
+      "code": "if (x) {\n    f();\n    g();\n}"
+    },
+    "julia": {
+      "status": "no",
+      "note": "end でブロック。",
+      "code": "if x\n    f()\n    g()\nend"
+    },
+    "elixir": {
+      "status": "no",
+      "note": "do..end でブロック。",
+      "code": "if x do\n  f()\n  g()\nend"
+    },
+    "clojure": {
+      "status": "no",
+      "note": "( ) でブロック。",
+      "code": "(when x\n  (f)\n  (g))"
+    },
+    "dart": {
+      "status": "no",
+      "note": "{} でブロック。",
+      "code": "if (x) {\n  f();\n  g();\n}"
+    },
+    "zig": {
+      "status": "no",
+      "note": "{} でブロック。",
+      "code": "if (x) {\n    f();\n    g();\n}"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "レイアウトルールでブロック。",
+      "code": "f : Int -> IO ()\nf x = do\n    a <- g x\n    b <- h a\n    pure (a + b)"
+    },
+    "agda": {
+      "status": "yes",
+      "note": "レイアウトルールでブロック。",
+      "code": "f : Nat → Nat\nf x =\n    let a = g x\n        b = h a\n    in  a + b"
+    },
+    "lean": {
+      "status": "partial",
+      "note": "do 記法では改行・位置が意味を持つ。",
+      "code": "def f := do\n    let a ← g\n    let b ← h a\n    return a + b"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "homoiconicity",
+  "title": "ホモイコニシティ",
+  "subtitle": "コードとデータが同じ構造を持つ",
+  "description": "コードがその言語のデータ構造 (リストなど) で書かれている性質。Lisp 系の代名詞で、`(quote (f x))` がそのままコードになる。マクロが「コードをいじる関数」として書ける。",
+  "entries": {
+    "typescript": {
+      "status": "no",
+      "note": "コードとデータは別物。",
+      "code": "// eval('code') だけで AST は触れない"
+    },
+    "rust": {
+      "status": "no",
+      "note": "proc_macro はトークン列であってデータではない。",
+      "code": "// macro_rules! が近いが別物"
+    },
+    "go": {
+      "status": "no",
+      "note": "なし。",
+      "code": "// AST ライブラリ経由のみ"
+    },
+    "csharp": {
+      "status": "partial",
+      "note": "Expression<T> で式をデータとして持てる。",
+      "code": "Expression<Func<int,int>> e = x => x + 1;\n// e の中身を木として調べられる"
+    },
+    "cpp": {
+      "status": "no",
+      "note": "なし。",
+      "code": "// constexpr/reflection は別物"
+    },
+    "swift": {
+      "status": "no",
+      "note": "なし。",
+      "code": "// なし"
+    },
+    "java": {
+      "status": "no",
+      "note": "なし。",
+      "code": "// なし"
+    },
+    "kotlin": {
+      "status": "no",
+      "note": "なし。",
+      "code": "// なし"
+    },
+    "scala": {
+      "status": "partial",
+      "note": "quoted 型で式を持てる。",
+      "code": "import scala.quoted.*\nval e: Expr[Int] = '{ 1 + 2 }"
+    },
+    "moonbit": {
+      "status": "no",
+      "note": "なし。",
+      "code": "// なし"
+    },
+    "php": {
+      "status": "no",
+      "note": "なし。",
+      "code": "// eval のみ"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "Template Haskell で式をいじれる。",
+      "code": "-- [| 1 + 2 |] で Q Exp 型の値を作る"
+    },
+    "fsharp": {
+      "status": "partial",
+      "note": "Quotations (<@ @>) で式をデータ化。",
+      "code": "let e = <@ 1 + 2 @>  -- Expr<int>"
+    },
+    "ocaml": {
+      "status": "no",
+      "note": "なし。",
+      "code": "(* ppx で AST をいじるが別物 *)"
+    },
+    "python": {
+      "status": "partial",
+      "note": "ast モジュールで AST を操作可能。",
+      "code": "import ast\nt = ast.parse(\"1+2\")\n# ast.Expression の木"
+    },
+    "ruby": {
+      "status": "partial",
+      "note": "RubyVM::AbstractSyntaxTree / Ripper で AST。",
+      "code": "Ripper.sexp(\"1+2\")\n# => [:program, [[:binary, ...]]]"
+    },
+    "c": {
+      "status": "no",
+      "note": "なし。",
+      "code": "// なし"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "Expr 型でコード=データ。マクロが自然に書ける。",
+      "code": "e = :(1 + 2)\ne.args            # [:+, 1, 2]\neval(e)           # 3"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "quote/unquote でコード=データ (タプル)。",
+      "code": "e = quote do: 1 + 2\n# {:+, [context: ..., ...], [1, 2]}"
+    },
+    "clojure": {
+      "status": "yes",
+      "note": "Lisp そのもの。コード=リスト。",
+      "code": "(def e '(+ 1 2))\n(eval e)      -- 3\n(first e)     -- +"
+    },
+    "dart": {
+      "status": "no",
+      "note": "なし。",
+      "code": "// なし"
+    },
+    "zig": {
+      "status": "partial",
+      "note": "comptime でコード生成はできるがデータではない。",
+      "code": "// comptime でフィールドをいじる等"
+    },
+    "idris": {
+      "status": "partial",
+      "note": "%reflection で式を調べられる。",
+      "code": "-- Elaborator reflection"
+    },
+    "agda": {
+      "status": "partial",
+      "note": "Quote で Term 型の値を得られる。",
+      "code": "quoteTerm (λ x → x)  -- Term 型"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "Syntax/Expr でコード=データ。macro/elab が言語レベル。",
+      "code": "`(+ 1 2)            -- Syntax\ndef e : Expr := ... -- Expr 型"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "doc-comments",
+  "title": "ドキュメントコメント",
+  "subtitle": "宣言に紐づく API ドキュメント",
+  "description": "`///`、`/** */`、`\"\"\"docstring\"\"\"` など、宣言につける特別なコメントで API ドキュメントを生成する仕組み。IDE ホバーや doc 生成ツールが読む。",
+  "entries": {
+    "typescript": {
+      "status": "yes",
+      "note": "JSDoc /** */。TSDoc 形式が標準。",
+      "code": "/** 合計を返す\n * @param a 第一項\n */\nfunction add(a: number, b: number) {}"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "/// doc comment + //! module doc。Markdown 可。",
+      "code": "/// 合計を返す\n/// # Examples\n/// ```\n/// assert_eq!(add(1,2), 3);\n/// ```\nfn add(a: i32, b: i32) -> i32 { a+b }"
+    },
+    "go": {
+      "status": "yes",
+      "note": "// Doc コメント。宣言の直前に書く。",
+      "code": "// Add returns a + b.\nfunc Add(a, b int) int { return a+b }"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "/// XML doc comment。",
+      "code": "/// <summary>合計を返す</summary>\n/// <param name=\"a\">第一項</param>\nint Add(int a, int b) => a+b;"
+    },
+    "cpp": {
+      "status": "partial",
+      "note": "Doxygen 形式 /** */。言語規格ではない。",
+      "code": "/** @brief 合計を返す\n *  @param a 第一項\n */\nint add(int a, int b);"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "/// doc comment。",
+      "code": "/// Returns a + b.\n/// - Parameter a: first\nfunc add(_ a: Int, _ b: Int) -> Int { a+b }"
+    },
+    "java": {
+      "status": "yes",
+      "note": "Javadoc /** */。",
+      "code": "/**\n * Returns a + b.\n * @param a first\n */\nint add(int a, int b) { return a+b; }"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "KDoc /** */。",
+      "code": "/**\n * Returns a + b.\n * @param a first\n */\nfun add(a: Int, b: Int) = a+b"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "Scaladoc /** */。",
+      "code": "/**\n * Returns a + b.\n * @param a first\n */\ndef add(a: Int, b: Int) = a+b"
+    },
+    "moonbit": {
+      "status": "yes",
+      "note": "/// doc comment。",
+      "code": "/// Returns a + b.\nfn add(a : Int, b : Int) -> Int { a+b }"
+    },
+    "php": {
+      "status": "yes",
+      "note": "PHPDoc /** */。",
+      "code": "/**\n * @param int $a\n * @return int\n */\nfunction add(int $a, int $b) { return $a+$b; }"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "-- | / {-| |} Haddock 形式。",
+      "code": "-- | Returns a + b.\nadd :: Int -> Int -> Int\nadd a b = a+b"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "/// XML doc comment。",
+      "code": "/// <summary>Returns a + b.</summary>\nlet add a b = a+b"
+    },
+    "ocaml": {
+      "status": "yes",
+      "note": "(** *) ocamldoc。",
+      "code": "(** Returns a + b. *)\nlet add a b = a+b"
+    },
+    "python": {
+      "status": "yes",
+      "note": "docstring \"\"\" が定義直下の文字列。",
+      "code": "def add(a, b):\n    \"\"\"Returns a + b.\"\"\"\n    return a+b"
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "RDoc =begin/コメント + YARD @param。",
+      "code": "# Returns a + b.\n# @param a [Integer]\ndef add(a, b); a+b; end"
+    },
+    "c": {
+      "status": "partial",
+      "note": "Doxygen /** */ が慣習。言語規格ではない。",
+      "code": "/** @brief Returns a + b. */\nint add(int a, int b);"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "文字列リテラルを定義の前に置くと docstring。",
+      "code": "\"Returns a + b.\"\nadd(a, b) = a+b"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "@doc/@moduledoc アトリビュート。",
+      "code": "@doc \"Returns a + b.\"\ndef add(a, b), do: a+b"
+    },
+    "clojure": {
+      "status": "yes",
+      "note": "defn の第2引数が docstring。",
+      "code": "(defn add\n  \"Returns a + b.\"\n  [a b]\n  (+ a b))"
+    },
+    "dart": {
+      "status": "yes",
+      "note": "/// doc comment。",
+      "code": "/// Returns a + b.\nint add(int a, int b) => a+b;"
+    },
+    "zig": {
+      "status": "yes",
+      "note": "/// doc comment。",
+      "code": "/// Returns a + b.\nfn add(a: i32, b: i32) i32 { return a+b; }"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "||| doc comment。",
+      "code": "||| Returns a + b.\nadd : Int -> Int -> Int\nadd a b = a+b"
+    },
+    "agda": {
+      "status": "partial",
+      "note": "-- | は慣習レベル。",
+      "code": "-- | Returns a + b.\nadd : Nat → Nat → Nat\nadd a b = a+b"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "/-- -/ doc comment。",
+      "code": "/-- Returns a + b. -/\ndef add (a b : Int) := a+b"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "conditional-compilation",
+  "title": "条件コンパイル",
+  "subtitle": "#ifdef でコードを出し分ける",
+  "description": "OS/アーキテクチャ/ビルド設定でコンパイルするコードを切り替える。C の `#ifdef`、Rust の `#[cfg]`、Zig の comptime 判定。移植性を書く時に必須だが読みにくさの原因にもなる。",
+  "entries": {
+    "typescript": {
+      "status": "no",
+      "note": "ビルドツールの define で。言語機能ではない。",
+      "code": "// webpack/vite の define で分岐\nif (process.env.PLATFORM === 'win') {}"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "#[cfg] / cfg! で宣言単位・式単位の切替。",
+      "code": "#[cfg(unix)]\nfn f() {}\n#[cfg(target_os = \"linux\")]\nfn g() {}"
+    },
+    "go": {
+      "status": "yes",
+      "note": "//go:build タグ + GOOS_*.go ファイル名。",
+      "code": "//go:build linux\npackage main\n// foo_linux.go, foo_windows.go で切替"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "#if ディレクティブ。",
+      "code": "#if NET8_0_OR_GREATER\n    void F() {}\n#endif"
+    },
+    "cpp": {
+      "status": "yes",
+      "note": "#if/#ifdef/#elif プリプロセッサ。",
+      "code": "#ifdef _WIN32\n    void f() {}\n#else\n    void f() {}\n#endif"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "#if os()/canImport()/compiler()。",
+      "code": "#if os(macOS)\n    func f() {}\n#elseif os(Linux)\n    func g() {}\n#endif"
+    },
+    "java": {
+      "status": "no",
+      "note": "言語機能なし。ビルドで jar を分ける。",
+      "code": "// Maven profile / multi-release jar"
+    },
+    "kotlin": {
+      "status": "partial",
+      "note": "expect/actual でマルチプラットフォーム。",
+      "code": "expect fun f(): String\n// jvmMain: actual fun f() = \"JVM\"\n// jsMain: actual fun f() = \"JS\""
+    },
+    "scala": {
+      "status": "partial",
+      "note": "ビルドで分ける + staging。",
+      "code": "// sbt の crossProject で jvm/js/native を分ける"
+    },
+    "moonbit": {
+      "status": "partial",
+      "note": "backend ごとにファイルを分ける。",
+      "code": "// moon.pkg.json の targets で分岐"
+    },
+    "php": {
+      "status": "partial",
+      "note": "extension_loaded / PHP_VERSION で実行時分岐。",
+      "code": "if (extension_loaded('mbstring')) { ... }\nif (PHP_VERSION_ID >= 80400) { ... }"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "{-# LANGUAGE CPP #-} で #ifdef。",
+      "code": "{-# LANGUAGE CPP #-}\n#ifdef mingw32_HOST_OS\nf = win\n#else\nf = posix\n#endif"
+    },
+    "fsharp": {
+      "status": "partial",
+      "note": "#if ディレクティブで切替。",
+      "code": "#if DEBUG\nlet x = debug\n#else\nlet x = release\n#endif"
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "cppo 等の外部プリプロセッサ。",
+      "code": "(* #ifdef は外部ツール *)"
+    },
+    "python": {
+      "status": "no",
+      "note": "実行時分岐のみ。",
+      "code": "import sys\nif sys.platform == 'win32':\n    f = win_f\nelse:\n    f = posix_f"
+    },
+    "ruby": {
+      "status": "no",
+      "note": "実行時分岐のみ。",
+      "code": "if RUBY_PLATFORM =~ /win/\n  def f; end\nelse\n  def f; end\nend"
+    },
+    "c": {
+      "status": "yes",
+      "note": "#ifdef が定番。プリプロセッサそのもの。",
+      "code": "#ifdef _WIN32\n    #include <windows.h>\n#else\n    #include <unistd.h>\n#endif"
+    },
+    "julia": {
+      "status": "partial",
+      "note": "Sys.iswindows() で実行時分岐 (ほぼ同等)。",
+      "code": "if Sys.iswindows()\n    f() = win\nelse\n    f() = posix\nend"
+    },
+    "elixir": {
+      "status": "partial",
+      "note": "Mix.env() / コンパイル時属性で切替。",
+      "code": "if Mix.env() == :dev do\n  def f, do: :debug\nend"
+    },
+    "clojure": {
+      "status": "partial",
+      "note": "reader conditional #? で切替。",
+      "code": "#?(:clj  (defn f [] :jvm)\n   :cljs (defn f [] :js))"
+    },
+    "dart": {
+      "status": "yes",
+      "note": "bool.fromEnvironment + kIsWeb。",
+      "code": "const isWeb = bool.fromEnvironment('dart.library.js_util');\nif (isWeb) {} else {}"
+    },
+    "zig": {
+      "status": "yes",
+      "note": "builtin.target を comptime で見て分岐。",
+      "code": "const builtin = @import(\"builtin\");\nconst f = if (builtin.os.tag == .windows) winF else posixF;"
+    },
+    "idris": {
+      "status": "partial",
+      "note": "コンパイラフラグで切替。",
+      "code": "-- %default total / codegen で切替"
+    },
+    "agda": {
+      "status": "no",
+      "note": "条件コンパイルなし。",
+      "code": "-- なし"
+    },
+    "lean": {
+      "status": "no",
+      "note": "条件コンパイルなし。",
+      "code": "-- なし (lakefile でターゲット分ける)"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "weak-references",
+  "title": "弱参照",
+  "subtitle": "GC の対象になる参照を持つ",
+  "description": "「参照は持つが GC の解放を妨げない」参照。キャッシュやリスナー登録で必須。WeakReference、weak var、WeakKeyMap など。Rust/C++ では所有権のスキーム自体が参照の強さを表す。",
+  "entries": {
+    "typescript": {
+      "status": "yes",
+      "note": "WeakRef + WeakMap/WeakSet。",
+      "code": "const ref = new WeakRef(obj);\nconst wmap = new WeakMap();\nref.deref()  // GC 後は undefined"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "Rc/Arc に対応する Weak。",
+      "code": "use std::sync::{Arc, Weak};\nlet a = Arc::new(1);\nlet w = Arc::downgrade(&a);  // 強参照を増やさない\nw.upgrade()  // Some(Arc) or None"
+    },
+    "go": {
+      "status": "partial",
+      "note": "runtime.AddCleanup で近似 (1.24+)。弱参照そのものは無い。",
+      "code": "// weak.Pointer[T] が 1.24 で追加"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "WeakReference / WeakReference<T>。",
+      "code": "var wr = new WeakReference(obj);\nif (wr.TryGetTarget(out var o)) {}\nnew ConditionalWeakTable<K,V>();"
+    },
+    "cpp": {
+      "status": "yes",
+      "note": "weak_ptr。",
+      "code": "auto sp = std::make_shared<int>(1);\nstd::weak_ptr<int> wp = sp;\nif (auto locked = wp.lock()) {}"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "weak / unowned 変数。",
+      "code": "class Node {\n    weak var parent: Node?\n    unowned var owner: Owner\n}"
+    },
+    "java": {
+      "status": "yes",
+      "note": "WeakReference + WeakHashMap。",
+      "code": "var ref = new WeakReference<>(obj);\nnew WeakHashMap<K,V>();"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "java.lang.ref.WeakReference。",
+      "code": "val ref = WeakReference(obj)\nref.get()"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "java.lang.ref.WeakReference。",
+      "code": "val ref = new WeakReference(obj)\nref.get()"
+    },
+    "moonbit": {
+      "status": "no",
+      "note": "弱参照 API なし。",
+      "code": "// なし"
+    },
+    "php": {
+      "status": "yes",
+      "note": "WeakReference + WeakMap (8.0+)。",
+      "code": "$ref = WeakReference::create($obj);\n$map = new WeakMap();"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "System.Mem.Weak で finalizer つき弱参照。",
+      "code": "import System.Mem.Weak\nw <- mkWeak key obj (Just (finalize))\ndeRefWeak w"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "WeakReference<T>。",
+      "code": "let ref = WeakReference(obj)\nmatch ref.TryGetTarget() with\n| true, o -> ...\n| _ -> ..."
+    },
+    "ocaml": {
+      "status": "yes",
+      "note": "Weak モジュール + Ephemeron。",
+      "code": "let w = Weak.create 1\nWeak.set w 0 (Some obj)\nWeak.get w 0"
+    },
+    "python": {
+      "status": "yes",
+      "note": "weakref モジュール。",
+      "code": "import weakref\nref = weakref.ref(obj)\nref()          # obj or None\nd = weakref.WeakValueDictionary()"
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "WeakRef + ObjectSpace::WeakMap。",
+      "code": "require 'weakref'\nref = WeakRef.new(obj)\nref.__getobj__  # obj or WeakRef::RefError"
+    },
+    "c": {
+      "status": "no",
+      "note": "GC がないので弱参照の概念がない。",
+      "code": "// ポインタは全て「強い」(自分で管理)"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "WeakRef + finalizer。",
+      "code": "ref = WeakRef(obj)\nref.value  # obj or nothing"
+    },
+    "elixir": {
+      "status": "partial",
+      "note": "ETS やプロセス監視で近いことをする。",
+      "code": ":ets.new(:cache, [:public, :set])"
+    },
+    "clojure": {
+      "status": "partial",
+      "note": "java.lang.ref 経由。",
+      "code": "(import 'java.lang.ref.WeakReference)\n(WeakReference. obj)"
+    },
+    "dart": {
+      "status": "yes",
+      "note": "WeakReference + Finalizer。",
+      "code": "var ref = WeakReference(obj);\nref.target  // obj or null"
+    },
+    "zig": {
+      "status": "no",
+      "note": "GC がないので弱参照の概念がない。",
+      "code": "// 自分でスロット管理"
+    },
+    "idris": {
+      "status": "no",
+      "note": "なし。",
+      "code": "-- なし"
+    },
+    "agda": {
+      "status": "no",
+      "note": "なし。",
+      "code": "-- なし"
+    },
+    "lean": {
+      "status": "no",
+      "note": "なし。",
+      "code": "-- なし"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "resource-cleanup",
+  "title": "リソースの確実な解放",
+  "subtitle": "defer / using / with で後始末を書く",
+  "description": "ファイルやロックを「抜ける時に必ず解放する」構文。Go の defer、Python の with、C# の using、Java の try-with-resources、Swift の defer。書き忘れを防ぐ仕組みが言語ごとに違う。",
+  "entries": {
+    "typescript": {
+      "status": "partial",
+      "note": "using 宣言 (TS5.2+) で Explicit Resource Management。",
+      "code": "using file = openFile(name);  // Symbol.dispose で自動解放\nawait using conn = connect();"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "Drop でスコープ抜けたら自動。defer は不要。",
+      "code": "let f = File::open(path)?;\n// スコープを抜けると自動 close"
+    },
+    "go": {
+      "status": "yes",
+      "note": "defer が言語の中核。",
+      "code": "f, _ := os.Open(path)\ndefer f.Close()\n// 関数を抜ける時に Close が呼ばれる"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "using 宣言/文 + IDisposable。",
+      "code": "using var f = File.OpenRead(path);\n// スコープを抜けると Dispose"
+    },
+    "cpp": {
+      "status": "yes",
+      "note": "RAII + デストラクタ。defer は不要。",
+      "code": "std::ifstream f(path);\n// スコープを抜けると自動 close"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "defer キーワード。",
+      "code": "let f = FileHandle(forReadingFrom: url)\ndefer { f.closeFile() }"
+    },
+    "java": {
+      "status": "yes",
+      "note": "try-with-resources。",
+      "code": "try (var f = new FileInputStream(path)) {\n    f.read();\n}  // 自動 close"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "use 拡張関数 + inline の仕組み。",
+      "code": "FileInputStream(path).use { f ->\n    f.read()\n}  // 自動 close"
+    },
+    "scala": {
+      "status": "partial",
+      "note": "Using ユーティリティ + try-finally。",
+      "code": "Using(FileInputStream(path)) { f ->\n    f.read()\n}"
+    },
+    "moonbit": {
+      "status": "partial",
+      "note": "try/finally で。",
+      "code": "// try-finally で書く"
+    },
+    "php": {
+      "status": "partial",
+      "note": "try-finally。RAII は __destruct。",
+      "code": "try {\n    $f = fopen($path, 'r');\n} finally {\n    fclose($f);\n}"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "bracket で獲得→使用→解放を保証。",
+      "code": "bracket (openFile path) hClose $ \\h ->\n    hGetContents h"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "use キーワードで IDisposable を束縛。",
+      "code": "use f = File.OpenRead(path)\n// スコープを抜けると Dispose"
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "Fun.protect ~finally で保証。",
+      "code": "Fun.protect ~finally:(fun () -> close_in ch) @@ fun () ->\n    input_all ch"
+    },
+    "python": {
+      "status": "yes",
+      "note": "with 文 + コンテキストマネージャ。",
+      "code": "with open(path) as f:\n    data = f.read()\n# 自動 close"
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "ブロックつき open / ensure。",
+      "code": "File.open(path) do |f|\n    f.read\nend  # 自動 close"
+    },
+    "c": {
+      "status": "no",
+      "note": "goto cleanup パターンが定番。",
+      "code": "f = fopen(path, \"r\");\nif (!f) goto err;\n/* ... */\nfclose(f);"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "do ブロック / finally。",
+      "code": "open(path) do f\n    read(f)\nend  # 自動 close"
+    },
+    "elixir": {
+      "status": "partial",
+      "note": "after/ensure 節や File.open のブロック版。",
+      "code": "File.open!(path, fn f -> IO.read(f, :all) end)"
+    },
+    "clojure": {
+      "status": "yes",
+      "note": "with-open マクロ。",
+      "code": "(with-open [f (io/reader path)]\n  (slurp f))"
+    },
+    "dart": {
+      "status": "partial",
+      "note": "try-finally + using 系はライブラリ。",
+      "code": "final f = File(path).openSync();\ntry {\n  f.readSync(10);\n} finally {\n  f.closeSync();\n}"
+    },
+    "zig": {
+      "status": "yes",
+      "note": "defer/errdefer が中核機能。",
+      "code": "const f = try std.fs.cwd().openFile(path, .{});\ndefer f.close();"
+    },
+    "idris": {
+      "status": "partial",
+      "note": "bracket 相当はライブラリ。",
+      "code": "-- withFile 等"
+    },
+    "agda": {
+      "status": "partial",
+      "note": "IO の bracket 相当。",
+      "code": "-- bracket で書く"
+    },
+    "lean": {
+      "status": "partial",
+      "note": "try/finally 相当 + IO.FS.Handle。",
+      "code": "let h ← IO.FS.Handle.mk path .read\n-- close を手動 or finally"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "serialization",
+  "title": "シリアライズ (JSON等)",
+  "subtitle": "オブジェクトを JSON に変換する",
+  "description": "データ構造を JSON などに変換する。derive/自動生成で定義から作れるか (Rust/C#/.NET)、手書きか、リフレクションで動的にやるかが違う。",
+  "entries": {
+    "typescript": {
+      "status": "partial",
+      "note": "JSON.stringify + zod/io-ts で型つき。",
+      "code": "const s = JSON.stringify({x:1, y:2});\nconst o = JSON.parse(s);\n// 型検証は zod 等が必要"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "serde::Serialize を derive。",
+      "code": "#[derive(Serialize, Deserialize)]\nstruct P { x: i32 }\nlet s = serde_json::to_string(&p)?;"
+    },
+    "go": {
+      "status": "yes",
+      "note": "encoding/json で struct tag で制御。",
+      "code": "type P struct{ X int `json:\"x\"` }\nb, _ := json.Marshal(P{1})"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "System.Text.Json + [JsonPropertyName]。",
+      "code": "var s = JsonSerializer.Serialize(new P{X=1});\nvar o = JsonSerializer.Deserialize<P>(s);"
+    },
+    "cpp": {
+      "status": "partial",
+      "note": "nlohmann/json 等のライブラリ。",
+      "code": "nlohmann::json j;\nj[\"x\"] = 1;\nauto s = j.dump();"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "Codable プロトコルで自動合成。",
+      "code": "struct P: Codable { var x: Int }\nlet s = try JSONEncoder().encode(p)"
+    },
+    "java": {
+      "status": "partial",
+      "note": "Jackson/Gson ライブラリ。",
+      "code": "var s = new ObjectMapper().writeValueAsString(p);"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "kotlinx.serialization で @Serializable。",
+      "code": "@Serializable\nclass P(val x: Int)\nval s = Json.encodeToString(p)"
+    },
+    "scala": {
+      "status": "partial",
+      "note": "circe/upickle 等のライブラリ。",
+      "code": "import io.circe.syntax.*\nval s = p.asJson.noSpaces"
+    },
+    "moonbit": {
+      "status": "yes",
+      "note": "@json.ToJson derive。",
+      "code": "struct P { x : Int } derive(ToJson, FromJson)\nlet s = @json.to_json(p)"
+    },
+    "php": {
+      "status": "yes",
+      "note": "json_encode/decode + JsonSerializable。",
+      "code": "$s = json_encode([\"x\" => 1]);\n$o = json_decode($s);"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "aeson ライブラリ + derive。",
+      "code": "instance ToJSON P\nlet s = encode p"
+    },
+    "fsharp": {
+      "status": "partial",
+      "note": "System.Text.Json + TypeShape。",
+      "code": "let s = JsonSerializer.Serialize(p)"
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "ppx_deriving_yojson / yojson。",
+      "code": "[@@deriving yojson]\ntype p = { x : int }"
+    },
+    "python": {
+      "status": "yes",
+      "note": "json モジュール + dataclass/asdict。",
+      "code": "import json\ns = json.dumps({\"x\": 1})\no = json.loads(s)"
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "JSON.generate + as_json/to_json。",
+      "code": "s = JSON.generate({x: 1})\no = JSON.parse(s)"
+    },
+    "c": {
+      "status": "no",
+      "note": "標準に JSON なし。",
+      "code": "// cJSON / jansson 等のライブラリ"
+    },
+    "julia": {
+      "status": "partial",
+      "note": "JSON3.jl / JSON.jl。",
+      "code": "using JSON3\ns = JSON3.write(p)"
+    },
+    "elixir": {
+      "status": "partial",
+      "note": "Jason ライブラリ。",
+      "code": "s = Jason.encode!(%{x: 1})"
+    },
+    "clojure": {
+      "status": "partial",
+      "note": "cheshire / data.json。",
+      "code": "(json/generate-string {:x 1})"
+    },
+    "dart": {
+      "status": "partial",
+      "note": "jsonEncode + json_serializable (コード生成)。",
+      "code": "var s = jsonEncode({\"x\": 1});\n// json_serializable でクラスに生成も"
+    },
+    "zig": {
+      "status": "partial",
+      "note": "std.json (値型のみ、構造体対応が限定的)。",
+      "code": "var out = std.ArrayList(u8).init(alloc);\ntry std.json.stringify(.{.x = 1}, .{}, out.writer());"
+    },
+    "idris": {
+      "status": "partial",
+      "note": "contrib の JSON ライブラリ。",
+      "code": "-- Language.JSON 等"
+    },
+    "agda": {
+      "status": "no",
+      "note": "JSON ライブラリは薄い。",
+      "code": "-- なし"
+    },
+    "lean": {
+      "status": "partial",
+      "note": "Lean.Data.Json + deriving ToJson/FromJson。",
+      "code": "structure P where x : Int\nderiving ToJson, FromJson"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "builtin-testing",
+  "title": "テストの組み込み機構",
+  "subtitle": "言語がテストを書く仕組みを持つか",
+  "description": "`zig test`、`cargo test`、`mix test` のように言語/標準ツールがテストを直接サポートするか。Go の `func TestXxx(t *testing.T)` や Rust の `#[test]` は言語機能そのもの。",
+  "entries": {
+    "typescript": {
+      "status": "partial",
+      "note": "言語になし。Jest/Vitest が外部。",
+      "code": "import { test, expect } from \"vitest\";\ntest(\"add\", () => {\n  expect(add(1,2)).toBe(3);\n});"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "#[test] + cargo test が標準。",
+      "code": "#[cfg(test)]\nmod tests {\n    #[test]\n    fn it_works() {\n        assert_eq!(2+2, 4);\n    }\n}"
+    },
+    "go": {
+      "status": "yes",
+      "note": "testing パッケージ + go test が標準。",
+      "code": "func TestAdd(t *testing.T) {\n    if add(1,2) != 3 {\n        t.Error(\"wrong\")\n    }\n}"
+    },
+    "csharp": {
+      "status": "partial",
+      "note": "xUnit/NUnit/MSTest が外部。",
+      "code": "[Fact]\npublic void Add_Works() {\n    Assert.Equal(3, Add(1,2));\n}"
+    },
+    "cpp": {
+      "status": "partial",
+      "note": "Catch2/Google Test が外部。",
+      "code": "TEST(Add, Works) {\n    EXPECT_EQ(add(1,2), 3);\n}"
+    },
+    "swift": {
+      "status": "partial",
+      "note": "XCTest (外部) + Testing (新)。",
+      "code": "import Testing\n@Test\nfunc addWorks() {\n    #expect(add(1,2) == 3)\n}"
+    },
+    "java": {
+      "status": "partial",
+      "note": "JUnit が外部。",
+      "code": "@Test\nvoid addWorks() {\n    assertEquals(3, add(1,2));\n}"
+    },
+    "kotlin": {
+      "status": "partial",
+      "note": "kotlin.test + JUnit。",
+      "code": "import kotlin.test.Test\nclass Tests {\n    @Test\n    fun add() = assertEquals(3, add(1,2))\n}"
+    },
+    "scala": {
+      "status": "partial",
+      "note": "ScalaTest/munit が外部。",
+      "code": "test(\"add\") {\n    assertEquals(add(1,2), 3)\n}"
+    },
+    "moonbit": {
+      "status": "yes",
+      "note": "test \"name\" {} が言語組み込み。",
+      "code": "test \"add\" {\n  assert_eq(add(1,2), 3)\n}"
+    },
+    "php": {
+      "status": "partial",
+      "note": "PHPUnit が外部。",
+      "code": "use PHPUnit\\Framework\\TestCase;\nfinal class T extends TestCase {\n    public function testAdd() { $this->assertSame(3, add(1,2)); }\n}"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "HUnit/tasty が外部。",
+      "code": "import Test.Tasty.HUnit\ntestCase \"add\" $ assertEqual \"\" 3 (add 1 2)"
+    },
+    "fsharp": {
+      "status": "partial",
+      "note": "Expecto/xUnit が外部。",
+      "code": "[<Fact>]\nlet add() = Assert.Equal(3, add(1,2))"
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "Alcotest/qcheck が外部。",
+      "code": "let () = Alcotest.(check int) \"\" 3 (add 1 2)"
+    },
+    "python": {
+      "status": "yes",
+      "note": "unittest が標準ライブラリ。doctest も。",
+      "code": "import unittest\nclass T(unittest.TestCase):\n    def test_add(self):\n        self.assertEqual(add(1,2), 3)"
+    },
+    "ruby": {
+      "status": "partial",
+      "note": "Minitest が外部。",
+      "code": "require 'minitest/autorun'\nclass T < Minitest::Test\n  def test_add\n    assert_equal 3, add(1,2)\n  end\nend"
+    },
+    "c": {
+      "status": "partial",
+      "note": "assert.h で簡易表明。テストランナーはない。",
+      "code": "#include <assert.h>\nint main() {\n    assert(add(1,2) == 3);\n}"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "Test 標準ライブラリ + @test マクロ。",
+      "code": "using Test\n@test add(1,2) == 3"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "ExUnit + mix test が標準。",
+      "code": "defmodule T do\n  use ExUnit.Case\n  test \"add\" do\n    assert add(1,2) == 3\n  end\nend"
+    },
+    "clojure": {
+      "status": "yes",
+      "note": "clojure.test が標準。",
+      "code": "(deftest add-test\n  (is (= 3 (add 1 2))))"
+    },
+    "dart": {
+      "status": "partial",
+      "note": "package:test が外部。",
+      "code": "import 'package:test/test.dart';\nvoid main() {\n  test('add', () => expect(add(1,2), 3));\n}"
+    },
+    "zig": {
+      "status": "yes",
+      "note": "test キーワード + zig test が言語機能。",
+      "code": "test \"add\" {\n    try std.testing.expectEqual(3, add(1,2));\n}"
+    },
+    "idris": {
+      "status": "partial",
+      "note": "テストライブラリは外部。",
+      "code": "-- Idris.Test 相当の外部ライブラリ"
+    },
+    "agda": {
+      "status": "no",
+      "note": "テスト機構なし。",
+      "code": "-- 証明がテストに相当"
+    },
+    "lean": {
+      "status": "partial",
+      "note": "#eval / assert! + 外部 test fw。",
+      "code": "#eval add 1 2  -- 3 で目視\n-- assert! で表明"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "datetime",
+  "title": "日時・時刻",
+  "subtitle": "今の日時・日付演算・タイムゾーン",
+  "description": "現在時刻の取得、日付の加算、タイムゾーン処理。標準ライブラリの充実度が言語で差が出る。Java は歴史的経緯で API が2系統、JS は Date が扱いにくく Temporal が待望されている。",
+  "entries": {
+    "typescript": {
+      "status": "partial",
+      "note": "Date (使いにくい)。Temporal が Stage 3。",
+      "code": "const now = new Date();\nconst later = new Date(now.getTime() + 86400_000);\n// Temporal.PlainDate で正確な日付演算"
+    },
+    "rust": {
+      "status": "partial",
+      "note": "chrono / time クレート。std は SystemTime のみ。",
+      "code": "use chrono::{Utc, Duration};\nlet now = Utc::now();\nlet later = now + Duration::days(1);"
+    },
+    "go": {
+      "status": "yes",
+      "note": "time パッケージが強力。",
+      "code": "now := time.Now()\nlater := now.AddDate(0, 0, 1)\ndur := time.Hour * 24"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "DateTime/DateTimeOffset/TimeSpan/TimeOnly。",
+      "code": "var now = DateTimeOffset.Now;\nvar later = now.AddDays(1);\nvar span = TimeSpan.FromHours(24);"
+    },
+    "cpp": {
+      "status": "yes",
+      "note": "std::chrono (C++20 で大幅強化)。",
+      "code": "auto now = std::chrono::system_clock::now();\nauto later = now + std::chrono::days{1};"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "Date/Calendar/DateComponents。",
+      "code": "let now = Date()\nlet later = Calendar.current.date(byAdding: .day, value: 1, to: now)"
+    },
+    "java": {
+      "status": "yes",
+      "note": "java.time (8+) で近代的 API。",
+      "code": "var now = Instant.now();\nvar later = LocalDate.now().plusDays(1);\nvar span = Duration.ofHours(24);"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "java.time + kotlinx.datetime。",
+      "code": "val now = Instant.now()\nval later = LocalDate.now().plusDays(1)"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "java.time をそのまま使う。",
+      "code": "val now = Instant.now()\nval later = LocalDate.now().plusDays(1)"
+    },
+    "moonbit": {
+      "status": "partial",
+      "note": "@time パッケージ。",
+      "code": "// core の time モジュール"
+    },
+    "php": {
+      "status": "yes",
+      "note": "DateTime/DateTimeImmutable が強力。",
+      "code": "$now = new DateTimeImmutable();\n$later = $now->modify('+1 day');"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "Data.Time。",
+      "code": "import Data.Time\nnow <- getCurrentTime\nlet later = addUTCTime 86400 now"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "DateTimeOffset/TimeSpan。",
+      "code": "let now = DateTimeOffset.Now\nlet later = now.AddDays(1.0)"
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "Unix モジュール / 外部ライブラリ。",
+      "code": "let t = Unix.time()\nlet tm = Unix.localtime t"
+    },
+    "python": {
+      "status": "yes",
+      "note": "datetime/zoneinfo が標準。",
+      "code": "from datetime import datetime, timedelta, timezone\nnow = datetime.now(timezone.utc)\nlater = now + timedelta(days=1)"
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "Time/Date。",
+      "code": "now = Time.now\nlater = now + 86400\nrequire 'date'"
+    },
+    "c": {
+      "status": "partial",
+      "note": "time.h が貧弱。",
+      "code": "time_t now = time(NULL);\nstruct tm *t = localtime(&now);\nmktime(t);  // 演算は手動"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "Dates 標準ライブラリ。",
+      "code": "using Dates\nnow = now(UTC)\nlater = now + Day(1)"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "DateTime/NaiveDateTime/Duration。",
+      "code": "now = DateTime.utc_now()\nlater = DateTime.add(now, 1, :day)"
+    },
+    "clojure": {
+      "status": "partial",
+      "note": "java.time 経由 + java.util.Date。",
+      "code": "(java.time.Instant/now)\n(.plusDays (java.time.LocalDate/now) 1)"
+    },
+    "dart": {
+      "status": "yes",
+      "note": "DateTime/Duration。",
+      "code": "var now = DateTime.now();\nvar later = now.add(Duration(days: 1));"
+    },
+    "zig": {
+      "status": "partial",
+      "note": "std.time で timestamp のみ。",
+      "code": "const now = std.time.timestamp();\nconst later = now + 86400;"
+    },
+    "idris": {
+      "status": "partial",
+      "note": "System.Time/外部ライブラリ。",
+      "code": "import System.Clock\nnow <- clockTime UTC"
+    },
+    "agda": {
+      "status": "no",
+      "note": "標準に日時処理なし。",
+      "code": "-- なし"
+    },
+    "lean": {
+      "status": "partial",
+      "note": "Std.Time (新しい) + IO 経由。",
+      "code": "-- IO.monoMsNow / Std.Time"
+    }
+  }
+});
