@@ -33,8 +33,10 @@ function langScore(lang) {
 }
 
 // 列の並びモード: "score" = 点数順 / "popularity" = 人気順 (pop 昇順)
-//   "year" = 登場年順 / "fixed" = 定義順。localStorage に保持する
-let columnSortMode = localStorage.getItem("columnSortMode") || "score";
+//   "year" = 登場年順。localStorage に保持する
+const COLUMN_SORT_MODES = ["score", "popularity", "year"];
+let columnSortMode = localStorage.getItem("columnSortMode");
+if (!COLUMN_SORT_MODES.includes(columnSortMode)) columnSortMode = "score";
 
 function computeLangOrder() {
   // Array#sort は安定ソートなので、同点は定義順を維持する
@@ -93,15 +95,13 @@ function buildHeader() {
     score: "○2点 △1点 ✗0点 の合計順",
     popularity: "人気順 (Stack Overflow 等の目安)",
     year: "登場年が古い順",
-    fixed: "定義順",
   }[columnSortMode];
   th0.innerHTML = `表現 \\ 言語<br><span class="th-sub">${sortKeyLabel}</span>`;
   tr.appendChild(th0);
   const sortKeyValue = (lang) =>
     columnSortMode === "score" ? `${langScore(lang)}点`
     : columnSortMode === "year" ? `${lang.year}年`
-    : columnSortMode === "popularity" ? `#${lang.pop}`
-    : `${langScore(lang)}点`;
+    : `#${lang.pop}`;
   for (const lang of LANG_ORDER) {
     const th = document.createElement("th");
     th.innerHTML =
@@ -338,7 +338,7 @@ function initColumnSortControl() {
   label.className = "col-sort-label";
   label.textContent = "言語列の並び:";
   wrap.appendChild(label);
-  for (const [mode, text] of [["score", "点数順"], ["popularity", "人気順"], ["year", "登場年順"], ["fixed", "定義順"]]) {
+  for (const [mode, text] of [["score", "点数順"], ["popularity", "人気順"], ["year", "登場年順"]]) {
     const btn = document.createElement("button");
     btn.className = "col-sort-btn" + (mode === columnSortMode ? " selected" : "");
     btn.dataset.mode = mode;
