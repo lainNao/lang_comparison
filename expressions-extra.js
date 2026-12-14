@@ -1,1457 +1,1882 @@
 // 追加の表現行。EXPRESSIONS.push で追加するだけでよい。
 // 行の並び順は点数で自動ソートされるので、ここでの順序は表示に影響しない。
+// このファイルは JSON 形式で統一されている (クォート事故防止のため生成スクリプトで書き込まれたもの)。
 
-EXPRESSIONS.push(
-  {
-    id: "pattern-matching",
-    title: "型安全なパターンマッチ",
-    subtitle: "値の形で分岐しつつ中身を取り出し、網羅性も検査する",
-    description:
-      "値の構造 (どのケースか、どんな値を持つか) で分岐し、同時に中身を変数に束縛する機能。「型安全」とは、コンパイル時にパターンの網羅性や型の整合が検査されることを指す。ユニオン型の行が「表現できるか」なら、こちらは「分解する側の構文と検査」。動的言語にもパターンマッチの構文はあるが、静的検査がなければ型安全とは言えない。",
-    entries: {
-      typescript: {
-        status: "yes",
-        note: "discriminated union + switch / 条件分岐の narrowing が事実上のパターンマッチ。never への代入で網羅性も検査できる。ただしネストしたパターンや専用構文はなく、専用構文のある言語よりは見劣りする。",
-        code: `type Shape =
-  | { kind: "circle"; radius: number }
-  | { kind: "rect"; width: number; height: number };
-
-function area(s: Shape): number {
-  // kind で絞り込むと中身の型が付く
-  if (s.kind === "circle") {
-    return Math.PI * s.radius ** 2;
+EXPRESSIONS.push({
+  "id": "pattern-matching",
+  "title": "型安全なパターンマッチ",
+  "subtitle": "値の形で分岐しつつ中身を取り出し、網羅性も検査する",
+  "description": "値の構造 (どのケースか、どんな値を持つか) で分岐し、同時に中身を変数に束縛する機能。「型安全」とは、コンパイル時にパターンの網羅性や型の整合が検査されることを指す。ユニオン型の行が「表現できるか」なら、こちらは「分解する側の構文と検査」。動的言語にもパターンマッチの構文はあるが、静的検査がなければ型安全とは言えない。",
+  "entries": {
+    "typescript": {
+      "status": "yes",
+      "note": "discriminated union + switch / 条件分岐の narrowing が事実上のパターンマッチ。never への代入で網羅性も検査できる。ただしネストしたパターンや専用構文はなく、専用構文のある言語よりは見劣りする。",
+      "code": "type Shape =\n  | { kind: \"circle\"; radius: number }\n  | { kind: \"rect\"; width: number; height: number };\n\nfunction area(s: Shape): number {\n  // kind で絞り込むと中身の型が付く\n  if (s.kind === \"circle\") {\n    return Math.PI * s.radius ** 2;\n  }\n  return s.width * s.height; // rect に narrow される\n}"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "match が言語の中核。ネスト・ガード・参照の分解まででき、網羅性はコンパイルエラー。if let / let-else など派生構文も豊富な最強格。",
+      "code": "match shape {\n    Shape::Circle { radius } if radius > 100.0 => big(),\n    Shape::Circle { radius } => pi * radius * radius,\n    Shape::Rect { width, height } => width * height,\n    // ネストや条件 (ガード) も書ける。\n    // 網羅しないとコンパイルエラー\n}"
+    },
+    "go": {
+      "status": "partial",
+      "note": "type switch はあるが、値の分解 (フィールドの束縛) やネストはできず、網羅性検査もない。構造体のフィールドマッチングのようなものは言語に存在しない。",
+      "code": "type Shape interface{ isShape() }\ntype Circle struct{ R float64 }\ntype Rect struct{ W, H float64 }\n\nfunc area(s Shape) float64 {\n    switch v := s.(type) {\n    case Circle: // 型で分岐はできるが…\n        return math.Pi * v.R * v.R\n    case Rect:\n        return v.W * v.H\n    }\n    return 0 // 網羅性は検査されない。default を忘れても通る\n}"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "is/switch 式のパターンが強力。型パターン・プロパティパターン・位置パターン (Deconstruct)・ガード (when) があり、union 型との組み合わせでは網羅性も検査される。",
+      "code": "string Describe(object o) => o switch\n{\n    Circle { Radius: > 100 } => \"big circle\",\n    Circle(var r) => $\"circle {r}\",\n    Rect { Width: var w, Height: var h } => $\"rect {w}x{h}\",\n    _ => \"other\",\n};"
+    },
+    "cpp": {
+      "status": "partial",
+      "note": "パターンマッチング構文はない (C++26 でも入らなかった)。std::variant + std::visit が型安全な分岐だが、ネストやガードのある構文的なマッチングではない。",
+      "code": "using Shape = std::variant<Circle, Rect>;\n\ndouble area(const Shape& s) {\n    return std::visit([](const auto& v) -> double {\n        using T = std::decay_t<decltype(v)>;\n        if constexpr (std::is_same_v<T, Circle>)\n            return 3.14159 * v.r * v.r;\n        else\n            return v.w * v.h;\n    }, s); // 分岐はできるが「パターンマッチ構文」ではない\n}"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "switch は強力なパターンマッチ。associated values の束縛、where ガード、if case など。網羅性はコンパイルエラー。",
+      "code": "enum Shape {\n    case circle(radius: Double)\n    case rect(w: Double, h: Double)\n}\n\nfunc area(_ s: Shape) -> Double {\n    switch s {\n    case .circle(let r) where r > 0: // 束縛 + ガード\n        return .pi * r * r\n    case .circle:\n        return 0\n    case .rect(let w, let h):\n        return w * h\n    } // 網羅しないとコンパイルエラー\n}"
+    },
+    "java": {
+      "status": "yes",
+      "note": "Java 21 で record パターン + switch の型パターンが正式機能。sealed 型との組み合わせで網羅性も検査される。ネストした分解も可能になり、JVM 言語では大きく前進した。",
+      "code": "double area(Shape s) {\n    return switch (s) {\n        case Circle(double r) -> Math.PI * r * r;\n        case Rect(double w, double h) -> w * h;\n    };\n}"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "when 式で型による分岐とスマートキャスト。sealed との組み合わせで網羅性検査。ただしネストした分解パターンは弱く、分解は data class の componentN 頼み。",
+      "code": "sealed interface Shape\ndata class Circle(val r: Double) : Shape\ndata class Rect(val w: Double, val h: Double) : Shape\n\nfun area(s: Shape): Double = when (s) {\n    is Circle -> Math.PI * s.r * s.r // スマートキャスト\n    is Rect -> s.w * s.h\n} // else を書かなくてよい (sealed なので網羅検査済み)"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "パターンマッチは言語の中核で最も得意な領域のひとつ。ケースクラスのネスト分解、ガード、シーケンスパターン、@switch による検査。extractor (unapply) で拡張もできる。",
+      "code": "enum Shape {\n  case Circle(r: Double)\n  case Rect(w: Double, h: Double)\n}\n\ndef area(s: Shape): Double = s match\n  case Circle(r) if r > 0 => math.Pi * r * r // ガード\n  case Circle(_)           => 0.0\n  case Rect(w, h)          => w * h\n// 網羅し忘れはコンパイラが警告"
+    },
+    "moonbit": {
+      "status": "yes",
+      "note": "match はネスト・ガードつきで、enum の中身もその場で束縛できる。網羅し忘れは警告 (エラーではない)。文字列リテラルへのマッチなど値パターンも強い。",
+      "code": "enum Shape {\n  Circle(Double)\n  Rect(Double, Double)\n}\n\nfn area(s : Shape) -> Double {\n  match s {\n    Circle(r) => 3.14159 * r * r // 中身をその場で束縛\n    Rect(w, h) => w * h\n  } // 網羅し忘れは警告\n}"
+    },
+    "php": {
+      "status": "partial",
+      "note": "match 式 (8.0) は値の一致で分岐するだけで、型パターンや分解はない。検査も実行時。instanceof の連鎖か match(true) イディオムで代用する。",
+      "code": "function area(Shape $s): float {\n    return match (true) { // match(true) イディオム\n        $s instanceof Circle => M_PI * $s->r ** 2,\n        $s instanceof Rect   => $s->w * $s->h,\n        default => throw new InvalidArgumentException(),\n        // 網羅性は実行時まで分からない\n    };\n}"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "パターンマッチは言語の本質部分。ネスト、ガード、view patterns、パターンシノニムまで。網羅性は警告 (GHC2024 ではデフォルト有効)。この機能の本家筋のひとつ。",
+      "code": "data Shape = Circle Double | Rect Double Double\n\narea :: Shape -> Double\narea (Circle r) | r > 0 = pi * r * r  -- ガード\narea (Circle _)         = 0\narea (Rect w h)         = w * h\n-- ネストした分解も自然に書ける"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "match は網羅性警告つきで強力。アクティブパターンという「パターンを関数で拡張する」独自機構があり、表現力はトップクラス。",
+      "code": "type Shape =\n    | Circle of r: float\n    | Rect of w: float * h: float\n\nlet area shape =\n    match shape with\n    | Circle r when r > 0.0 -> System.Math.PI * r * r\n    | Circle _ -> 0.0\n    | Rect (w, h) -> w * h\n// 網羅し忘れは警告"
+    },
+    "ocaml": {
+      "status": "yes",
+      "note": "Haskell と同じく本家筋。ネスト・ガード・多相バリアントのパターン、網羅性はコンパイラ検査 (警告)。exception パターンなど独自の発展もある。",
+      "code": "type shape =\n  | Circle of float\n  | Rect of float * float\n\nlet area = function\n  | Circle r when r > 0.0 -> Float.pi *. r *. r\n  | Circle _ -> 0.0\n  | Rect (w, h) -> w *. h"
+    },
+    "python": {
+      "status": "partial",
+      "note": "match 文 (3.10) は構文的には本格的 (クラスパターン・ネスト・ガード)。ただし検査は実行時のみで、型安全ではない。mypy 等と組み合わせれば union に対する網羅性は静的に見てもらえる。",
+      "code": "match shape:\n    case Circle(r=r) if r > 0:  # クラスパターン + ガード\n        area = math.pi * r * r\n    case Circle():\n        area = 0.0\n    case Rect(w=w, h=h):\n        area = w * h\n    # 網羅性は実行時まで分からない (mypy なら検査可)"
+    },
+    "ruby": {
+      "status": "no",
+      "note": "case/in によるパターンマッチ構文はある (2.7〜実験的、3.x で安定)。ただし静的な型がないので「型安全」ではなく、網羅性チェックもない。この行の趣旨には合わない。",
+      "code": "case shape\nin Circle => { r: }\n  Math::PI * r * r   # 構文はある\nin Rect => { w:, h: }\n  w * h\nelse\n  # 網羅性の検査はない。型安全でもない\nend"
+    },
+    "c": {
+      "status": "no",
+      "note": "switch は整数の等値分岐でしかなく、パターンマッチではない。分解も網羅性検査もない (enum に対する -Wswitch 警告があるだけ)。",
+      "code": "struct shape {\n    enum { CIRCLE, RECT } tag; /* タグは手動管理 */\n    union {\n        struct { double r; } circle;\n        struct { double w, h; } rect;\n    };\n};\n\ndouble area(struct shape *s) {\n    switch (s->tag) { /* 整数の分岐でしかない */\n    case CIRCLE: return 3.14159 * s->circle.r * s->circle.r;\n    case RECT:   return s->rect.w * s->rect.h;\n    }\n    return 0; /* タグと union の対応は自己責任 */\n}"
+    },
+    "julia": {
+      "status": "partial",
+      "note": "コアにパターンマッチ構文はないが、多重ディスパッチが型による分岐と分解を兼ねる。ただし静的な網羅性検査はなく、Match.jl などの外部パッケージ頼み。",
+      "code": "# 多重ディスパッチが分岐を兼ねる\narea(c::Circle) = π * c.r^2\narea(r::Rect) = r.w * r.h\n\n# ただし「全ケースを網羅したか」の静的検査はない。\n# 書き忘れは実行時の MethodError になる"
+    },
+    "elixir": {
+      "status": "partial",
+      "note": "パターンマッチは言語の中心機能で、代入ですらマッチ (= は代入ではなくマッチ演算子)。ネスト・ガード・バイナリマッチも強力。ただし静的型検査ではないので「型安全」ではない。構文力はトップ級。",
+      "code": "# 関数定義そのものがパターンマッチ\ndef area({:circle, r}) when r > 0, do: :math.pi() * r * r\ndef area({:circle, _}), do: 0.0\ndef area({:rect, w, h}), do: w * h\n\n# ネストやバイナリマッチも強力だが、検査は実行時"
+    },
+    "clojure": {
+      "status": "no",
+      "note": "コアにパターンマッチはない (外部ライブラリ core.match にはある)。destructuring はあるが分岐と一体の型安全なマッチングではない。",
+      "code": ";; コアにはマッチがない。case は定数分岐のみ:\n(defn area [shape]\n  (case (:type shape)\n    :circle (* Math/PI (:r shape) (:r shape))\n    :rect (* (:w shape) (:h shape))))\n;; 網羅性の検査も分解のパターンもない。\n;; core.match (外部ライブラリ) なら本物が書ける"
+    },
+    "dart": {
+      "status": "yes",
+      "note": "Dart 3 で本格的なパターンが入った。オブジェクトパターン・ネスト・ガード、sealed との組み合わせで網羅性はコンパイル時検査。switch 式もある。",
+      "code": "sealed class Shape {}\nclass Circle extends Shape { double r; Circle(this.r); }\nclass Rect extends Shape { double w, h; Rect(this.w, this.h); }\n\ndouble area(Shape s) => switch (s) {\n  Circle(:var r) when r > 0 => 3.14159 * r * r, // 束縛 + ガード\n  Circle() => 0,\n  Rect(:var w, :var h) => w * h,\n}; // sealed なので網羅はコンパイル時に検査される"
+    },
+    "zig": {
+      "status": "yes",
+      "note": "switch がパターンマッチの役割。tagged union のペイロード capture、範囲パターン、enum の網羅はコンパイルエラー。ネスト分解の表現力は控えめだが型安全ではある。",
+      "code": "const Shape = union(enum) {\n    circle: f64,\n    rect: struct { w: f64, h: f64 },\n};\n\nfn area(s: Shape) f64 {\n    return switch (s) {\n        .circle => |r| std.math.pi * r * r, // ペイロードを capture\n        .rect => |rc| rc.w * rc.h,\n    }; // 網羅しないとコンパイルエラー\n}"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "依存型言語のパターンマッチはさらに強力で、マッチの結果で型自体が変わる (場合によっては片方のケースが型エラーになることを型が知っている)。網羅性は totality checking で検査。",
+      "code": "data Shape = Circle Double | Rect Double Double\n\narea : Shape -> Double\narea (Circle r) = pi * r * r\narea (Rect w h) = w * h\n-- マッチの結果で型自体が絞られるのが依存型の本領"
+    },
+    "agda": {
+      "status": "yes",
+      "note": "網羅性は必ず検査され、dependently typed pattern matching では不可能なケースを型が排除する (absurd pattern)。証明の一部なので検査はこの表で最も厳格。",
+      "code": "data Shape : Set where\n  circle : Float → Shape\n  rect : Float → Float → Shape\n\narea : Shape → Float\narea (circle r) = π * r * r\narea (rect w h) = w * h\n-- 網羅は必ず検査される。不可能なケースは () で排除"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "inductive の分解は網羅が強制され、依存型によりケースごとに型が精密に変わる。match 構文も現代的で読みやすい。",
+      "code": "inductive Shape where\n  | circle (r : Float)\n  | rect (w h : Float)\n\ndef area : Shape → Float\n  | .circle r => Float.pi * r * r\n  | .rect w h => w * h\n-- 網羅しないとコンパイルエラー"
+    }
   }
-  return s.width * s.height; // rect に narrow される
-}`,
-      },
-      rust: {
-        status: "yes",
-        note: "match が言語の中核。ネスト・ガード・参照の分解まででき、網羅性はコンパイルエラー。if let / let-else など派生構文も豊富な最強格。",
-        code: `match shape {
-    Shape::Circle { radius } if radius > 100.0 => big(),
-    Shape::Circle { radius } => pi * radius * radius,
-    Shape::Rect { width, height } => width * height,
-    // ネストや条件 (ガード) も書ける。
-    // 網羅しないとコンパイルエラー
-}`,
-      },
-      go: {
-        status: "partial",
-        note: "type switch はあるが、値の分解 (フィールドの束縛) やネストはできず、網羅性検査もない。構造体のフィールドマッチングのようなものは言語に存在しない。",
-      },
-      csharp: {
-        status: "yes",
-        note: "is/switch 式のパターンが強力。型パターン・プロパティパターン・位置パターン (Deconstruct)・ガード (when) があり、union 型との組み合わせでは網羅性も検査される。",
-        code: `string Describe(object o) => o switch
-{
-    Circle { Radius: > 100 } => "big circle",
-    Circle(var r) => $"circle {r}",
-    Rect { Width: var w, Height: var h } => $"rect {w}x{h}",
-    _ => "other",
-};`,
-      },
-      cpp: {
-        status: "partial",
-        note: "パターンマッチング構文はない (C++26 でも入らなかった)。std::variant + std::visit が型安全な分岐だが、ネストやガードのある構文的なマッチングではない。",
-      },
-      swift: {
-        status: "yes",
-        note: "switch は強力なパターンマッチ。associated values の束縛、where ガード、if case など。網羅性はコンパイルエラー。",
-      },
-      java: {
-        status: "yes",
-        note: "Java 21 で record パターン + switch の型パターンが正式機能。sealed 型との組み合わせで網羅性も検査される。ネストした分解も可能になり、JVM 言語では大きく前進した。",
-        code: `double area(Shape s) {
-    return switch (s) {
-        case Circle(double r) -> Math.PI * r * r;
-        case Rect(double w, double h) -> w * h;
-    };
-}`,
-      },
-      kotlin: {
-        status: "yes",
-        note: "when 式で型による分岐とスマートキャスト。sealed との組み合わせで網羅性検査。ただしネストした分解パターンは弱く、分解は data class の componentN 頼み。",
-      },
-      scala: {
-        status: "yes",
-        note: "パターンマッチは言語の中核で最も得意な領域のひとつ。ケースクラスのネスト分解、ガード、シーケンスパターン、@switch による検査。extractor (unapply) で拡張もできる。",
-      },
-      moonbit: {
-        status: "yes",
-        note: "match はネスト・ガードつきで、enum の中身もその場で束縛できる。網羅し忘れは警告 (エラーではない)。文字列リテラルへのマッチなど値パターンも強い。",
-      },
-      php: {
-        status: "partial",
-        note: "match 式 (8.0) は値の一致で分岐するだけで、型パターンや分解はない。検査も実行時。instanceof の連鎖か match(true) イディオムで代用する。",
-      },
-      haskell: {
-        status: "yes",
-        note: "パターンマッチは言語の本質部分。ネスト、ガード、view patterns、パターンシノニムまで。網羅性は警告 (GHC2024 ではデフォルト有効)。この機能の本家筋のひとつ。",
-      },
-      fsharp: {
-        status: "yes",
-        note: "match は網羅性警告つきで強力。アクティブパターンという「パターンを関数で拡張する」独自機構があり、表現力はトップクラス。",
-      },
-      ocaml: {
-        status: "yes",
-        note: "Haskell と同じく本家筋。ネスト・ガード・多相バリアントのパターン、網羅性はコンパイラ検査 (警告)。exception パターンなど独自の発展もある。",
-      },
-      python: {
-        status: "partial",
-        note: "match 文 (3.10) は構文的には本格的 (クラスパターン・ネスト・ガード)。ただし検査は実行時のみで、型安全ではない。mypy 等と組み合わせれば union に対する網羅性は静的に見てもらえる。",
-      },
-      ruby: {
-        status: "no",
-        note: "case/in によるパターンマッチ構文はある (2.7〜実験的、3.x で安定)。ただし静的な型がないので「型安全」ではなく、網羅性チェックもない。この行の趣旨には合わない。",
-      },
-      c: {
-        status: "no",
-        note: "switch は整数の等値分岐でしかなく、パターンマッチではない。分解も網羅性検査もない (enum に対する -Wswitch 警告があるだけ)。",
-      },
-      julia: {
-        status: "partial",
-        note: "コアにパターンマッチ構文はないが、多重ディスパッチが型による分岐と分解を兼ねる。ただし静的な網羅性検査はなく、Match.jl などの外部パッケージ頼み。",
-      },
-      elixir: {
-        status: "partial",
-        note: "パターンマッチは言語の中心機能で、代入ですらマッチ (= は代入ではなくマッチ演算子)。ネスト・ガード・バイナリマッチも強力。ただし静的型検査ではないので「型安全」ではない。構文力はトップ級。",
-      },
-      clojure: {
-        status: "no",
-        note: "コアにパターンマッチはない (外部ライブラリ core.match にはある)。destructuring はあるが分岐と一体の型安全なマッチングではない。",
-      },
-      dart: {
-        status: "yes",
-        note: "Dart 3 で本格的なパターンが入った。オブジェクトパターン・ネスト・ガード、sealed との組み合わせで網羅性はコンパイル時検査。switch 式もある。",
-      },
-      zig: {
-        status: "yes",
-        note: "switch がパターンマッチの役割。tagged union のペイロード capture、範囲パターン、enum の網羅はコンパイルエラー。ネスト分解の表現力は控えめだが型安全ではある。",
-      },
-      idris: {
-        status: "yes",
-        note: "依存型言語のパターンマッチはさらに強力で、マッチの結果で型自体が変わる (場合によっては片方のケースが型エラーになることを型が知っている)。網羅性は totality checking で検査。",
-      },
-      agda: {
-        status: "yes",
-        note: "網羅性は必ず検査され、dependently typed pattern matching では不可能なケースを型が排除する (absurd pattern)。証明の一部なので検査はこの表で最も厳格。",
-      },
-      lean: {
-        status: "yes",
-        note: "inductive の分解は網羅が強制され、依存型によりケースごとに型が精密に変わる。match 構文も現代的で読みやすい。",
-      },
-    },
-  },
-
-  {
-    id: "raii",
-    title: "RAII / 確定的リソース解放",
-    subtitle: "スコープを抜けた瞬間に、確実に解放処理が走る",
-    description:
-      "ファイル・ソケット・メモリなどのリソースを、変数のスコープと結びつけて自動解放する仕組み。C++ のデストラクタと Rust の Drop が代表で、例外が飛んでも解放が保証される。GC 言語はメモリは自動回収されるが、ファイル等の外部リソースの解放タイミングは不定なので、with / using / defer のような明示的な scoped イディオムで代用する。",
-    entries: {
-      typescript: {
-        status: "yes",
-        note: "TS 5.2 / JS の Explicit Resource Management で `using` 宣言が入り、スコープ脱出時に Symbol.dispose が確実に呼ばれるようになった。try/finally を手で書かなくてよい。",
-        code: `function process() {
-  // スコープを抜けた瞬間に file[Symbol.dispose]() が呼ばれる
-  using file = openFile("data.txt");
-
-  // 例外が飛んでも解放される
-  return file.read();
-}`,
-      },
-      rust: {
-        status: "yes",
-        note: "Drop トレイトが RAII。スコープを抜けた時点で確実にデストラクタが走り、panic 時の巻き戻しでも実行される。Mutex ガードの解放などもこれで、言語設計の中核。",
-        code: `{
-    let file = File::open("data.txt")?;
-    // file を使う…
-}   // ← ここで file は確実に close される。
-    // 早期 return や panic でも同じ`,
-      },
-      go: {
-        status: "partial",
-        note: "defer があり、関数を抜ける時に確実に実行される。ただしブロックスコープではなく関数スコープなのと、解放は自分で defer に書く必要がある (RAII ほど自動ではない)。",
-        code: `func process() error {
-    f, err := os.Open("data.txt")
-    if err != nil {
-        return err
-    }
-    defer f.Close()  // 関数を抜ける時に必ず実行
-
-    return doSomething(f)
-}`,
-      },
-      csharp: {
-        status: "partial",
-        note: "using 宣言 / using 文で IDisposable が確実に Dispose される。ただし対象は IDisposable 実装型に限られ、デストラクタ的な自動機構ではない (GC 前提の言語なので)。",
-      },
-      cpp: {
-        status: "yes",
-        note: "RAII の本家。デストラクタがスコープ脱出で確実に走り、例外のスタック巻き戻しでも実行される。スマートポインタ・ロックガードなど標準も充実。言語設計の中心思想そのもの。",
-        code: `void process() {
-    std::ifstream file("data.txt");
-    std::lock_guard lock(mutex);
-    // 例外が飛んでも、スコープを抜ければ
-    // 両方のデストラクタが確実に走る
-}`,
-      },
-      swift: {
-        status: "partial",
-        note: "ARC の reference counting で class の deinit は参照が切れた時点で走る (GC よりは確定的)。ただし循環参照で遅れない保証はなく、struct には deinit を書けない。defer 文はスコープ脱出時の確定的実行。",
-      },
-      java: {
-        status: "partial",
-        note: "try-with-resources で AutoCloseable の確実な close はできる。ただしこれは明示的イディオムで、GC 言語なのでオブジェクトの破棄タイミング自体は不定。finalize は非推奨。",
-      },
-      kotlin: {
-        status: "partial",
-        note: "use {} 拡張関数で Closeable の確実なクローズ。Java と同じく明示的イディオムで、RAII の自動性はない。",
-      },
-      scala: {
-        status: "partial",
-        note: "scala.util.Using で同様の scoped 解放ができる。 cats-effect 等の Resource 型は合成可能な解放管理でこの方向では強力だが、ライブラリ頼み。",
-      },
-      moonbit: {
-        status: "no",
-        note: "デストラクタや確定的解放の言語機能はない。GC 言語で、外部リソースは明示的に close する。",
-      },
-      php: {
-        status: "partial",
-        note: "PHP は参照カウント方式なので、参照が切れた時点でデストラクタが比較的確定的に走る (循環参照は GC 待ち)。ただし scoped な解放構文はなく、RAII というほどの文化はない。",
-      },
-      haskell: {
-        status: "partial",
-        note: "bracket パターンで確実な解放は書けるが関数を明示的に挟むイディオム。GC 言語でデストラクタはなく、ファイナライザは非確定的。ResourT モナド変換子ライブラリが実務では定番。",
-      },
-      fsharp: {
-        status: "partial",
-        note: "use キーワードで IDisposable のスコープ解放が書ける。.NET の using と同じく明示的イディオム。",
-      },
-      ocaml: {
-        status: "partial",
-        note: "Fun.protect や with_open 系の関数で確実な解放は書けるが明示的。GC 言語でデストラクタはない。",
-      },
-      python: {
-        status: "partial",
-        note: "with 文 (コンテキストマネージャ) は確定的な scoped 解放として確立していて、この用途は得意。ただしオブジェクト破棄のタイミング自体は処理系依存 (CPython は参照カウントで即時、PyPy は不定)。",
-        code: `with open("data.txt") as f:
-    data = f.read()
-# ブロックを抜けた時点で f.close() が確実に呼ばれる。
-# 例外でも同じ
-
-# 複数リソースや async にも対応している`,
-      },
-      ruby: {
-        status: "partial",
-        note: "ブロックつきの File.open などが scoped 解放のイディオムで、ensure で確実な後処理も書ける。ただしオブジェクトの破棄タイミングは GC 任せで、RAII 的な自動機構はない。",
-      },
-      c: {
-        status: "no",
-        note: "言語機能はない。free/fclose はすべて手動で、早期 return やエラーパスでの解放忘れは C のバグの定番。GCC 拡張の cleanup 属性はあるが標準ではない。",
-      },
-      julia: {
-        status: "partial",
-        note: "do ブロック構文で scoped な解放が自然に書ける (open(...) do io ... end は確実に close される)。ただしオブジェクトの破棄自体は GC で、デストラクタ的な確定的機構ではない。",
-      },
-      elixir: {
-        status: "no",
-        note: "デストラクタやスコープ解放の機能はない。try/after で後処理は保証できるが明示的。プロセスの死に紐付けて監視・回収する BEAM 流のやり方はあるが、RAII とは別物。",
-      },
-      clojure: {
-        status: "partial",
-        note: "with-open マクロで scoped な close は書ける (try-with-resources のマクロ版)。それ以外の自動解放機構はない。",
-      },
-      dart: {
-        status: "no",
-        note: "デストラクタはなく (GC 言語)、using 的な scoped 解放構文もない。close を手で呼ぶか try/finally で確実に呼ぶ。",
-      },
-      zig: {
-        status: "partial",
-        note: "defer がスコープ脱出時に確実に実行される (ブロックスコープでも効くのは Go より強い)。ただしデストラクタ的な自動機構ではなく、解放処理は自分で defer に書く。errdefer はエラーパス専用で巧妙。",
-        code: `fn process() !void {
-    const file = try std.fs.cwd().openFile("data.txt", .{});
-    defer file.close();  // ブロックを抜ければ確実に実行
-
-    // エラーで抜けても close される
-}`,
-      },
-      idris: {
-        status: "no",
-        note: "GC 言語で RAII はない。線形型を使えば「解放し忘れを型エラーにする」ことは理論上可能だが、標準的な仕組みではない。",
-      },
-      agda: {
-        status: "no",
-        note: "リソース管理の言語機能はない。証明支援系なのでそもそも実用的な入出力リソースの扱いは薄い。",
-      },
-      lean: {
-        status: "partial",
-        note: "ランタイムが参照カウント方式なので、最後の参照が切れた時点で即時解放される仕組みは内部にある。ただしユーザー向けの RAII/デストラクタ機構としては提供されていない。",
-      },
-    },
-  },
-
-  {
-    id: "operator-overloading",
-    title: "演算子オーバーロード",
-    subtitle: "独自型に + や == の意味を定義する",
-    description:
-      "ユーザー定義型に対して + や * 、== などの演算子の意味を定義できるか。数値型 (複素数・行列・金融計算の Decimal など) を作るときに記法が自然になる。乱用を嫌って意図的に持たない言語 (Java・Go) と、演算子を単なる関数/メソッドとして扱う言語 (Scala・Ruby) に分かれる。TypeScript は JavaScript の制約上、持たない。",
-    entries: {
-      typescript: {
-        status: "no",
-        note: "JavaScript の仕様上、演算子オーバーロードはない (tc39 に提案すらほぼ立ち消え)。valueOf/toString 経由の暗黙変換に頼ると型が崩壊するので、実務では add() のようなメソッドで諦める。",
-      },
-      rust: {
-        status: "yes",
-        note: "std::ops のトレイト (Add, Mul, PartialEq など) を実装すれば演算子が使える。トレイトなので実装できる意味づけが制限され、乱用を防ぐ設計。",
-        code: `use std::ops::Add;
-
-struct Vector2 { x: f64, y: f64 }
-
-impl Add for Vector2 {
-    type Output = Self;
-    fn add(self, rhs: Self) -> Self {
-        Self { x: self.x + rhs.x, y: self.y + rhs.y }
-    }
-}
-
-// v1 + v2 と書ける`,
-      },
-      go: {
-        status: "no",
-        note: "演算子オーバーロードは意図的に排除された (読みやすさ優先の設計判断)。数値計算ライブラリは Add() メソッドを並べることになる。",
-      },
-      csharp: {
-        status: "yes",
-        note: "operator + などを静的メソッドとして型に定義できる。==/!= やキャスト演算子、true/false 演算子まで対応。struct 型との相性がよい。",
-        code: `public readonly struct Vector2 {
-    public double X { get; }
-    public double Y { get; }
-
-    public static Vector2 operator +(Vector2 a, Vector2 b)
-        => new(a.X + b.X, a.Y + b.Y);
-}`,
-      },
-      cpp: {
-        status: "yes",
-        note: "ほぼすべての演算子を自由に定義できる最も解放された言語 (スコープ解決やメンバアクセス以外)。自由すぎて乱用の歴史もある。<< のストリーム入出力への流用は有名。",
-      },
-      swift: {
-        status: "yes",
-        note: "既存演算子のオーバーロードに加えて、新しい演算子記号自体を定義できる (優先度グループも指定)。prefix/infix/postfix も。",
-      },
-      java: {
-        status: "no",
-        note: "演算子オーバーロードは意図的に排除された (C++ の乱用への反動)。BigDecimal が add() を並べる不自由さは Java あるある。",
-      },
-      kotlin: {
-        status: "yes",
-        note: "operator 修飾子つきの決まった名前のメソッド (plus, times, compareTo など) として定義する方式。演算子と意味の対応が固定されていて乱用しにくい。",
-        code: `data class Vector2(val x: Double, val y: Double) {
-    operator fun plus(o: Vector2) = Vector2(x + o.x, y + o.y)
-}
-
-// v1 + v2 と書ける`,
-      },
-      scala: {
-        status: "yes",
-        note: "演算子は単なるメソッド (+ は plus ではなく + という名前のメソッド)。識別子に記号が使えるので自然な表記になる。自由度は高く、ライブラリ独自記法が跋扈した歴史も。",
-      },
-      moonbit: {
-        status: "yes",
-        note: "トレイト (Add 等) の実装で演算子をオーバーロードできる。Rust と似た方式。",
-      },
-      php: {
-        status: "no",
-        note: "ユーザー定義の演算子オーバーロードはない。GMP など内部クラスに限定的な例外があるだけ。",
-      },
-      haskell: {
-        status: "yes",
-        note: "演算子は単なる関数で、型クラス (Num など) を通じてオーバーロードされる。独自演算子の定義も自由で、記号演算子の文化が強い。自由すぎてライブラリごとに記法が違う問題も。",
-      },
-      fsharp: {
-        status: "yes",
-        note: "型に静的メンバとして演算子を定義できる。カスタム演算子も定義可能。",
-      },
-      ocaml: {
-        status: "partial",
-        note: "演算子は関数なので新しい記号演算子は定義できるが、+ を自分の型に多重定義する仕組みはない (型ごとに Float 用 +. のように演算子が分かれているのがその表れ)。modular implicits 待ちの領域。",
-      },
-      python: {
-        status: "yes",
-        note: "dunder メソッド (__add__, __eq__ など) を定義すれば演算子が使える。NumPy の行列計算などが自然に書けるのはこれのおかげ。",
-        code: `class Vector2:
-    def __init__(self, x, y):
-        self.x, self.y = x, y
-
-    def __add__(self, other):
-        return Vector2(self.x + other.x, self.y + other.y)
-
-# v1 + v2 と書ける`,
-      },
-      ruby: {
-        status: "yes",
-        note: "演算子はメソッドなので再定義できる。+ や == だけでなく [] や <=> (宇宙船演算子) も。DSL 構築に多用される文化。",
-      },
-      c: {
-        status: "no",
-        note: "演算子オーバーロードはない。ジェネリックな選択として _Generic (C11) があるが、演算子の意味は変えられない。",
-      },
-      julia: {
-        status: "yes",
-        note: "演算子は関数で、多重ディスパッチで自分の型への意味を追加するのが標準的な流儀。Unicode 演算子も使え、数値計算の記法はこの表で最も自然な部類。",
-        code: `struct Vector2
-    x::Float64
-    y::Float64
-end
-
-import Base: +
-+(a::Vector2, b::Vector2) = Vector2(a.x + b.x, a.y + b.y)
-
-# v1 + v2 と書ける`,
-      },
-      elixir: {
-        status: "no",
-        note: "既存演算子の再定義はできない。一部のカスタム演算子は定義可能だが制限が厳しく、オーバーロードの文化はない。",
-      },
-      clojure: {
-        status: "partial",
-        note: "+ は関数なので自分の型用の加算関数を作ることはできるが、+ そのものを型に応じて多重定義する仕組みはない (マルチメソッドで自作はできる)。前置記法なのでそもそも演算子らしく見えない。",
-      },
-      dart: {
-        status: "yes",
-        note: "operator + などをメソッドとして定義できる。Kotlin に近い方式で、定義できる演算子の種類は固定。",
-      },
-      zig: {
-        status: "no",
-        note: "演算子オーバーロードは意図的に排除されている (隠れた制御フローを嫌う設計)。add() のような関数呼び出しになる。",
-      },
-      idris: {
-        status: "yes",
-        note: "演算子は関数で、インターフェース (型クラス相当) によるオーバーロードができる。独自記法の定義力は高い。",
-      },
-      agda: {
-        status: "yes",
-        note: "mixfix 記法でほぼ任意の構文を定義でき、演算子の自由度はこの表で最強。証明の可読性のために記法を凝る文化がある。",
-      },
-      lean: {
-        status: "yes",
-        note: "型クラス (HAdd など) による多重化と、notation による自由な記法定義ができる。数学ライブラリの自然な記法はこれで実現されている。",
-      },
-    },
-  },
-);
-
-// --- 所有権 / ゼロコスト / 整数 ---
-
-EXPRESSIONS.push(
-  {
-    id: "ownership",
-    title: "コンパイル時の所有権・借用チェック",
-    subtitle: "二重解放・use-after-free・データ競合をコンパイル時に防ぐ",
-    description:
-      "メモリやリソースの「持ち主」と「貸し出し」を型システムで追跡し、解放忘れ・二重解放・ dangling pointer・データ競合をコンパイルエラーにする仕組み。Rust の所有権システムが唯一無二の本実装。なお GC 言語はメモリ安全ではあるが、それは実行時の回収であって借用チェックではない (データ競合は防げない)。また Elixir や Clojure のように「全て immutable にして共有を捨てる」ことで別解を取る言語もある。",
-    entries: {
-      typescript: { status: "no", note: "JS エンジン任せの GC で、所有権や借用の概念はない。SharedArrayBuffer を使うとデータ競合は普通に起こせる。" },
-      rust: {
-        status: "yes",
-        note: "言語の存在意義そのもの。所有権・借用・ライフタイムをコンパイル時に検査し、GC なしで use-after-free・二重解放・データ競合を防ぐ。&mut の排他性がデータ競合防止の鍵。",
-        code: `let v = vec![1, 2, 3];
-let r = &v;      // 借用 (読み取り)
-
-// let m = &mut v;  // コンパイルエラー:
-                    // 読み取り借用がある間は可変借用できない
-
-println!("{r:?}");
-drop(v);
-// println!("{r:?}");  // コンパイルエラー:
-                        // 所有者が死んだ後の dangling`,
-      },
-      go: { status: "no", note: "GC なのでメモリ解放の問題は起きないが、データ競合は普通に起きる。検出はランタイムの race detector (実行時検査) で、コンパイル時の所有権機構はない。" },
-      csharp: { status: "no", note: "GC 言語。参照の生存期間を型で追う機構はない (unsafe コードや span の ref safety に一部制約はあるが本質的な所有権システムではない)。" },
-      cpp: {
-        status: "partial",
-        note: "unique_ptr / move セマンティクスで所有権を表す術はあるが、コンパイラは借用を追跡しない。use-after-move や dangling は未定義動作で静かに腐る。borrow checker はない。",
-      },
-      swift: {
-        status: "partial",
-        note: "変数の排他的アクセス (exclusivity) の検査と、Swift 6 の strict concurrency によるコンパイル時データ競合防止はある。consume/borrow の所有権機能も追加されつつあるが、Rust ほど中心的ではない。ARC + GC なしの構成は近い。",
-      },
-      java: { status: "no", note: "GC 言語。データ競合は普通に起き、synchronized などは実行時の約束でしかない。" },
-      kotlin: { status: "no", note: "GC 言語。JVM と同じ。" },
-      scala: { status: "no", note: "GC 言語。JVM と同じ。" },
-      moonbit: { status: "no", note: "GC (および WASMGC) ベースで、所有権チェックの機構はない。" },
-      php: { status: "no", note: "参照カウント + GC。共有ミュータブル状態をスレッドで扱う文化自体が薄い (リクエスト単位で状態が捨てられる)。" },
-      haskell: {
-        status: "partial",
-        note: "純粋性と immutable なデータ構造により、そもそもデータ競合が起きにくい。線形型 (LinearTypes 拡張) で所有権的な検査も研究段階ながら存在する。ただし Rust のような実用的な借用チェックではない。",
-      },
-      fsharp: { status: "no", note: "GC 言語。所有権の検査機構はない。" },
-      ocaml: { status: "no", note: "GC 言語。データ競合については OCaml 5 のマルチコアで課題になったが、型で防ぐ機構はない。" },
-      python: { status: "no", note: "GC + 参照カウント。データ競合は GIL が偶然的に緩和してきたが、free-threaded ビルドでは普通の問題になる。" },
-      ruby: { status: "no", note: "GC。GVL があるがデータ競合は起きる。" },
-      c: { status: "no", note: "すべて手動。二重解放・use-after-free は C のセキュリティ脆弱性の定番で、コンパイラは何も教えてくれない。" },
-      julia: { status: "no", note: "GC 言語。スレッド間のデータ競合は起き得て、型システムでは防げない。" },
-      elixir: {
-        status: "partial",
-        note: "別解: データはすべて immutable で、プロセス間で共有メモリを持たないため、データ競合が構造的に存在しない。所有権チェックではなく「共有を捨てる」ことで同じ問題を消している。",
-      },
-      clojure: {
-        status: "partial",
-        note: "Elixir と同じく別解。永続データ構造が immutable なので、参照を共有しても競合しない。変わる状態は atom/ref の STM 経由に限定される。",
-      },
-      dart: { status: "no", note: "GC 言語。isolate 間はメモリを共有しないのでデータ競合は起きにくいが、所有権チェックではない。" },
-      zig: { status: "no", note: "手動メモリ管理で所有権の静的検査はない (二重解放の検出はテスト時のアロケータがやってくれる程度)。実行時の安全性チェックはあるがコンパイル時ではない。" },
-      idris: { status: "partial", note: "線形型が言語にあり、リソースを「ちょうど1回使う」ことを型で強制できる。QTT (quantity type theory) ベースなので所有権にかなり近いことが型で書ける。ただし Rust のような実務特化の検査ではない。" },
-      agda: { status: "no", note: "メモリ管理はランタイム任せで、所有権の検査機構はない。" },
-      lean: { status: "partial", note: "ランタイムは参照カウントで、コンパイラが borrow 推論と reuse (使い回し) 最適化を行う。ユーザーが所有権を書く仕組みではないが、裏側の実装はかなり所有権的。" },
-    },
-  },
-
-  {
-    id: "zero-cost-abstraction",
-    title: "ゼロコスト抽象化・メモリレイアウト制御",
-    subtitle: "抽象化してもランタイムコストがゼロ。配置も制御できる",
-    description:
-      "抽象化 (ジェネリクス・高階関数・型による分離) を使っても、使わなければコストゼロ・使っても手書きと同等にコンパイルされる性質 (ゼロコスト抽象化) と、struct のフィールド配置・アラインメント・パッキングを制御できる性質。組み込み・高性能計算・FFI で効く。GC 言語はオブジェクトがヒープにポインタ経由で散らばるため、配列内に構造体をインラインで敷き詰めることすら難しい。",
-    entries: {
-      typescript: { status: "no", note: "JS エンジンがオブジェクトレイアウトを隠蔽し、配列も実質ダック。抽象化のコストはエンジンの JIT 次第で、制御できない。" },
-      rust: {
-        status: "yes",
-        note: "ゼロコスト抽象化は売り文句そのもの (ジェネリクスは単相化、トレイトオブジェクト以外は静的ディスパッチ)。レイアウトは repr(C) / repr(packed) / repr(align) で制御できる。",
-        code: `#[repr(C)]  // C と同じフィールド配置を保証
-struct Packet {
-    seq: u32,
-    flags: u8,
-}
-
-// ジェネリックな関数は型ごとに単相化され、
-// 手書きと同じ機械語になる (抽象化のコストゼロ)
-fn sum<T: std::ops::Add<Output = T> + Copy>(a: T, b: T) -> T {
-    a + b
-}`,
-      },
-      go: {
-        status: "partial",
-        note: "struct は値型でレイアウトはコンパイラが詰めてくれるが、パッキング・アライメントの細かい制御はない (unsafe なら多少)。ジェネリクスは shape 単位の実装で完全な単相化ではなく、インターフェース経由は動的ディスパッチ。",
-      },
-      csharp: {
-        status: "partial",
-        note: "struct は値型で [StructLayout] による配置制御はある。ジェネリクスは実行時まで共有されるが struct では特殊化される。ただし class が基本でヒープ配置が多く、制御は限定的。",
-      },
-      cpp: {
-        status: "yes",
-        note: "ゼロコスト抽象化の原則は C++ の設計思想そのもの (テンプレートは単相化、inline 展開)。alignas / pragma pack / ビットフィールドでレイアウトも制御できる。",
-      },
-      swift: {
-        status: "partial",
-        note: "struct は値型でジェネリクスは特殊化されるが、レイアウトの細かい制御は公開されていない。@frozen や UnsafeRawPointer 系で限定的。",
-      },
-      java: {
-        status: "no",
-        note: "オブジェクトはすべてヒープでレイアウトは JVM の管轄。配列にオブジェクトを敷き詰められずキャッシュ効率も悪い。Valhalla (値オブジェクト) が長年開発中だが、レイアウト制御までは来ない。",
-      },
-      kotlin: {
-        status: "partial",
-        note: "JVM の制約は同じだが、value class (inline class) でボックス化なしの型安全ラッパーが書ける。ただし配列内のインライン配置やレイアウト制御はできない。",
-      },
-      scala: {
-        status: "partial",
-        note: "opaque type alias はコンパイル時のみ存在し実行時コストゼロの型区別ができる。ただし JVM の制約でレイアウト制御はない。",
-      },
-      moonbit: { status: "partial", note: "struct は値型的に配置されるが、パッキングやアライメントの制御はない。" },
-      php: { status: "no", note: "すべて zval とハッシュテーブル。レイアウト制御は皆無。" },
-      haskell: {
-        status: "partial",
-        note: "UNPACK pragma や unboxed 型で一部分布制御はでき、最適化も強力。ただしレイアウトを直接制御する仕組みはなく、デフォルトはポインタだらけ。",
-      },
-      fsharp: { status: "partial", note: "struct と StructLayout は使える (.NET なので)。ただし言語の中心イディオムは class/参照型。" },
-      ocaml: { status: "no", note: "レイアウトはコンパイラが決める (int はタグつき即値、float array は特別扱いなど)。ユーザーからの制御はない。" },
-      python: { status: "no", note: "すべてがヒープオブジェクトでレイアウト制御はない。NumPy が速いのは Python を脱出して C 配列を直接触るから。" },
-      ruby: { status: "no", note: "すべてオブジェクト。制御なし。" },
-      c: {
-        status: "yes",
-        note: "レイアウト制御は完全 (pragma pack, aligned attribute, ビットフィールド、手動パディング)。ゼロコスト抽象化は「抽象化する機能がそもそも薄い」ので自明だが、インライン + マクロでやることはやる。",
-      },
-      julia: {
-        status: "yes",
-        note: "isbits 型は配列内にインラインで敷き詰められ、関数はすべて型特殊化でコンパイルされる。抽象化のコストがほぼゼロで高性能数値計算が書けるのが売り。ただしフィールドの細かい配置制御は限定的。",
-      },
-      elixir: { status: "no", note: "BEAM VM 上で、レイアウト制御はない。バイナリマッチングでビットレベルの読み書きは得意だが、それはデータ表現であってメモリレイアウトではない。" },
-      clojure: { status: "no", note: "JVM でレイアウト制御なし。" },
-      dart: { status: "no", note: "GC 言語でレイアウト制御はない。FFI での struct 表現はあるがヒープオブジェクトの配置制御ではない。" },
-      zig: {
-        status: "yes",
-        note: "packed struct / extern struct / align() でレイアウトを完全に制御できる。ジェネリクスは comptime による単相化なのでゼロコスト。この用途では最強格のひとつ。",
-        code: `const Packet = packed struct {
-    seq: u32,
-    flags: u4,
-    type_: u4,  // ビット単位で詰め込める
-};
-
-comptime {
-    // コンパイル時にレイアウトを検証できる
-    @compileLog(@sizeOf(Packet));
-}`,
-      },
-      idris: { status: "no", note: "レイアウト制御はない。" },
-      agda: { status: "no", note: "レイアウト制御はない。" },
-      lean: {
-        status: "partial",
-        note: "small object は即値で扱われ参照カウントの reuse 最適化もある。ただしユーザーからのレイアウト制御は限定的。",
-      },
-    },
-  },
-
-  {
-    id: "integer-overflow",
-    title: "整数オーバーフローの制御・厳密な数値型",
-    subtitle: "i32/u64 の区別と、溢れた時に何が起きるかを選べる",
-    description:
-      "整数型のビット幅・符号を型で厳密に区別し、オーバーフロー時の挙動 (ラップ/パニック/飽和/エラー) を制御できるか。Rust・Zig・Swift はデバッグ時にパニックし、wrapping/saturating/checked の演算子が明示的に分かれている。対照的に Java は黙ってラップし、C の符号ありオーバーフローは未定義動作 (最適化で消されることすらある)。Python や Elixir は任意精度なのでそもそも溢れないが、それは制御とは別の話。",
-    entries: {
-      typescript: {
-        status: "no",
-        note: "整数型すらない (number は f64)。安全な整数は 2^53 までで、BigInt は別世界。ビット幅の制御もオーバーフローの概念もない。",
-      },
-      rust: {
-        status: "yes",
-        note: "i8〜i128/u8〜u128/isize/usize を厳密に区別。デバッグではオーバーフローで panic、リリースではラップ。checked_/wrapping_/saturating_/overflowing_ で挙動を明示できる。",
-        code: `let x: u8 = 255;
-
-// x + 1 はデバッグでは panic、リリースでは 0 にラップ
-
-x.checked_add(1)   // Option<u8>: None
-x.wrapping_add(1)  // 0 (明示的なラップ)
-x.saturating_add(1) // 255 (飽和)`,
-      },
-      go: {
-        status: "partial",
-        note: "int8〜uint64 の厳密な型はあるが、オーバーフローは黙ってラップする (仕様で定義済み)。検査や制御の仕組みはない。",
-      },
-      csharp: {
-        status: "yes",
-        note: "checked/unchecked コンテキストでオーバーフロー時に例外を投げるか選べる (プロジェクト単位でも設定可)。厳密な幅つき整数型も揃っている。",
-      },
-      cpp: {
-        status: "partial",
-        note: "符号なしはラップが定義されているが、符号ありのオーバーフローは未定義動作 (最適化で前提にされる)。ライブラリでの検査は可能だが言語機能としての制御は弱い。",
-      },
-      swift: {
-        status: "yes",
-        note: "デフォルトでオーバーフローはトラップ (実行時停止)。&+ や &- などの専用演算子で明示的にラップできる。Int/UInt/Int8... と厳密な型も揃う。",
-      },
-      java: {
-        status: "partial",
-        note: "int/long は厳密だが、オーバーフローは黙ってラップ (仕様で定義)。Math.addExact 系で例外にできるが明示的。符号なし型はない。",
-      },
-      kotlin: {
-        status: "partial",
-        note: "JVM と同じく黙ってラップ。UInt などの符号なし型はあるが、オーバーフロー制御は変わらない。",
-      },
-      scala: { status: "partial", note: "JVM と同じ。" },
-      moonbit: {
-        status: "partial",
-        note: "Int/Int64/UInt など固定幅の型はある。オーバーフロー時の挙動制御は限定的。",
-      },
-      php: {
-        status: "no",
-        note: "int は 64bit だが、オーバーフローすると黙って float になる (整数としての厳密さを失う)。制御の仕組みはない。",
-      },
-      haskell: {
-        status: "partial",
-        note: "Int (固定幅、黙ってラップ) と Integer (任意精度) を型で選べるのは良いが、固定幅での制御は少ない。",
-      },
-      fsharp: { status: "partial", note: ".NET の checked 相当として Checked モジュールの演算子がある (open Checked で演算子が例外を投げるようになる)。" },
-      ocaml: { status: "partial", note: "int は 63bit 固定で黙ってラップ。Int32/Int64/Nativeint は別型。任意精度はライブラリ。" },
-      python: {
-        status: "partial",
-        note: "int は任意精度なのでオーバーフローしない。ただしそれは「制御」ではなく「問題が消える」ので、ビット幅が必要な低レベル用途には struct や numpy で別世界に行く。",
-      },
-      ruby: { status: "partial", note: "Python と同じく任意精度に自動昇格する。" },
-      c: {
-        status: "partial",
-        note: "unsigned のラップは定義されているが、signed のオーバーフローは未定義動作。-fwrapv で挙動を固定できるが言語機能ではなくコンパイラフラグ。厳密な型はある (stdint.h)。",
-      },
-      julia: {
-        status: "partial",
-        note: "Int64 など固定幅で黙ってラップ (定義済み)。Base.Checked モジュールで例外を投げる演算もある。BigInt もある。型は豊富だが制御は opt-in。",
-      },
-      elixir: { status: "partial", note: "整数は任意精度なのでオーバーフローしない。ビット幅が必要な場合はバイナリ/ビットストリングの世界。" },
-      clojure: {
-        status: "partial",
-        note: "long でも + はオーバーフロー時に例外を投げる (Math.addExact 系)。+' でラップも選べ、BigInt へは自動昇格もある。意外と制御はある方。",
-      },
-      dart: { status: "partial", note: "int は 64bit でネイティブではラップ。ただし Web にコンパイルすると JS の number になるため挙動が変わる、という罠がある。" },
-      zig: {
-        status: "yes",
-        note: "任意ビット幅の整数型 (i7 など) すら作れる。オーバーフローは安全ビルドで panic、+% などで明示的ラップ、@addWithOverflow で検査。制御はこの表で最も細かい。",
-        code: `const x: u8 = 255;
-
-// x + 1 は Debug/ReleaseSafe で panic
-
-const y = x +% 1;           // 明示的ラップ -> 0
-const z = @addWithOverflow(x, 1);  // .{ value, overflow_bit }`,
-      },
-      idris: {
-        status: "yes",
-        note: "固定幅整数に加えて、「値が範囲内である」ことを型で証明できる (依存型の応用)。静的な排除は重いが原理的には最強。",
-      },
-      agda: { status: "yes", note: "型レベルで数値の性質を証明に埋め込める。実用性は別として表現力は最上位。" },
-      lean: {
-        status: "yes",
-        note: "UInt8〜UInt64 の厳密な型と、オーバーフローの定義が明確。さらに証明を伴えば「オーバーフローしないこと」を型で保証できる。",
-      },
-    },
-  },
-);
-
-// --- ユーティリティ型 / テンプレートリテラル型 / 構造的部分型 ---
-
-EXPRESSIONS.push(
-  {
-    id: "utility-types",
-    title: "型の写像・ユーティリティ型",
-    subtitle: "既存の型から別の型を計算する (Partial<T>, Pick<T, K> など)",
-    description:
-      "型を引数にとり、型を返す計算。TypeScript のユーティリティ型 (Partial・Pick・Omit・Record) や mapped types / conditional types は、オブジェクト型のフィールドを型レベルで操作できる。構造的なオブジェクト型を持つ言語でないとそもそも対象がなく、ほとんどの言語では「型クラスや派生マクロで生成する」「諦める」のどちらか。依存型言語では型が第一級の値なので、この種の計算はごく普通の関数として書ける。",
-    entries: {
-      typescript: {
-        status: "yes",
-        note: "この機能の代名詞。mapped types・conditional types・keyof で型レベルの構造変換が書け、ライブラリの型定義の表現力を支えている。",
-        code: `type User = { id: number; name: string; email: string };
-
-// 既存の型から新しい型を計算する
-type UserDraft = Partial<User>;           // 全部 optional
-type UserPreview = Pick<User, "id" | "name">;
-type UserWithoutEmail = Omit<User, "email">;
-
-// 自分でも写像を定義できる
-type Nullable<T> = {
-  [K in keyof T]: T[K] | null;
-};`,
-      },
-      rust: {
-        status: "no",
-        note: "型レベルの構造変換はない (フィールドを列挙して型を作り変える仕組みがない)。derive マクロでコード生成はできるが、それは型の写像ではなくマクロによるコード生成。",
-      },
-      go: { status: "no", note: "ジェネリクスはあるが、構造体のフィールドを型レベルで写像する機能はない。" },
-      csharp: { status: "no", note: "ジェネリクスはあっても、型の構造を写像する機能はない。record の with 式は値レベルの話。" },
-      cpp: {
-        status: "partial",
-        note: "template メタプログラミングと type traits で型から型を計算することは古くからできる (remove_const など)。ただし構造的なオブジェクトのフィールド写像は、反射がないとできない。C++26 の反射でようやく道が開けたところ。",
-      },
-      swift: { status: "no", note: "型の写像はない。macro はコード生成であって型レベルの写像ではない。" },
-      java: { status: "no", note: "ジェネリクスは use-site の型引数だけで、型を写像する機能はない。" },
-      kotlin: { status: "no", note: "同様にない。" },
-      scala: {
-        status: "partial",
-        note: "Scala 3 の Mirror と型レベルのタプルで、case class のフィールドを型レベルに取り出して計算することはできる (typeclass 派生の土台)。ただし書き味は TypeScript の気軽さとは別次元。",
-      },
-      moonbit: { status: "no", note: "ない。" },
-      php: { status: "no", note: "ない。ジェネリクスすらランタイムにはない。" },
-      haskell: {
-        status: "partial",
-        note: "type families で型から型を計算できる。ただしレコードの構造写像は直結せず、Generics/sop ライブラリ経由でかなり込み入った話になる。",
-      },
-      fsharp: { status: "no", note: "ない。型プロバイダは外部スキーマからの生成であって写像ではない。" },
-      ocaml: { status: "no", note: "ない。ppx でのコード生成は別レイヤ。" },
-      python: { status: "no", note: "typing に mapped types 相当はない。TypedDict など個別の仕組みがあるだけ。" },
-      ruby: { status: "no", note: "ない。" },
-      c: { status: "no", note: "ない。" },
-      julia: {
-        status: "partial",
-        note: "型は第一級の値なので、型を引数にとり型を返す関数は普通に書ける (型は実行時にも触れる)。ただし構造的なオブジェクトのフィールド写像として使う文化はなく、静的検査もない。",
-      },
-      elixir: { status: "no", note: "ない。" },
-      clojure: { status: "no", note: "ない。" },
-      dart: { status: "no", note: "ない。extension type は既存型のラップであって写像ではない。" },
-      zig: {
-        status: "yes",
-        note: "@typeInfo で型の構造を comptime で覗き、@Type で新しい型を構成できる。つまり構造的な型の写像が言語機能として書ける。TypeScript とは流派が違うが、能力としてはかなり高い。",
-        code: `// 全フィールドを optional にする型関数、のようなものが
-// comptime で書ける
-fn Partial(comptime T: type) type {
-    const info = @typeInfo(T).@"struct";
-    var fields: [info.fields.len]std.builtin.Type.StructField = undefined;
-    inline for (info.fields, 0..) |f, i| {
-        fields[i] = f;
-        fields[i].type = @Type(.{
-            .optional = .{ .child = f.type },
-        });
-        fields[i].default_value_ptr = &@as(?f.type, null);
-    }
-    return @Type(.{ .@"struct" = .{
-        .layout = .auto,
-        .fields = &fields,
-        .decls = &.{},
-        .is_tuple = false,
-    } });
-}`,
-      },
-      idris: {
-        status: "yes",
-        note: "型は第一級の値なので、型を受けて型を返すのは普通の関数。オブジェクト的な構造の写像も計算として書ける。表現力は TypeScript の上位。",
-      },
-      agda: { status: "yes", note: "同じく型が第一級で、型を計算する関数は普通に書ける。" },
-      lean: {
-        status: "yes",
-        note: "型は項なので、型を返す関数は普通のプログラム。マクロ/elab による派生機構も強力。",
-      },
-    },
-  },
-
-  {
-    id: "template-literal-types",
-    title: "テンプレートリテラル型",
-    subtitle: "パターンに合う文字列だけを型で許す",
-    description:
-      "文字列リテラル型をパターン化し、「#から始まる任意の文字列」「size- プレフィックスつき」のように、構造を持つ文字列だけを許す型。TypeScript 固有の機能で、CSS 値・ルートパス・イベント名など文字列ベースの API を型安全にする。他言語には基本的に存在しないが、依存型言語では「任意の述語で絞った文字列」を型にできるので上位互換と言える。",
-    entries: {
-      typescript: {
-        status: "yes",
-        note: "この機能の本家かつほぼ唯一の実装。type レベルで文字列のパターンを構成でき、infer による抽出もできる。",
-        code: `type HexColor = \`#\${string}\`;
-type Size = \`\${number}px\` | \`\${number}rem\`;
-
-const a: HexColor = "#ff0000";  // OK
-// const b: HexColor = "red";   // コンパイルエラー
-
-// パターンからの抽出もできる
-type ExtractSize<T> =
-  T extends \`\${infer N}px\` ? N : never;`,
-      },
-      rust: { status: "no", note: "ない。文字列の構造を型に入れる術はない。" },
-      go: { status: "no", note: "ない。" },
-      csharp: { status: "no", note: "ない。" },
-      cpp: { status: "no", note: "ない。固定文字列を型に入れることはできてもパターンではない。" },
-      swift: { status: "no", note: "ない。" },
-      java: { status: "no", note: "ない。" },
-      kotlin: { status: "no", note: "ない。" },
-      scala: { status: "no", note: "リテラル型はあるが、文字列の構造パターンを型にする機能はない。" },
-      moonbit: { status: "no", note: "ない。" },
-      php: { status: "no", note: "ない。" },
-      haskell: { status: "no", note: "型レベル Symbol はあるが、その構造をパターンで絞る機能はない。" },
-      fsharp: { status: "no", note: "ない。" },
-      ocaml: { status: "no", note: "ない。" },
-      python: { status: "no", note: "Literal 型はあるがパターン化はない。" },
-      ruby: { status: "no", note: "ない。" },
-      c: { status: "no", note: "ない。" },
-      julia: { status: "no", note: "ない。" },
-      elixir: { status: "no", note: "ない。" },
-      clojure: { status: "no", note: "ない。" },
-      dart: { status: "no", note: "ない。" },
-      zig: { status: "no", note: "ない。" },
-      idris: {
-        status: "yes",
-        note: "依存型なので「述語を満たす文字列」という型が書ける。テンプレートリテラル型より一般で、パターンではなく任意の計算で絞れる。ただし使うには証明が必要で、気軽さは TypeScript に遠く及ばない。",
-        code: `-- 「# で始まる文字列」という型 (述語を型に埋め込む)
-data IsHex : String -> Type where
-  MkIsHex : IsHex s  -- 実際は先頭が # である証明を要求
-
-HexColor : Type
-HexColor = (s : String ** isHexString s = True)
-
--- 条件は bool 返す普通の関数で書ける。
--- TypeScript のパターンより遥かに強力だが、
--- 値を作るには証明を渡す必要がある`,
-      },
-      agda: { status: "yes", note: "同じく。任意の述語で文字列を絞った型を作れる。" },
-      lean: {
-        status: "yes",
-        note: "subtype で「述語を満たす文字列」をそのまま型にできる。証明は必要だが、decide 等で自動で済むケースも多い。",
-        code: `def isHexColor (s : String) : Bool :=
-  s.startsWith "#"
-
-def HexColor := { s : String // isHexColor s = true }
-
--- 使うには証明が必要 (静的に検査される)`,
-      },
-    },
-  },
-
-  {
-    id: "structural-typing",
-    title: "ダックタイピング / 構造的部分型",
-    subtitle: "名前ではなく構造で「この型を満たす」とみなす",
-    description:
-      "型の適合を、宣言した名前 ( nominal ) ではなく、持っているメンバや操作の構造で判断する性質。TypeScript の型システムは構造的部分型で、interface の implements 宣言なしに適合する。Go の interface は明示的な実装宣言なしに自動で満たされる。対照的に Rust や Haskell は trait impl / instance を明示する nominal な世界。動的言語のダックタイピングは実行時版で、静的検査があるかは別問題。",
-    entries: {
-      typescript: {
-        status: "yes",
-        note: "型システム全体が構造的部分型。implements 宣言は単なるチェックの補助で、宣言がなくても構造が合えば適合する。API の柔軟さの源泉。",
-        code: `interface Drawable {
-  draw(): void;
-}
-
-// implements を書いていなくても、構造が合えば適合する
-const obj = {
-  draw() { console.log("draw"); },
-  extra: 123,
-};
-
-function render(d: Drawable) {}
-render(obj);  // OK (構造的に適合)`,
-      },
-      rust: { status: "no", note: "nominal。trait は impl を明示的に書く必要があり、メソッドが偶然一致していても適合しない。" },
-      go: {
-        status: "yes",
-        note: "interface は構造的。implements の宣言なしに、メソッド集合を満たせば自動で適合する (静的に検査される点で TypeScript と同じ側)。",
-        code: `type Stringer interface {
-    String() string
-}
-
-// 宣言不要。String() メソッドを持てば自動で適合
-type User struct{ Name string }
-
-func (u User) String() string { return u.Name }
-
-var s Stringer = User{"taro"}  // OK`,
-      },
-      csharp: { status: "no", note: "nominal。interface は class 宣言で明示する必要がある。" },
-      cpp: {
-        status: "partial",
-        note: "テンプレートはコンパイル時のダックタイピングで、コンセプト (C++20) で構造的に制約できる。ただしこれは部分型の仕組みではなく、テンプレートの実引数の話。",
-      },
-      swift: { status: "no", note: "nominal。protocol 適合は明示的に宣言する (extension で後から足せるのは構造的寄りだが、宣言は必要)。" },
-      java: { status: "no", note: "nominal。" },
-      kotlin: { status: "no", note: "nominal。" },
-      scala: { status: "no", note: "nominal (Scala 3 の structural type は selectDynamic リフレクション的で別物)。" },
-      moonbit: { status: "no", note: "trait の impl は明示的に書く。" },
-      php: {
-        status: "partial",
-        note: "型宣言は nominal だが、そもそも型を書かなければ実行時のダックタイピングになる (静的検査はない)。",
-      },
-      haskell: { status: "no", note: "nominal。型クラスの instance は明示的に宣言する。" },
-      fsharp: {
-        status: "partial",
-        note: "インターフェースは nominal。ただし statically resolved type parameters (SRTP) は「このメンバを持つ型」という制約をコンパイル時に課せる、構造的な仕組み (対象は限定的で書き味も重い)。",
-      },
-      ocaml: {
-        status: "partial",
-        note: "オブジェクト型は構造的で、「このメソッドを持つ型」をそのまま書ける (型注釈に現れる)。ただし OCaml でオブジェクトを使う文化は薄く、実質的には活用されない。",
-      },
-      python: {
-        status: "yes",
-        note: "実行時はダックタイピングが文化そのもの。typing.Protocol で静的な構造的部分型も書ける (mypy/pyright が検査)。",
-        code: `from typing import Protocol
-
-class Drawable(Protocol):
-    def draw(self) -> None: ...
-
-# 継承していなくても、構造が合えば適合
-class Circle:
-    def draw(self) -> None: ...
-
-def render(d: Drawable) -> None: ...
-render(Circle())  # 型チェッカ上 OK`,
-      },
-      ruby: {
-        status: "partial",
-        note: "ダックタイピングは Ruby の哲学そのもの (quacks like a duck)。ただし静的な検査はなく、実行時にメソッドがあればいいだけ。構造的部分「型」とは言えない。",
-      },
-      c: { status: "no", note: "ない。" },
-      julia: {
-        status: "yes",
-        note: "インターフェース宣言がなく、多重ディスパッチで「必要な関数が定義されていれば動く」世界。formal な interface 適合の概念がないので、事実上のダックタイピング。ただし静的検査はない。",
-      },
-      elixir: {
-        status: "partial",
-        note: "protocol は明示的な実装が必要だが、実際のコードはパターンマッチで構造的に分岐するのでダックタイピング的。静的検査はない。",
-      },
-      clojure: {
-        status: "partial",
-        note: "マップはすべて同じ構造でキーアクセスなので、事実上のダックタイピング。protocol は nominal 寄り。静的検査はない。",
-      },
-      dart: { status: "no", note: "nominal。" },
-      zig: {
-        status: "partial",
-        note: "anytype や comptime な型検査で、コンパイル時のダックタイピングが書ける (std.Random などは事実上それ)。ただし部分型の仕組みではない。",
-      },
-      idris: { status: "no", note: "interface (型クラス相当) の実装は明示的。" },
-      agda: { status: "no", note: "instance は明示的 (instance argument は自動解決されるが登録は必要)。" },
-      lean: { status: "no", note: "typeclass instance は明示的に登録する。" },
-    },
-  },
-);
-
-// --- マルチスレッド / マルチプロセス / コンパイル時評価 ---
-
-EXPRESSIONS.push(
-  {
-    id: "multithreading",
-    title: "マルチスレッド",
-    subtitle: "共有メモリの並行処理を安全に書けるか",
-    description:
-      "スレッドによる並行処理の書きやすさと安全性。観点は「スレッドを作れるか」ではなく (どの言語でもだいたい作れる)、データ競合やデッドロックをどれだけ言語が防いでくれるか。Rust は借用チェックでデータ競合をコンパイル時に排除し、Go は goroutine + channel で軽量スレッドを中核に据え、Swift 6 は strict concurrency でコンパイル時検査に踏み込んだ。Python/Ruby は GIL/GVL により CPU バウンドな並列が実質効かないのが長年の弱点。",
-    entries: {
-      typescript: {
-        status: "partial",
-        note: "Web Workers / worker_threads + SharedArrayBuffer はあるが、基本はシングルスレッドのイベントループ。SharedArrayBuffer を使うとデータ競合は普通に起こせ、型も守ってくれない。",
-      },
-      rust: {
-        status: "yes",
-        note: "「恐れずに並行処理」は売り文句。Send/Sync トレイトでスレッド間で送っていい型をコンパイル時に区別し、データ競合は構文的に書けない。std::thread、チャネル、rayon など。",
-        code: `use std::thread;
-
-let data = vec![1, 2, 3];
-let handle = thread::spawn(move || {
-    // move により所有権がスレッドに移る。
-    // 元スレッドからはもう触れないので競合しない
-    data.iter().sum::<i32>()
 });
 
-// データ競合はコンパイルエラーになる。
-// 書こうとしても Send/Sync を満たさなければ弾かれる`,
-      },
-      go: {
-        status: "yes",
-        note: "goroutine は言語の中核で、channel による通信がイディオム。ただしデータ競合自体は防げず、共有変数の保護はプログラマの責任 (検出は実行時の race detector)。書きやすさはトップだが安全性は自分で守る。",
-        code: `ch := make(chan int)
-
-go func() {
-    ch <- compute()  // goroutine は軽量スレッド
-}()
-
-result := <-ch  // channel で受け渡し`,
-      },
-      csharp: {
-        status: "yes",
-        note: "Thread/ThreadPool/Task/Parallel/async の層が成熟している。lock 構文や concurrent コレクションもあるが、データ競合の静的防止はない。",
-      },
-      cpp: {
-        status: "partial",
-        note: "std::thread、atomic、mutex は揃っていて強力だが、データ競合は未定義動作で静かに腐る。防止はすべてプログラマの規律。",
-      },
-      swift: {
-        status: "yes",
-        note: "Swift 6 の strict concurrency で Sendable チェックと actor 分離がコンパイル時に強制され、データ競合を型で防ぐ方向に大きく踏み込んだ。async/await と actor が中心。",
-      },
-      java: {
-        status: "yes",
-        note: "スレッドは初期から中核で、java.util.concurrent は成熟。virtual threads (21〜) で軽量スレッド化もした。データ競合の静的防止はない。",
-      },
-      kotlin: {
-        status: "yes",
-        note: "coroutine はスレッドをまたいで動き、構造化された並行処理が書ける。データ競合の静的防止はないが、shared flow などイディオムは整っている。",
-      },
-      scala: { status: "partial", note: "JVM のスレッドに乗るが、Future は可変共有を前提にしがち。cats-effect 等で安全な方向に持っていくのが実務。" },
-      moonbit: {
-        status: "partial",
-        note: "async/await ベースの並行処理はあるが、OS スレッドの直接制御はバックエンド (WASM か native か) に依存する。",
-      },
-      php: { status: "no", note: "スレッドは標準ではなく (parallel 拡張はある)、基本はリクエストごとに独立したプロセスモデル。" },
-      haskell: {
-        status: "yes",
-        note: "軽量グリーンスレッドと STM (ソフトウェアトランザクショナルメモリ) が言語レベルであり、純粋性のおかげで競合も起きにくい。並行処理はむしろ得意分野。",
-      },
-      fsharp: { status: "yes", note: ".NET の基盤に乗る。async ワークフローとエージェント (MailboxProcessor) もある。" },
-      ocaml: {
-        status: "partial",
-        note: "OCaml 5 (2022) でやっとマルチコア (domains) が来た。使えるがエコシステムはまだ発展途上。",
-      },
-      python: {
-        status: "partial",
-        note: "GIL により CPU バウンドは並列にならないのが長年の弱点。free-threaded ビルド (3.13〜) で改善しつつあるが、拡張モジュールの対応はまだ発展途上。I/O なら asyncio や thread で済む。",
-      },
-      ruby: { status: "partial", note: "GVL があり CPU バウンドは並列にならない。I/O 待ちの並行には使える。" },
-      c: {
-        status: "partial",
-        note: "pthread でなんでもできるが、なにも守ってくれない。データ競合は未定義動作。",
-      },
-      julia: {
-        status: "yes",
-        note: "マルチスレッドは組み込みで、@threads マクロで並列ループが手軽。タスクはスレッド間を migrate できる。ただしデータ競合は防げない。",
-      },
-      elixir: {
-        status: "yes",
-        note: "BEAM の軽量プロセス (実態はグリーンスレッド的な共有なし並行) を数十万単位で作れる。共有メモリがないのでデータ競合が構造的に存在しない。並行処理はこの言語の存在意義。",
-      },
-      clojure: {
-        status: "yes",
-        note: "JVM スレッド + immutable データ構造で競合が起きにくく、atom/ref/agent の STM と core.async もある。並行処理は設計の中心テーマ。",
-      },
-      dart: {
-        status: "partial",
-        note: "isolate モデルでスレッド間の共有メモリがない (メモリを共有しないので競合もない)。並列はできるが、共有メモリのマルチスレッドではない。",
-      },
-      zig: {
-        status: "partial",
-        note: "std.Thread は素直に使えるが、安全性はすべてプログラマの責任。データ競合は未定義動作。",
-      },
-      idris: { status: "no", note: "並行処理の仕組みはバックエンド任せで、言語機能としての売りはない。" },
-      agda: { status: "no", note: "ない。" },
-      lean: {
-        status: "partial",
-        note: "ランタイムにタスクとスレッドプールがあり、IO で並行処理は書ける。ただし中心機能ではない。",
-      },
+EXPRESSIONS.push({
+  "id": "raii",
+  "title": "RAII / 確定的リソース解放",
+  "subtitle": "スコープを抜けた瞬間に、確実に解放処理が走る",
+  "description": "ファイル・ソケット・メモリなどのリソースを、変数のスコープと結びつけて自動解放する仕組み。C++ のデストラクタと Rust の Drop が代表で、例外が飛んでも解放が保証される。GC 言語はメモリは自動回収されるが、ファイル等の外部リソースの解放タイミングは不定なので、with / using / defer のような明示的な scoped イディオムで代用する。",
+  "entries": {
+    "typescript": {
+      "status": "yes",
+      "note": "TS 5.2 / JS の Explicit Resource Management で `using` 宣言が入り、スコープ脱出時に Symbol.dispose が確実に呼ばれるようになった。try/finally を手で書かなくてよい。",
+      "code": "function process() {\n  // スコープを抜けた瞬間に file[Symbol.dispose]() が呼ばれる\n  using file = openFile(\"data.txt\");\n\n  // 例外が飛んでも解放される\n  return file.read();\n}"
     },
-  },
-
-  {
-    id: "multiprocess",
-    title: "マルチプロセス",
-    subtitle: "複数プロセスの生成とプロセス間通信",
-    description:
-      "プロセスを生成し、メッセージやパイプで連携する仕組み。スレッドと違いメモリを共有しないので安全性は上がるが、通信コストは増える。Elixir/Erlang は分散ノード間でプロセスがそのまま通信でき、Julia は分散計算を標準ライブラリに持ち、Python は multiprocessing が標準。シェルの仕事をするなら誰でも子プロセスは作れるが、通信基盤の厚みが違う。",
-    entries: {
-      typescript: {
-        status: "partial",
-        note: "Node なら child_process.spawn や cluster でプロセスを扱える。ただしプロセス間通信は自前 (stdio の pipe や IPC チャネル)。",
-      },
-      rust: {
-        status: "partial",
-        note: "std::process で子プロセスの生成・stdio のパイプはできる。それ以上の IPC は自前 (crate 頼み)。",
-      },
-      go: {
-        status: "partial",
-        note: "os/exec で子プロセスと pipe は素直に書ける。分散通信は自前。",
-      },
-      csharp: { status: "partial", note: "Process クラスで子プロセス管理はできる。IPC は名前つきパイプ等を別途。" },
-      cpp: { status: "partial", note: "fork/exec や popen は OS 直結で書けるが、言語としてのプロセス抽象は薄い (std::process は存在しない)。" },
-      swift: {
-        status: "partial",
-        note: "Process (旧NSTask) に加えて、Swift 6.4 で Subprocess 1.0 の安定な API が来た。",
-      },
-      java: { status: "partial", note: "ProcessBuilder で子プロセス。IPC は自前。" },
-      kotlin: { status: "partial", note: "JVM と同じ。" },
-      scala: { status: "partial", note: "JVM と同じ。Akka はアクター分散だったがライセンス問題で凋落。" },
-      moonbit: { status: "no", note: "バックエンド依存で、マルチプロセスの標準的な機能はない。" },
-      php: {
-        status: "partial",
-        note: "pcntl_fork はある (Unix のみ) が、基本は Web サーバーがプロセスを管理するモデルで、自分でプロセスを束ねる文化は薄い。",
-      },
-      haskell: { status: "partial", note: "process ライブラリで子プロセスは扱える。Cloud Haskell (分散) はあるが主流ではない。" },
-      fsharp: { status: "partial", note: ".NET と同じ。" },
-      ocaml: { status: "partial", note: "Unix モジュールで fork/exec/pipe は素朴に書ける (Unix のみ)。" },
-      python: {
-        status: "yes",
-        note: "multiprocessing が標準ライブラリで、プロセスプール・共有メモリ・キューでの IPC までカバーする。GIL を逃れる手段としても実戦的で、プロセスを束ねる文化がある。",
-        code: `from multiprocessing import Pool, Queue
-
-def worker(x):
-    return x * x
-
-if __name__ == "__main__":
-    # プロセスプールで並列実行
-    with Pool(4) as pool:
-        print(pool.map(worker, range(10)))
-
-    # Queue でプロセス間通信もできる`,
-      },
-      ruby: {
-        status: "yes",
-        note: "fork が素直に使え、Process モジュールと IPC (pipe/socket) も整理されている。GVL を避ける手段として puma や unicorn のワーカープロセスモデルは定番で、文化がある。",
-      },
-      c: {
-        status: "yes",
-        note: "fork/exec/pipe/socket の本家で、OS の機能を直接すべて使える。便利さはないが、できることの自由度は最高。",
-      },
-      julia: {
-        status: "yes",
-        note: "Distributed 標準ライブラリで複数プロセス (複数マシンでも) にまたがる並列計算が書ける。プロセス間の関数呼び出しやフェッチが高水準。科学計算ではこれが売り。",
-        code: `using Distributed
-addprocs(4)  # ワーカープロセスを4つ起動
-
-# 全ワーカーに配って並列計算
-result = @distributed (+) for i in 1:100
-    heavy_compute(i)
-end`,
-      },
-      elixir: {
-        status: "yes",
-        note: "BEAM のプロセスは軽量で分散対応。ノード (別マシンの BEAM インスタンス) 間でプロセスがそのままメッセージを送り合える。分散システムを言語レベルで書けるのは唯一無二。",
-        code: `# ノード間でプロセスにメッセージを送れる
-# (別マシンの BEAM ノードでも同じ構文)
-send({:worker, :"node1@host"}, {:ping, self()})
-
-receive do
-  {:pong, from} -> IO.inspect(from)
-end`,
-      },
-      clojure: { status: "partial", note: "JVM のプロセス起動はできるが、マルチプロセスのイディオムは薄い (並行はスレッドと core.async)。" },
-      dart: { status: "partial", note: "Process.run で子プロセスは起こせる。Isolate はプロセスではない。" },
-      zig: { status: "partial", note: "std.process で子プロセスと pipe は扱える。IPC の高水準な仕組みはない。" },
-      idris: { status: "no", note: "並行・分散の言語機能はない。" },
-      agda: { status: "no", note: "ない。" },
-      lean: { status: "no", note: "ない。" },
+    "rust": {
+      "status": "yes",
+      "note": "Drop トレイトが RAII。スコープを抜けた時点で確実にデストラクタが走り、panic 時の巻き戻しでも実行される。Mutex ガードの解放などもこれで、言語設計の中核。",
+      "code": "{\n    let file = File::open(\"data.txt\")?;\n    // file を使う…\n}   // ← ここで file は確実に close される。\n    // 早期 return や panic でも同じ"
     },
-  },
-
-  {
-    id: "compile-time-eval",
-    title: "コンパイル時評価",
-    subtitle: "コンパイル時にプログラムを実行し、結果をコードや定数にする",
-    description:
-      "コンパイル時に言語のコードを実行する能力。constexpr/comptime のような定数評価から、マクロによるコード生成、型の計算まで幅広い。Zig の comptime は「実行時と同じ言語がそのままコンパイル時に走る」設計で、C++ の constexpr/consteval は年々強化され、Lisp 系 (Clojure・Elixir) のマクロは言語そのものがコンパイル時に動く。TypeScript は型レベルの計算はチューリング完全だが、値レベルのコンパイル時評価はない。",
-    entries: {
-      typescript: { status: "no", note: "値レベルのコンパイル時評価はない (as const は型の話で評価ではない)。型レベルの計算は強力だが、実行結果を値として埋め込むことはできない。" },
-      rust: {
-        status: "yes",
-        note: "const fn はコンパイル時に実行でき、const generics と組み合わせて使える。マクロはコンパイル時にコード生成。ただし comptime 評価できる処理は制限がある (I/O やヒープ操作は不可)。",
-        code: `const fn fibonacci(n: u64) -> u64 {
-    match n {
-        0 => 0,
-        1 => 1,
-        _ => fibonacci(n - 1) + fibonacci(n - 2),
+    "go": {
+      "status": "partial",
+      "note": "defer があり、関数を抜ける時に確実に実行される。ただしブロックスコープではなく関数スコープなのと、解放は自分で defer に書く必要がある (RAII ほど自動ではない)。",
+      "code": "func process() error {\n    f, err := os.Open(\"data.txt\")\n    if err != nil {\n        return err\n    }\n    defer f.Close()  // 関数を抜ける時に必ず実行\n\n    return doSomething(f)\n}"
+    },
+    "csharp": {
+      "status": "partial",
+      "note": "using 宣言 / using 文で IDisposable が確実に Dispose される。ただし対象は IDisposable 実装型に限られ、デストラクタ的な自動機構ではない (GC 前提の言語なので)。",
+      "code": "using var file = new StreamReader(\"a.txt\");\n// スコープを抜けた時点で Dispose が確実に呼ばれる。\n// ただし忘れてもコンパイルエラーにはならない"
+    },
+    "cpp": {
+      "status": "yes",
+      "note": "RAII の本家。デストラクタがスコープ脱出で確実に走り、例外のスタック巻き戻しでも実行される。スマートポインタ・ロックガードなど標準も充実。言語設計の中心思想そのもの。",
+      "code": "void process() {\n    std::ifstream file(\"data.txt\");\n    std::lock_guard lock(mutex);\n    // 例外が飛んでも、スコープを抜ければ\n    // 両方のデストラクタが確実に走る\n}"
+    },
+    "swift": {
+      "status": "partial",
+      "note": "ARC の reference counting で class の deinit は参照が切れた時点で走る (GC よりは確定的)。ただし循環参照で遅れない保証はなく、struct には deinit を書けない。defer 文はスコープ脱出時の確定的実行。",
+      "code": "func process() {\n    let file = openFile()\n    defer { file.close() }\n    // defer はスコープ脱出時に必ず走る。\n    // class 型なら deinit で解放も書ける\n}"
+    },
+    "java": {
+      "status": "partial",
+      "note": "try-with-resources で AutoCloseable の確実な close はできる。ただしこれは明示的イディオムで、GC 言語なのでオブジェクトの破棄タイミング自体は不定。finalize は非推奨。",
+      "code": "try (var reader = new BufferedReader(new FileReader(\"a.txt\"))) {\n    return reader.readLine();\n} // try-with-resources で close が自動挿入される。\n  // ただし Closeable 実装クラス限定の仕組み"
+    },
+    "kotlin": {
+      "status": "partial",
+      "note": "use {} 拡張関数で Closeable の確実なクローズ。Java と同じく明示的イディオムで、RAII の自動性はない。",
+      "code": "File(\"a.txt\").bufferedReader().use { reader ->\n    // use ブロックを抜ければ必ず close される\n    reader.readLine()\n}"
+    },
+    "scala": {
+      "status": "partial",
+      "note": "scala.util.Using で同様の scoped 解放ができる。 cats-effect 等の Resource 型は合成可能な解放管理でこの方向では強力だが、ライブラリ頼み。",
+      "code": "import scala.util.Using\n\nUsing(new BufferedReader(new FileReader(\"a.txt\"))) { reader =>\n  reader.readLine()\n} // Using で close が保証される。解放時刻そのものは GC 依存"
+    },
+    "moonbit": {
+      "status": "no",
+      "note": "デストラクタや確定的解放の言語機能はない。GC 言語で、外部リソースは明示的に close する。",
+      "code": "// GC 言語でデストラクタはなく、確定的な解放の仕組みはない。\n// finally で手動解放する:\nfn read_file() -> Unit {\n  let f = open_file(\"a.txt\")\n  try {\n    use_file(f)\n  } finally {\n    close_file(f)\n  }\n}"
+    },
+    "php": {
+      "status": "partial",
+      "note": "PHP は参照カウント方式なので、参照が切れた時点でデストラクタが比較的確定的に走る (循環参照は GC 待ち)。ただし scoped な解放構文はなく、RAII というほどの文化はない。",
+      "code": "class File {\n    public function __destruct() {\n        // PHP は参照カウント方式なので、\n        // 参照が切れた時点で確定的に呼ばれる (GC 言語では珍しい)\n        fclose($this->handle);\n    }\n}"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "bracket パターンで確実な解放は書けるが関数を明示的に挟むイディオム。GC 言語でデストラクタはなく、ファイナライザは非確定的。ResourT モナド変換子ライブラリが実務では定番。",
+      "code": "import System.IO\n\nwithFile \"a.txt\" ReadMode $ \\h -> do\n  contents <- hGetContents h\n  print contents\n-- bracket / withFile で例外時も解放が保証される。\n-- ただし忘れる選択肢も残っている"
+    },
+    "fsharp": {
+      "status": "partial",
+      "note": "use キーワードで IDisposable のスコープ解放が書ける。.NET の using と同じく明示的イディオム。",
+      "code": "use reader = new StreamReader(\"a.txt\")\n// use 束縛はスコープ脱出で自動 Dispose。\n// C# の using と同じ仕組み"
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "Fun.protect や with_open 系の関数で確実な解放は書けるが明示的。GC 言語でデストラクタはない。",
+      "code": "let read_first_line path =\n  let ic = open_in path in\n  Fun.protect\n    ~finally:(fun () -> close_in ic)\n    (fun () -> input_line ic)\n(* Fun.protect で例外時も解放。ただし自前で書く必要がある *)"
+    },
+    "python": {
+      "status": "partial",
+      "note": "with 文 (コンテキストマネージャ) は確定的な scoped 解放として確立していて、この用途は得意。ただしオブジェクト破棄のタイミング自体は処理系依存 (CPython は参照カウントで即時、PyPy は不定)。",
+      "code": "with open(\"data.txt\") as f:\n    data = f.read()\n# ブロックを抜けた時点で f.close() が確実に呼ばれる。\n# 例外でも同じ\n\n# 複数リソースや async にも対応している"
+    },
+    "ruby": {
+      "status": "partial",
+      "note": "ブロックつきの File.open などが scoped 解放のイディオムで、ensure で確実な後処理も書ける。ただしオブジェクトの破棄タイミングは GC 任せで、RAII 的な自動機構はない。",
+      "code": "File.open(\"a.txt\") do |f|\n  f.each_line { |line| puts line }\nend\n# ブロックで囲むと close が保証される文化。\n# ただしブロックなしで open することもできてしまう"
+    },
+    "c": {
+      "status": "no",
+      "note": "言語機能はない。free/fclose はすべて手動で、早期 return やエラーパスでの解放忘れは C のバグの定番。GCC 拡張の cleanup 属性はあるが標準ではない。",
+      "code": "/* RAII はない。goto cleanup イディオムで代用: */\nint process(void) {\n    FILE *f = fopen(\"a.txt\", \"r\");\n    if (!f) return -1;\n    int ret = work(f);\n    if (ret < 0) goto cleanup; /* 解放を1箇所に集約する作法 */\ncleanup:\n    fclose(f); /* 忘れても誰も教えてくれない */\n    return ret;\n}"
+    },
+    "julia": {
+      "status": "partial",
+      "note": "do ブロック構文で scoped な解放が自然に書ける (open(...) do io ... end は確実に close される)。ただしオブジェクトの破棄自体は GC で、デストラクタ的な確定的機構ではない。",
+      "code": "open(\"a.txt\") do io\n    for line in eachline(io)\n        println(line)\n    end\nend # do ブロックを抜ければ close が保証される"
+    },
+    "elixir": {
+      "status": "no",
+      "note": "デストラクタやスコープ解放の機能はない。try/after で後処理は保証できるが明示的。プロセスの死に紐付けて監視・回収する BEAM 流のやり方はあるが、RAII とは別物。",
+      "code": "# プロセスがリソースを所有し、プロセスの死と共に解放\n# されるのが BEAM のモデル。ファイル等は:\nFile.open!(\"a.txt\", fn io ->\n  IO.read(io, :line)\nend) # ブロックを抜ければ close。だが「スコープ脱出で自動解放」\n# という言語機能ではない"
+    },
+    "clojure": {
+      "status": "partial",
+      "note": "with-open マクロで scoped な close は書ける (try-with-resources のマクロ版)。それ以外の自動解放機構はない。",
+      "code": "(with-open [reader (clojure.java.io/reader \"a.txt\")]\n  (doseq [line (line-seq reader)]\n    (println line)))\n;; with-open で close が保証される"
+    },
+    "dart": {
+      "status": "no",
+      "note": "デストラクタはなく (GC 言語)、using 的な scoped 解放構文もない。close を手で呼ぶか try/finally で確実に呼ぶ。",
+      "code": "// RAII はない。try/finally で手動解放:\nfinal file = File(\"a.txt\").openSync();\ntry {\n  // 使う\n} finally {\n  file.closeSync(); // 忘れてもコンパイルエラーにはならない\n}"
+    },
+    "zig": {
+      "status": "partial",
+      "note": "defer がスコープ脱出時に確実に実行される (ブロックスコープでも効くのは Go より強い)。ただしデストラクタ的な自動機構ではなく、解放処理は自分で defer に書く。errdefer はエラーパス専用で巧妙。",
+      "code": "fn process() !void {\n    const file = try std.fs.cwd().openFile(\"data.txt\", .{});\n    defer file.close();  // ブロックを抜ければ確実に実行\n\n    // エラーで抜けても close される\n}"
+    },
+    "idris": {
+      "status": "no",
+      "note": "GC 言語で RAII はない。線形型を使えば「解放し忘れを型エラーにする」ことは理論上可能だが、標準的な仕組みではない。",
+      "code": "-- 線形型で「必ず close する」を型で強制できる\n-- (理論上は最も強い)。ただし RAII という言語機能ではない。\n-- 実用例はまだ少ない"
+    },
+    "agda": {
+      "status": "no",
+      "note": "リソース管理の言語機能はない。証明支援系なのでそもそも実用的な入出力リソースの扱いは薄い。",
+      "code": "-- 概念がない (GC 言語で、リソース管理は対象外の領域)"
+    },
+    "lean": {
+      "status": "partial",
+      "note": "ランタイムが参照カウント方式なので、最後の参照が切れた時点で即時解放される仕組みは内部にある。ただしユーザー向けの RAII/デストラクタ機構としては提供されていない。",
+      "code": "-- bracket 的な仕組みはライブラリにあるが、\n-- RAII という言語機能ではない"
     }
-}
+  }
+});
 
-// コンパイル時に計算されてバイナリに埋め込まれる
-const F20: u64 = fibonacci(20);`,
-      },
-      go: {
-        status: "partial",
-        note: "定数式はコンパイル時に任意精度で評価されるが、関数のコンパイル時実行はない。go generate はコード生成の仕組みであって評価ではない。",
-      },
-      csharp: {
-        status: "partial",
-        note: "const の定数式はコンパイル時に評価されるが限定的。Source Generator はコンパイル時にコード生成できるが、言語の式をそのまま評価する仕組みではない。",
-      },
-      cpp: {
-        status: "yes",
-        note: "constexpr / consteval / constinit で関数をコンパイル時に実行でき、年々できることが広がっている (C++23 でかなり自由)。template メタプログラミングより遥かに書きやすくなった。",
-      },
-      swift: {
-        status: "partial",
-        note: "限定的な定数評価と macro (コンパイル時のコード生成) はあるが、comptime 的な自由な評価ではない。",
-      },
-      java: {
-        status: "partial",
-        note: "定数式のコンパイル時評価はあるが、プリミティブと文字列の限定的なものだけ。アノテーションプロセッサはコード生成であって評価ではない。",
-      },
-      kotlin: { status: "partial", note: "const val のコンパイル時定数はあるが限定的。" },
-      scala: {
-        status: "yes",
-        note: "Scala 3 の inline 指定でメソッドのコンパイル時展開・評価ができ、compiletime パッケージの操作やマクロでコンパイル時に普通の Scala コードが動く。",
-      },
-      moonbit: { status: "no", note: "comptime 的な機能はない。" },
-      php: { status: "no", note: "ない。" },
-      haskell: {
-        status: "yes",
-        note: "Template Haskell でコンパイル時に Haskell コードを実行してコード生成できる。型レベルの計算も含めれば最強格のひとつ。ただし書き味は二段構えになる。",
-      },
-      fsharp: {
-        status: "partial",
-        note: "quotation で式を取り出せるが、コンパイル時に実行して埋め込む主流の仕組みではない。",
-      },
-      ocaml: {
-        status: "partial",
-        note: "ppx によるコンパイル時の AST 変換は発達しているが、言語の式をコンパイル時に評価する話とは少し違う。",
-      },
-      python: { status: "no", note: "すべて実行時 (デコレータは import 時に動くが、コンパイルはインタプリタ言語なので違う)。Numba や Cython は外の世界。" },
-      ruby: { status: "no", note: "すべて実行時。" },
-      c: {
-        status: "no",
-        note: "プリプロセッサはトークン操作であって C の評価ではない。定数式は初期化子くらいで、関数のコンパイル時実行はない。",
-      },
-      julia: {
-        status: "yes",
-        note: "generated function でコンパイル時に型情報を使ったコード生成ができ、マクロもある。JIT 言語なので「コンパイル時」の境界は独特だが、能力は高い。",
-      },
-      elixir: {
-        status: "yes",
-        note: "マクロが言語の中核で、コンパイル時に Elixir コードが普通に動く。compile-time な構成値の評価も当然。ホモイコニシティの恩恵。",
-      },
-      clojure: {
-        status: "yes",
-        note: "マクロはコンパイル時に動く Clojure そのもの。ホモイコニックなので変換も自然。コンパイル時評価の本家筋。",
-      },
-      dart: { status: "partial", note: "const のコンパイル時評価はあるが、関数のコンパイル時実行はない。" },
-      zig: {
-        status: "yes",
-        note: "comptime は言語の中核で、ほぼ同じ言語がそのままコンパイル時に動く。型の生成すら comptime の関数で書く。ジェネリクスは専用構文ではなく comptime の引数に過ぎない。この機能の優等生。",
-        code: `// この関数はコンパイル時にも実行時にも動く
-fn fibonacci(n: u64) u64 {
-    if (n <= 1) return n;
-    return fibonacci(n - 1) + fibonacci(n - 2);
-}
-
-// comptime を付けるとコンパイル時に必ず評価される
-const f20 = comptime fibonacci(20);
-
-// 型すら comptime の計算で作れる
-fn Vec(comptime T: type) type {
-    return struct { items: []T };
-}`,
-      },
-      idris: {
-        status: "yes",
-        note: "型検査は評価を含むので、コンパイル時に普通の関数が動くことは日常的。値を型の計算に使うこと自体が前提の言語。",
-      },
-      agda: { status: "yes", note: "同じく。型付けの過程で定義的な評価が行われる。" },
-      lean: { status: "yes", note: "同じく。さらに macro システムや elaborator が強力で、コンパイル時の拡張は実用度が高い。" },
+EXPRESSIONS.push({
+  "id": "operator-overloading",
+  "title": "演算子オーバーロード",
+  "subtitle": "独自型に + や == の意味を定義する",
+  "description": "ユーザー定義型に対して + や * 、== などの演算子の意味を定義できるか。数値型 (複素数・行列・金融計算の Decimal など) を作るときに記法が自然になる。乱用を嫌って意図的に持たない言語 (Java・Go) と、演算子を単なる関数/メソッドとして扱う言語 (Scala・Ruby) に分かれる。TypeScript は JavaScript の制約上、持たない。",
+  "entries": {
+    "typescript": {
+      "status": "no",
+      "note": "JavaScript の仕様上、演算子オーバーロードはない (tc39 に提案すらほぼ立ち消え)。valueOf/toString 経由の暗黙変換に頼ると型が崩壊するので、実務では add() のようなメソッドで諦める。",
+      "code": "class Vec2 {\n  constructor(public x: number, public y: number) {}\n  add(o: Vec2) { // a + b とは書けない\n    return new Vec2(this.x + o.x, this.y + o.y);\n  }\n}\nconst c = a.add(b); // メソッドで諦める"
     },
-  },
-);
-
-// --- 依存型 / 高階カインド型 (強強機能) ---
-
-EXPRESSIONS.push(
-  {
-    id: "dependent-types",
-    title: "依存型",
-    subtitle: "値を含む型。型が値に依存する",
-    description:
-      "型が値に依存できる仕組み。例えば「長さ n の配列」の型は n (値) を型に含み、インデックスアクセスの境界チェックがコンパイル時に証明できる。「値が red と等しい文字列」のようなリテラル型の一般化もこれ。TypeScript のテンプレートリテラル型や整数リテラル型は、型に特定の「形」を埋め込む点でかすりはするが、型が任意の値に依存することはできない。Idris・Agda・Lean が本実装で、Haskell は拡張を重ねて漸近している。証明が書けるので仕様の正しさを型に直接埋め込めるが、コストは証明を書くこと。",
-    entries: {
-      typescript: { status: "no", note: "型は値に依存できない。テンプレートリテラル型や整数リテラル型は型にリテラルを埋め込むだけで、計算された値への依存は書けない。" },
-      rust: {
-        status: "partial",
-        note: "const generics で「長さ N の配列」([T; N]) のような値を含む型は書ける。ただし依存先はコンパイル時定数の整数などに限定で、完全な依存型ではない。",
-      },
-      go: { status: "no", note: "ない。" },
-      csharp: { status: "no", note: "ない。" },
-      cpp: {
-        status: "partial",
-        note: "std::array<T, N> のように非型テンプレートパラメータで値を型に埋め込める。ただしコンパイル時定数限定で、実行時の値や任意の計算への依存はできない。",
-      },
-      swift: { status: "no", note: "ない。" },
-      java: { status: "no", note: "ない。" },
-      kotlin: { status: "no", note: "ない。" },
-      scala: {
-        status: "partial",
-        note: "path-dependent type はある (オブジェクトのメンバ型がインスタンスに依存する)。ただしこれは「値ではなく型のパス」の話で、配列の長さを型で追うような使い方はできない。",
-      },
-      moonbit: { status: "no", note: "ない。" },
-      php: { status: "no", note: "ない。" },
-      haskell: {
-        status: "partial",
-        note: "DataKinds・type families・GADTs・singletons でかなり依存型に近いことができる (型レベルの長さつきベクタも書ける)。ただし完全な依存型ではなく、書き味は多重言語的になる。",
-      },
-      fsharp: { status: "no", note: "ない。" },
-      ocaml: { status: "no", note: "GADTs はあるが依存型ではない。" },
-      python: { status: "no", note: "ない。" },
-      ruby: { status: "no", note: "ない。" },
-      c: { status: "no", note: "ない。" },
-      julia: {
-        status: "partial",
-        note: "パラメトリック型で値 (Val や整数) を型に埋め込める。ただし型が値の性質を証明する用途ではなく、ディスパッチのスイッチとして使うもの。検査も静的ではない。",
-      },
-      elixir: { status: "no", note: "ない。" },
-      clojure: { status: "no", note: "ない。" },
-      dart: { status: "no", note: "ない。" },
-      zig: {
-        status: "partial",
-        note: "型は comptime の第一級の値なので、「型を返す関数」や「値に依存する型の構成」はごく自然に書ける (generic はそれでできている)。ただし型レベルの証明はできないので、完全な依存型とは別物。",
-      },
-      idris: {
-        status: "yes",
-        note: "依存型を持つ実用言語の代表。「長さ n のベクタ」のような型を普通に書け、インデックスの境界はコンパイル時に検査される。",
-        code: `import Data.Vect
-
--- Vect n a は「長さ n の a のリスト」
-append : Vect n a -> Vect m a -> Vect (n + m) a
-
--- 境界内であることを型が保証するアクセス
-index : Fin n -> Vect n a -> a
-
--- 範囲外のインデックスはコンパイルエラー。
--- 実行時チェックは要らない`,
-      },
-      agda: {
-        status: "yes",
-        note: "依存型の本家のひとつ。型と値の区別がなく、任意の性質を型に書いて証明できる。表現力は上限なしだが、証明のコストは高い。",
-        code: `data Vec (A : Set) : Nat → Set where
-  []  : Vec A zero
-  _∷_ : A → Vec A n → Vec A (suc n)
-
--- 「長さ n のベクタ」に正確な型がつく。
--- 頭を取る head は空でないことだけ型で要求できる`,
-      },
-      lean: {
-        status: "yes",
-        note: "依存型を持ちながら汎用プログラミング言語としても整っている。型に値と証明を埋め込み、数学ライブラリでの実績もある。記法も現代的。",
-        code: `-- 「長さ n の配列」
-def head? {α : Type} : Vector α (n + 1) → α
-  | ⟨a :: _, _⟩ => a
-
--- n + 1 という型があるので、空チェックは型が強制する。
--- 実行時のチェックは要らない`,
-      },
+    "rust": {
+      "status": "yes",
+      "note": "std::ops のトレイト (Add, Mul, PartialEq など) を実装すれば演算子が使える。トレイトなので実装できる意味づけが制限され、乱用を防ぐ設計。",
+      "code": "use std::ops::Add;\n\nstruct Vector2 { x: f64, y: f64 }\n\nimpl Add for Vector2 {\n    type Output = Self;\n    fn add(self, rhs: Self) -> Self {\n        Self { x: self.x + rhs.x, y: self.y + rhs.y }\n    }\n}\n\n// v1 + v2 と書ける"
     },
-  },
-
-  {
-    id: "higher-kinded-types",
-    title: "高階カインド型",
-    subtitle: "「型構築子」を抽象化する (List や Option そのものを引数にする)",
-    description:
-      "List<A> や Option<A> のような「型を受けて型を返すもの (型構築子)」そのものを、ジェネリクスの引数や型クラスの対象にできるか。例えば Functor<F> のように「F がなんであれ map できる」という抽象化が書ける。Haskell と Scala は言語機能として持ち、TypeScript や Rust は持たない (fp-ts などのエンコーディングで擬似的に表現する流派はある)。依存型言語ではカインドも普通の型なので当然書ける。",
-    entries: {
-      typescript: {
-        status: "partial",
-        note: "言語機能としてはない。ただし fp-ts 流派のエンコーディング (Kind インターフェースと URI の登録) で擬似的に表現する実践はあり、型システムの柔軟さでかなり実用になる。ただしこれはトリックであって機能ではない。",
-        code: `// fp-ts 流派のエンコーディング (擬似的な再現)
-interface URItoKind<A> {
-  Option: Option<A>;
-  Array: Array<A>;
-}
-type URIS = keyof URItoKind<A>;
-type Kind<F extends URIS, A> = URItoKind<A>[F];
-
-// これで「F がなんであれ」という抽象化を
-// 無理やり書けるが、本来の高階カインド型ではない`,
-      },
-      rust: {
-        status: "no",
-        note: "ない。generic associated types (GAT) で関連型にパラメータを持たせることはできるが、型構築子そのものを抽象化する話ではない。",
-      },
-      go: { status: "no", note: "ない。" },
-      csharp: { status: "no", note: "ない。" },
-      cpp: {
-        status: "partial",
-        note: "template template パラメータで「テンプレートをテンプレートの引数にする」ことはできる。しかし concept による制約やカインドの区別は弱く、高階カインド型というほどの抽象化基盤ではない。",
-      },
-      swift: { status: "no", note: "ない。長年の要望はあるが入っていない。" },
-      java: { status: "no", note: "ない。" },
-      kotlin: { status: "no", note: "ない。Arrow のエンコーディングがかつてあったが言語機能ではない。" },
-      scala: {
-        status: "yes",
-        note: "型構築子を型パラメータに取れる (F[_] の記法)。Functor[F[_]] のような型クラスの抽象化が普通に書ける JVM 系では稀少な言語。",
-        code: `// F は型構築子 (List や Option など)
-trait Functor[F[_]] {
-  def map[A, B](fa: F[A])(f: A => B): F[B]
-}
-
-// 「どんな F でも map できる」という抽象化が書ける`,
-      },
-      moonbit: { status: "no", note: "ない。" },
-      php: { status: "no", note: "ない。" },
-      haskell: {
-        status: "yes",
-        note: "この機能の本家。Functor・Monad などの型クラスは高階カインドの型変数 (* -> *) を抽象化している。関数型プログラミングの抽象化の土台。",
-        code: `class Functor f where
-  fmap :: (a -> b) -> f a -> f b
-  -- f は * -> * というカインド
-  -- (型を受けて型を返すもの) ならなんでもいい
-
--- List でも Maybe でも、同じ fmap で書ける`,
-      },
-      fsharp: { status: "no", note: "ない。F# コミュニティでは有名な欠如で、inline + SRTP で擬似的にやる流派がある。" },
-      ocaml: {
-        status: "partial",
-        note: "型システムとしてはないが、functor (モジュールを受けてモジュールを返す) がモジュールレベルで相当の抽象化を担う。ただし型クラス的な使い勝手とは別物。",
-      },
-      python: { status: "no", note: "ない。" },
-      ruby: { status: "no", note: "ない。" },
-      c: { status: "no", note: "ない。" },
-      julia: {
-        status: "partial",
-        note: "型は第一級の値なので、型構築子を引数にとる関数は普通に書ける (Array 自体を渡せる)。ただしカインドによる制約や静的な検査はなく、事実上のダックタイピング。",
-      },
-      elixir: { status: "no", note: "ない。" },
-      clojure: { status: "no", note: "ない。" },
-      dart: { status: "no", note: "ない。" },
-      zig: { status: "no", note: "ない。型は comptime の値だが、カインドの階層を制約する概念はない。" },
-      idris: { status: "yes", note: "カインドも普通の型なので当然書ける (Functor f where f : Type -> Type のように)。Haskell と同系でさらに一般。" },
-      agda: { status: "yes", note: "型の階層 (Set, Set1, ...) があり、型構築子の抽象化は普通に書ける。" },
-      lean: { status: "yes", note: "typeclass で Type → Type を抽象化するのは普通。Mathlib でも多用されている。" },
+    "go": {
+      "status": "no",
+      "note": "演算子オーバーロードは意図的に排除された (読みやすさ優先の設計判断)。数値計算ライブラリは Add() メソッドを並べることになる。",
+      "code": "type Vec2 struct{ X, Y float64 }\n\nfunc (v Vec2) Add(o Vec2) Vec2 { // a + b とは書けない\n    return Vec2{v.X + o.X, v.Y + o.Y}\n} // 演算子は組み込み型専用"
     },
-  },
-);
+    "csharp": {
+      "status": "yes",
+      "note": "operator + などを静的メソッドとして型に定義できる。==/!= やキャスト演算子、true/false 演算子まで対応。struct 型との相性がよい。",
+      "code": "public readonly struct Vector2 {\n    public double X { get; }\n    public double Y { get; }\n\n    public static Vector2 operator +(Vector2 a, Vector2 b)\n        => new(a.X + b.X, a.Y + b.Y);\n}"
+    },
+    "cpp": {
+      "status": "yes",
+      "note": "ほぼすべての演算子を自由に定義できる最も解放された言語 (スコープ解決やメンバアクセス以外)。自由すぎて乱用の歴史もある。<< のストリーム入出力への流用は有名。",
+      "code": "struct Vec2 {\n    double x, y;\n    Vec2 operator+(const Vec2& o) const {\n        return {x + o.x, y + o.y};\n    }\n    bool operator==(const Vec2&) const = default; // C++20〜\n};\nVec2 c = a + b; // 自然に書ける"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "既存演算子のオーバーロードに加えて、新しい演算子記号自体を定義できる (優先度グループも指定)。prefix/infix/postfix も。",
+      "code": "struct Vec2: Equatable {\n    var x, y: Double\n    static func + (a: Vec2, b: Vec2) -> Vec2 {\n        Vec2(x: a.x + b.x, y: a.y + b.y)\n    }\n}\nlet c = a + b // == は Equatable で自動合成もされる"
+    },
+    "java": {
+      "status": "no",
+      "note": "演算子オーバーロードは意図的に排除された (C++ の乱用への反動)。BigDecimal が add() を並べる不自由さは Java あるある。",
+      "code": "// 演算子オーバーロードは意図的に排除された設計。\n// BigDecimal が最も分かりやすい被害例:\nBigDecimal total = a.add(b).multiply(c);\n// a + b * c とは書けず、式が読みにくい"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "operator 修飾子つきの決まった名前のメソッド (plus, times, compareTo など) として定義する方式。演算子と意味の対応が固定されていて乱用しにくい。",
+      "code": "data class Vector2(val x: Double, val y: Double) {\n    operator fun plus(o: Vector2) = Vector2(x + o.x, y + o.y)\n}\n\n// v1 + v2 と書ける"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "演算子は単なるメソッド (+ は plus ではなく + という名前のメソッド)。識別子に記号が使えるので自然な表記になる。自由度は高く、ライブラリ独自記法が跋扈した歴史も。",
+      "code": "case class Vec2(x: Double, y: Double) {\n  def +(o: Vec2) = Vec2(x + o.x, y + o.y)\n}\nval c = a + b // メソッド呼出と演算子は同じ構文\n\n// 独自の演算子記号も定義できる"
+    },
+    "moonbit": {
+      "status": "yes",
+      "note": "トレイト (Add 等) の実装で演算子をオーバーロードできる。Rust と似た方式。",
+      "code": "struct Vec2 { x : Double; y : Double }\n\nfn op_add(self : Vec2, other : Vec2) -> Vec2 {\n  { x: self.x + other.x, y: self.y + other.y }\n}\n// op_add を実装すると a + b が書ける"
+    },
+    "php": {
+      "status": "no",
+      "note": "ユーザー定義の演算子オーバーロードはない。GMP など内部クラスに限定的な例外があるだけ。",
+      "code": "class Vec2 {\n    public function __construct(\n        public float $x, public float $y\n    ) {}\n    public function add(Vec2 $o): Vec2 { // a + b は書けない\n        return new Vec2($this->x + $o->x, $this->y + $o->y);\n    }\n} // 演算子の定義は内部クラス (GMP 等) 専用"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "演算子は単なる関数で、型クラス (Num など) を通じてオーバーロードされる。独自演算子の定義も自由で、記号演算子の文化が強い。自由すぎてライブラリごとに記法が違う問題も。",
+      "code": "data Vec2 = Vec2 Double Double\n\n-- 演算子は自由に定義できる (infixl で結合性も指定):\ninfixl 6 +^\n(+^) :: Vec2 -> Vec2 -> Vec2\nVec2 x1 y1 +^ Vec2 x2 y2 = Vec2 (x1 + x2) (y1 + y2)\n\n-- Num インスタンスを実装すれば素の + も使える"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "型に静的メンバとして演算子を定義できる。カスタム演算子も定義可能。",
+      "code": "type Vec2 = { X: float; Y: float } with\n    static member (+) (a, b) =\n        { X = a.X + b.X; Y = a.Y + b.Y }\n\nlet c = a + b"
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "演算子は関数なので新しい記号演算子は定義できるが、+ を自分の型に多重定義する仕組みはない (型ごとに Float 用 +. のように演算子が分かれているのがその表れ)。modular implicits 待ちの領域。",
+      "code": "(* 既存演算子のオーバーロードはできないが、\n   独自の演算子記号は定義できる *)\nlet (+!) (x1, y1) (x2, y2) = (x1 +. x2, y1 +. y2)\n\nlet c = a +! b (* 専用記号を使う *)"
+    },
+    "python": {
+      "status": "yes",
+      "note": "dunder メソッド (__add__, __eq__ など) を定義すれば演算子が使える。NumPy の行列計算などが自然に書けるのはこれのおかげ。",
+      "code": "class Vector2:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n\n    def __add__(self, other):\n        return Vector2(self.x + other.x, self.y + other.y)\n\n# v1 + v2 と書ける"
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "演算子はメソッドなので再定義できる。+ や == だけでなく [] や <=> (宇宙船演算子) も。DSL 構築に多用される文化。",
+      "code": "class Vec2\n  def initialize(x, y) = (@x, @y = x, y)\n  def +(o) = Vec2.new(@x + o.x, @y + o.y)\n  attr_reader :x, :y\nend\n\nc = a + b # メソッドとして自然に定義できる"
+    },
+    "c": {
+      "status": "no",
+      "note": "演算子オーバーロードはない。ジェネリックな選択として _Generic (C11) があるが、演算子の意味は変えられない。",
+      "code": "struct vec2 { double x, y; };\n\nstruct vec2 vec2_add(struct vec2 a, struct vec2 b) {\n    return (struct vec2){ a.x + b.x, a.y + b.y };\n} /* 関数で諦める。演算子は組み込み型専用 */"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "演算子は関数で、多重ディスパッチで自分の型への意味を追加するのが標準的な流儀。Unicode 演算子も使え、数値計算の記法はこの表で最も自然な部類。",
+      "code": "struct Vector2\n    x::Float64\n    y::Float64\nend\n\nimport Base: +\n+(a::Vector2, b::Vector2) = Vector2(a.x + b.x, a.y + b.y)\n\n# v1 + v2 と書ける"
+    },
+    "elixir": {
+      "status": "no",
+      "note": "既存演算子の再定義はできない。一部のカスタム演算子は定義可能だが制限が厳しく、オーバーロードの文化はない。",
+      "code": "defmodule Vec2 do\n  defstruct x: 0.0, y: 0.0\n  def add(a, b), do: %Vec2{x: a.x + b.x, y: a.y + b.y}\nend\n# 演算子の再定義はできない (可読性を重視した設計判断)"
+    },
+    "clojure": {
+      "status": "partial",
+      "note": "+ は関数なので自分の型用の加算関数を作ることはできるが、+ そのものを型に応じて多重定義する仕組みはない (マルチメソッドで自作はできる)。前置記法なのでそもそも演算子らしく見えない。",
+      "code": ";; + はただの関数なので、名前空間で差し替えられる:\n(ns my.vec\n  (:refer-clojure :exclude [+]))\n\n(defn + [& xs] (reduce add-vecs xs))\n;; ただし型ごとに意味を変える多重定義ではなく、\n;; やっていることは関数の差し替え"
+    },
+    "dart": {
+      "status": "yes",
+      "note": "operator + などをメソッドとして定義できる。Kotlin に近い方式で、定義できる演算子の種類は固定。",
+      "code": "class Vec2 {\n  final double x, y;\n  Vec2(this.x, this.y);\n  Vec2 operator +(Vec2 o) => Vec2(x + o.x, y + o.y);\n}\n\nfinal c = a + b;"
+    },
+    "zig": {
+      "status": "no",
+      "note": "演算子オーバーロードは意図的に排除されている (隠れた制御フローを嫌う設計)。add() のような関数呼び出しになる。",
+      "code": "fn add(a: Vec2, b: Vec2) Vec2 {\n    return .{ .x = a.x + b.x, .y = a.y + b.y };\n}\n// 演算子オーバーロードは意図的にない。\n// 「隠れた挙動を持たない」が Zig の設計思想"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "演算子は関数で、インターフェース (型クラス相当) によるオーバーロードができる。独自記法の定義力は高い。",
+      "code": "data Vec2 = MkVec2 Double Double\n\n-- 演算子はただの関数なので自由に定義できる:\ninfixl 8 +^\n(+^) : Vec2 -> Vec2 -> Vec2\nMkVec2 x1 y1 +^ MkVec2 x2 y2 = MkVec2 (x1 + x2) (y1 + y2)\n\n-- Num インターフェースを実装すれば素の + も使える"
+    },
+    "agda": {
+      "status": "yes",
+      "note": "mixfix 記法でほぼ任意の構文を定義でき、演算子の自由度はこの表で最強。証明の可読性のために記法を凝る文化がある。",
+      "code": "-- 演算子はただの関数名なので自由に定義できる:\n_+v_ : Vec2 → Vec2 → Vec2\n(vec2 x1 y1) +v (vec2 x2 y2) = vec2 (x1 + x2) (y1 + y2)\n\n-- 任意の Unicode 記号で新しい演算子を作れる"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "型クラス (HAdd など) による多重化と、notation による自由な記法定義ができる。数学ライブラリの自然な記法はこれで実現されている。",
+      "code": "structure Vec2 where\n  x : Float\n  y : Float\n\ninstance : Add Vec2 where\n  add a b := ⟨a.x + b.x, a.y + b.y⟩\n\n#eval Vec2.mk 1 2 + Vec2.mk 3 4 -- a + b が書ける"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "ownership",
+  "title": "コンパイル時の所有権・借用チェック",
+  "subtitle": "二重解放・use-after-free・データ競合をコンパイル時に防ぐ",
+  "description": "メモリやリソースの「持ち主」と「貸し出し」を型システムで追跡し、解放忘れ・二重解放・ dangling pointer・データ競合をコンパイルエラーにする仕組み。Rust の所有権システムが唯一無二の本実装。なお GC 言語はメモリ安全ではあるが、それは実行時の回収であって借用チェックではない (データ競合は防げない)。また Elixir や Clojure のように「全て immutable にして共有を捨てる」ことで別解を取る言語もある。",
+  "entries": {
+    "typescript": {
+      "status": "no",
+      "note": "JS エンジン任せの GC で、所有権や借用の概念はない。SharedArrayBuffer を使うとデータ競合は普通に起こせる。",
+      "code": "function process(buf: Uint8Array) {\n  use(buf);\n  use(buf); // 何回でも使える。二重解放の概念は GC が吸収\n}\n// データ競合は起きうる: 共有バッファにロックなしで触れる\n// 「誰がいつまで使うか」は型に現れない"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "言語の存在意義そのもの。所有権・借用・ライフタイムをコンパイル時に検査し、GC なしで use-after-free・二重解放・データ競合を防ぐ。&mut の排他性がデータ競合防止の鍵。",
+      "code": "let v = vec![1, 2, 3];\nlet r = &v;      // 借用 (読み取り)\n\n// let m = &mut v;  // コンパイルエラー:\n                    // 読み取り借用がある間は可変借用できない\n\nprintln!(\"{r:?}\");\ndrop(v);\n// println!(\"{r:?}\");  // コンパイルエラー:\n                        // 所有者が死んだ後の dangling"
+    },
+    "go": {
+      "status": "no",
+      "note": "GC なのでメモリ解放の問題は起きないが、データ競合は普通に起きる。検出はランタイムの race detector (実行時検査) で、コンパイル時の所有権機構はない。",
+      "code": "func process() {\n    buf := make([]byte, 1024)\n    go write(buf) // ロックなしで共有できてしまう\n    go read(buf)  // データ競合は実行時検出器 (-race) 頼み\n}\n// 解放は GC。二重解放はないが競合は防げない"
+    },
+    "csharp": {
+      "status": "no",
+      "note": "GC 言語。参照の生存期間を型で追う機構はない (unsafe コードや span の ref safety に一部制約はあるが本質的な所有権システムではない)。",
+      "code": "// GC 言語なので二重解放は起きないが、\n// 共有データへの同時アクセスは自由に書ける:\nvar list = new List<int>();\nParallel.For(0, 10, _ => list.Add(1)); // 競合する\n// 防ぐには lock や concurrent コレクションを自発的に"
+    },
+    "cpp": {
+      "status": "partial",
+      "note": "unique_ptr / move セマンティクスで所有権を表す術はあるが、コンパイラは借用を追跡しない。use-after-move や dangling は未定義動作で静かに腐る。borrow checker はない。",
+      "code": "std::string a = \"hello\";\nstd::string b = std::move(a); // move はある\n// しかし a は「空だが有効」な状態で残り、使えてしまう。\n// use-after-move は言語的には合法。\n// データ競合は UB だが、コンパイラは防がない"
+    },
+    "swift": {
+      "status": "partial",
+      "note": "変数の排他的アクセス (exclusivity) の検査と、Swift 6 の strict concurrency によるコンパイル時データ競合防止はある。consume/borrow の所有権機能も追加されつつあるが、Rust ほど中心的ではない。ARC + GC なしの構成は近い。",
+      "code": "// Swift 6 の strict concurrency では、\n// Sendable でない値を別アクターに渡すとコンパイルエラー:\nactor Store {\n    var items: [Int] = []\n}\n// 共有の方向が型システムに乗るのは Rust に次ぐ厳格さ。\n// ただし所有権の move セマンティクスは限定的"
+    },
+    "java": {
+      "status": "no",
+      "note": "GC 言語。データ競合は普通に起き、synchronized などは実行時の約束でしかない。",
+      "code": "// GC が解放を担うので二重解放はないが、\n// 共有状態の競合は自由に書ける:\nvar list = new ArrayList<Integer>();\nRunnable r = () -> list.add(1);\n// synchronized 等は自発的に。検査は外部ツール頼み"
+    },
+    "kotlin": {
+      "status": "no",
+      "note": "GC 言語。JVM と同じ。",
+      "code": "// GC 言語。競合防止は synchronized / 並行コレクションの\n// 自発的な利用頼み。型システムは関知しない"
+    },
+    "scala": {
+      "status": "no",
+      "note": "GC 言語。JVM と同じ。",
+      "code": "// GC 言語。ただし immutable なデータ構造がデフォルトなので\n// 競合の原因そのものが減る設計。型システムの強制はない"
+    },
+    "moonbit": {
+      "status": "no",
+      "note": "GC (および WASMGC) ベースで、所有権チェックの機構はない。",
+      "code": "// GC 言語で所有権の概念はない"
+    },
+    "php": {
+      "status": "no",
+      "note": "参照カウント + GC。共有ミュータブル状態をスレッドで扱う文化自体が薄い (リクエスト単位で状態が捨てられる)。",
+      "code": "// リクエスト内は基本的にシングルスレッドなので\n// データ競合は起きない。所有権という概念もない"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "純粋性と immutable なデータ構造により、そもそもデータ競合が起きにくい。線形型 (LinearTypes 拡張) で所有権的な検査も研究段階ながら存在する。ただし Rust のような実用的な借用チェックではない。",
+      "code": "-- GC 言語だが、純粋性によって「そもそも共有可変状態が\n-- 書けない」。競合は発生しない。所有権とは別の解決。\n-- 線形型拡張を使えばリソースの消費は型で制御できる"
+    },
+    "fsharp": {
+      "status": "no",
+      "note": "GC 言語。所有権の検査機構はない。",
+      "code": "// GC 言語。immutable デフォルトなので実害は少ないが、\n// mutable な共有に対する型レベルの強制はない"
+    },
+    "ocaml": {
+      "status": "no",
+      "note": "GC 言語。データ競合については OCaml 5 のマルチコアで課題になったが、型で防ぐ機構はない。",
+      "code": "// GC 言語。OCaml 5 以降は並行ドメインがあるが、\n// 所有権の型検査はない (immutability で実害は少ない)"
+    },
+    "python": {
+      "status": "no",
+      "note": "GC + 参照カウント。データ競合は GIL が偶然的に緩和してきたが、free-threaded ビルドでは普通の問題になる。",
+      "code": "# 参照カウント + GC。共有は自由:\n# ただし GIL があるためバイトコード単位の競合は起きない\n# (それでも論理的な競合は普通に起きる)"
+    },
+    "ruby": {
+      "status": "no",
+      "note": "GC。GVL があるがデータ競合は起きる。",
+      "code": "# GC 言語。GVL があるが論理競合は普通に起きる。\n# 型による所有権の強制はない"
+    },
+    "c": {
+      "status": "no",
+      "note": "すべて手動。二重解放・use-after-free は C のセキュリティ脆弱性の定番で、コンパイラは何も教えてくれない。",
+      "code": "free(p);\nfree(p); // 二重解放: UB。コンパイラは黙っている\n// 所有権はコメントと規約で管理するしかない"
+    },
+    "julia": {
+      "status": "no",
+      "note": "GC 言語。スレッド間のデータ競合は起き得て、型システムでは防げない。",
+      "code": "# GC 言語で所有権の概念はない。\n# 競合はロック等で自発的に防ぐ"
+    },
+    "elixir": {
+      "status": "partial",
+      "note": "別解: データはすべて immutable で、プロセス間で共有メモリを持たないため、データ競合が構造的に存在しない。所有権チェックではなく「共有を捨てる」ことで同じ問題を消している。",
+      "code": "# プロセス間でデータはコピーされ、共有可変状態が\n# 存在しない。所有権の問題が発生しない設計。\n# だがそれは所有権検査ではなくアーキテクチャの成果"
+    },
+    "clojure": {
+      "status": "partial",
+      "note": "Elixir と同じく別解。永続データ構造が immutable なので、参照を共有しても競合しない。変わる状態は atom/ref の STM 経由に限定される。",
+      "code": ";; 永続データ構造 + 参照は atom/ref 経由で、\n;; 「誰でも書き換えられる変数」がない。\n;; 所有権でなく immutability で解決している"
+    },
+    "dart": {
+      "status": "no",
+      "note": "GC 言語。isolate 間はメモリを共有しないのでデータ競合は起きにくいが、所有権チェックではない。",
+      "code": "// GC 言語。Isolate 間はメモリを共有しないので\n// 競合は起きないが、それは所有権検査ではない"
+    },
+    "zig": {
+      "status": "no",
+      "note": "手動メモリ管理で所有権の静的検査はない (二重解放の検出はテスト時のアロケータがやってくれる程度)。実行時の安全性チェックはあるがコンパイル時ではない。",
+      "code": "var gpa = std.heap.GeneralPurposeAllocator(.{}){};\nconst ptr = try gpa.allocator().create(u8);\ngpa.allocator().destroy(ptr);\ngpa.allocator().destroy(ptr); // 二重解放は検査されない\n// (Debug ビルドではパニックすることがある)\n// 所有権はプログラマの規約。ただし defer や errdefer で\n// 解放忘れは書きにくい設計"
+    },
+    "idris": {
+      "status": "partial",
+      "note": "線形型が言語にあり、リソースを「ちょうど1回使う」ことを型で強制できる。QTT (quantity type theory) ベースなので所有権にかなり近いことが型で書ける。ただし Rust のような実務特化の検査ではない。",
+      "code": "-- 線形型 (QTT) で「ちょうど1回使う」を型で強制できる。\n-- 所有権とは発想が違うが、二重使用・使用忘れは防げる。\n-- 実用例はまだ少ない"
+    },
+    "agda": {
+      "status": "no",
+      "note": "メモリ管理はランタイム任せで、所有権の検査機構はない。",
+      "code": "-- 概念がない (リソース管理は対象外の言語)"
+    },
+    "lean": {
+      "status": "partial",
+      "note": "ランタイムは参照カウントで、コンパイラが borrow 推論と reuse (使い回し) 最適化を行う。ユーザーが所有権を書く仕組みではないが、裏側の実装はかなり所有権的。",
+      "code": "-- 参照カウントベースで、値が一意 (参照カウント1) なら\n-- 破壊的更新に最適化される。ただしそれは型検査ではなく\n-- ランタイム最適化"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "zero-cost-abstraction",
+  "title": "ゼロコスト抽象化・メモリレイアウト制御",
+  "subtitle": "抽象化してもランタイムコストがゼロ。配置も制御できる",
+  "description": "抽象化 (ジェネリクス・高階関数・型による分離) を使っても、使わなければコストゼロ・使っても手書きと同等にコンパイルされる性質 (ゼロコスト抽象化) と、struct のフィールド配置・アラインメント・パッキングを制御できる性質。組み込み・高性能計算・FFI で効く。GC 言語はオブジェクトがヒープにポインタ経由で散らばるため、配列内に構造体をインラインで敷き詰めることすら難しい。",
+  "entries": {
+    "typescript": {
+      "status": "no",
+      "note": "JS エンジンがオブジェクトレイアウトを隠蔽し、配列も実質ダック。抽象化のコストはエンジンの JIT 次第で、制御できない。",
+      "code": "// 型は消えて JS になるので「型のコスト」はゼロだが、\n// 抽象化 (クラス・クロージャ) のコストは JS のまま残る。\n// メモリレイアウトの制御はできない"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "ゼロコスト抽象化は売り文句そのもの (ジェネリクスは単相化、トレイトオブジェクト以外は静的ディスパッチ)。レイアウトは repr(C) / repr(packed) / repr(align) で制御できる。",
+      "code": "#[repr(C)]  // C と同じフィールド配置を保証\nstruct Packet {\n    seq: u32,\n    flags: u8,\n}\n\n// ジェネリックな関数は型ごとに単相化され、\n// 手書きと同じ機械語になる (抽象化のコストゼロ)\nfn sum<T: std::ops::Add<Output = T> + Copy>(a: T, b: T) -> T {\n    a + b\n}"
+    },
+    "go": {
+      "status": "partial",
+      "note": "struct は値型でレイアウトはコンパイラが詰めてくれるが、パッキング・アライメントの細かい制御はない (unsafe なら多少)。ジェネリクスは shape 単位の実装で完全な単相化ではなく、インターフェース経由は動的ディスパッチ。",
+      "code": "// ゼロコストではない抽象化: interface 経由の呼出は\n// 動的ディスパッチでインライン化されにくい。\n// ただし値型の配列はフラットに配置され、制御もそこそこ:\ntype Point struct{ X, Y float64 }\npoints := make([]Point, 100) // ポインタの配列ではない"
+    },
+    "csharp": {
+      "status": "partial",
+      "note": "struct は値型で [StructLayout] による配置制御はある。ジェネリクスは実行時まで共有されるが struct では特殊化される。ただし class が基本でヒープ配置が多く、制御は限定的。",
+      "code": "// struct は値型でインライン配置される。\n// Span<T> や ref struct でレイアウト制御も比較的強い:\nvar points = new Point[100]; // struct ならフラット配列\n// ただし interface 経由やボクシングはコストが残る"
+    },
+    "cpp": {
+      "status": "yes",
+      "note": "ゼロコスト抽象化の原則は C++ の設計思想そのもの (テンプレートは単相化、inline 展開)。alignas / pragma pack / ビットフィールドでレイアウトも制御できる。",
+      "code": "template <typename T>\nT add(T a, T b) { return a + b; }\n// 特殊化されて実行時コストはゼロ。\n// レイアウトも完全に制御できる (alignas, pragma pack)。\n// ゼロコスト抽象化はこの言語の設計原則そのもの"
+    },
+    "swift": {
+      "status": "partial",
+      "note": "struct は値型でジェネリクスは特殊化されるが、レイアウトの細かい制御は公開されていない。@frozen や UnsafeRawPointer 系で限定的。",
+      "code": "// ジェネリクスは特殊化され、struct は値型で置かれる。\n// ただしプロトコル型経由は existential box のコスト:\nfunc use<T: P>(x: T) {} // 特殊化されてゼロコスト\nfunc use2(x: any P) {}   // ボックス化されてコストあり"
+    },
+    "java": {
+      "status": "no",
+      "note": "オブジェクトはすべてヒープでレイアウトは JVM の管轄。配列にオブジェクトを敷き詰められずキャッシュ効率も悪い。Valhalla (値オブジェクト) が長年開発中だが、レイアウト制御までは来ない。",
+      "code": "// 型消去ジェネリクス + ボクシングで抽象化にコストが残る:\nList<Integer> xs; // int ではなく Integer (ヒープ+間接参照)\n// Valhalla プロジェクト (値型) が長年開発中だが未リリース"
+    },
+    "kotlin": {
+      "status": "partial",
+      "note": "JVM の制約は同じだが、value class (inline class) でボックス化なしの型安全ラッパーが書ける。ただし配列内のインライン配置やレイアウト制御はできない。",
+      "code": "// JVM ベースで型消去。inline 関数はゼロコストに近い:\ninline fun measure(block: () -> Unit) {\n    val t = System.nanoTime(); block(); println(System.nanoTime() - t)\n} // ラムダのオブジェクト生成が消える"
+    },
+    "scala": {
+      "status": "partial",
+      "note": "opaque type alias はコンパイル時のみ存在し実行時コストゼロの型区別ができる。ただし JVM の制約でレイアウト制御はない。",
+      "code": "// JVM ベースで型消去。inline (Scala 3) は強力だが、\n// 実行時のレイアウト制御はない。ボクシングも残る"
+    },
+    "moonbit": {
+      "status": "partial",
+      "note": "struct は値型的に配置されるが、パッキングやアライメントの制御はない。",
+      "code": "// WASM/ネイティブ両対応を意識した設計で、\n// ジェネリクスは特殊化される。レイアウト制御は限定的"
+    },
+    "php": {
+      "status": "no",
+      "note": "すべて zval とハッシュテーブル。レイアウト制御は皆無。",
+      "code": "// すべてヒープの zval。レイアウト制御も特殊化もない"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "UNPACK pragma や unboxed 型で一部分布制御はでき、最適化も強力。ただしレイアウトを直接制御する仕組みはなく、デフォルトはポインタだらけ。",
+      "code": "-- 最適化は非常に強力 (fusion で中間リストが消える) が、\n-- 保証ではなく GHC の最適化頼み:\nsum (map (*2) [1..1000000])\n-- 中間リストは実際には作られない (fusion)"
+    },
+    "fsharp": {
+      "status": "partial",
+      "note": "struct と StructLayout は使える (.NET なので)。ただし言語の中心イディオムは class/参照型。",
+      "code": "// .NET ランタイム。struct は値型になるが、\n// ジェネリクスは reified で特殊化は JIT 任せ"
+    },
+    "ocaml": {
+      "status": "no",
+      "note": "レイアウトはコンパイラが決める (int はタグつき即値、float array は特別扱いなど)。ユーザーからの制御はない。",
+      "code": "(* ボクシングが多く、int ですらタグつき。\n   レイアウト制御はほぼない (浮動小数点の配列のみ特別扱い) *)"
+    },
+    "python": {
+      "status": "no",
+      "note": "すべてがヒープオブジェクトでレイアウト制御はない。NumPy が速いのは Python を脱出して C 配列を直接触るから。",
+      "code": "# すべてがヒープオブジェクト。抽象化のコストは高い"
+    },
+    "ruby": {
+      "status": "no",
+      "note": "すべてオブジェクト。制御なし。",
+      "code": "# すべてがヒープオブジェクト"
+    },
+    "c": {
+      "status": "yes",
+      "note": "レイアウト制御は完全 (pragma pack, aligned attribute, ビットフィールド、手動パディング)。ゼロコスト抽象化は「抽象化する機能がそもそも薄い」ので自明だが、インライン + マクロでやることはやる。",
+      "code": "/* 抽象化がほぼ存在しないので、ある意味コストはゼロ。\n   レイアウトは完全に制御できる: */\nstruct __attribute__((packed)) header {\n    uint8_t type;\n    uint32_t len;\n}; /* バイト単位で制御可能 */"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "isbits 型は配列内にインラインで敷き詰められ、関数はすべて型特殊化でコンパイルされる。抽象化のコストがほぼゼロで高性能数値計算が書けるのが売り。ただしフィールドの細かい配置制御は限定的。",
+      "code": "# 型が具象なら特殊化されるのがデフォルト設計。\n# 配列はフラットに置かれ、ゼロコストに近い:\nfunction sumsq(xs::Vector{Float64})\n    s = 0.0\n    for x in xs\n        s += x^2 # ボクシングなしで展開される\n    end\n    s\nend"
+    },
+    "elixir": {
+      "status": "no",
+      "note": "BEAM VM 上で、レイアウト制御はない。バイナリマッチングでビットレベルの読み書きは得意だが、それはデータ表現であってメモリレイアウトではない。",
+      "code": "# BEAM 上で動的。レイアウト制御はない"
+    },
+    "clojure": {
+      "status": "no",
+      "note": "JVM でレイアウト制御なし。",
+      "code": ";; 動的。プリミティブのボクシングを避けるには\n;; 明示的な型ヒントが必要で、ゼロコストではない"
+    },
+    "dart": {
+      "status": "no",
+      "note": "GC 言語でレイアウト制御はない。FFI での struct 表現はあるがヒープオブジェクトの配置制御ではない。",
+      "code": "// AOT コンパイルでもレイアウト制御はなく、\n// すべてヒープオブジェクト"
+    },
+    "zig": {
+      "status": "yes",
+      "note": "packed struct / extern struct / align() でレイアウトを完全に制御できる。ジェネリクスは comptime による単相化なのでゼロコスト。この用途では最強格のひとつ。",
+      "code": "const Packet = packed struct {\n    seq: u32,\n    flags: u4,\n    type_: u4,  // ビット単位で詰め込める\n};\n\ncomptime {\n    // コンパイル時にレイアウトを検証できる\n    @compileLog(@sizeOf(Packet));\n}"
+    },
+    "idris": {
+      "status": "no",
+      "note": "レイアウト制御はない。",
+      "code": "-- 依存型の表現力が目的で、ゼロコストは目指していない"
+    },
+    "agda": {
+      "status": "no",
+      "note": "レイアウト制御はない。",
+      "code": "-- 証明が目的で実行性能は設計対象外"
+    },
+    "lean": {
+      "status": "partial",
+      "note": "small object は即値で扱われ参照カウントの reuse 最適化もある。ただしユーザーからのレイアウト制御は限定的。",
+      "code": "-- 参照カウント + 一意性による破壊的更新で、\n-- 純粋言語としては効率的。ただしレイアウト制御は限定的"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "integer-overflow",
+  "title": "整数オーバーフローの制御・厳密な数値型",
+  "subtitle": "i32/u64 の区別と、溢れた時に何が起きるかを選べる",
+  "description": "整数型のビット幅・符号を型で厳密に区別し、オーバーフロー時の挙動 (ラップ/パニック/飽和/エラー) を制御できるか。Rust・Zig・Swift はデバッグ時にパニックし、wrapping/saturating/checked の演算子が明示的に分かれている。対照的に Java は黙ってラップし、C の符号ありオーバーフローは未定義動作 (最適化で消されることすらある)。Python や Elixir は任意精度なのでそもそも溢れないが、それは制御とは別の話。",
+  "entries": {
+    "typescript": {
+      "status": "no",
+      "note": "整数型すらない (number は f64)。安全な整数は 2^53 までで、BigInt は別世界。ビット幅の制御もオーバーフローの概念もない。",
+      "code": "const x = 2 ** 53 - 1;\nconsole.log(x + 1 === x + 2); // true でも驚かれない\n// 整数は暗黙に float64。i32/u64 の区別は言語にない。\n// オーバーフローではなく精度劣化が静かに起きる"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "i8〜i128/u8〜u128/isize/usize を厳密に区別。デバッグではオーバーフローで panic、リリースではラップ。checked_/wrapping_/saturating_/overflowing_ で挙動を明示できる。",
+      "code": "let x: u8 = 255;\n\n// x + 1 はデバッグでは panic、リリースでは 0 にラップ\n\nx.checked_add(1)   // Option<u8>: None\nx.wrapping_add(1)  // 0 (明示的なラップ)\nx.saturating_add(1) // 255 (飽和)"
+    },
+    "go": {
+      "status": "partial",
+      "note": "int8〜uint64 の厳密な型はあるが、オーバーフローは黙ってラップする (仕様で定義済み)。検査や制御の仕組みはない。",
+      "code": "var x int32 = math.MaxInt32\nx++ // 静かに負に巻き戻る (wrap)。検査する方法はない\n// ただし型の区別 (int32/int64/uint) は明確で、\n// 変換は常に明示的"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "checked/unchecked コンテキストでオーバーフロー時に例外を投げるか選べる (プロジェクト単位でも設定可)。厳密な幅つき整数型も揃っている。",
+      "code": "int x = int.MaxValue;\nchecked {\n    x++; // checked ブロック内では OverflowException\n}\n// デフォルトは unchecked (巻き戻る)。\n// checked/unchecked を式・プロジェクト単位で選べる"
+    },
+    "cpp": {
+      "status": "partial",
+      "note": "符号なしはラップが定義されているが、符号ありのオーバーフローは未定義動作 (最適化で前提にされる)。ライブラリでの検査は可能だが言語機能としての制御は弱い。",
+      "code": "int x = INT_MAX;\nx++; // signed のオーバーフローは未定義動作 (UB)!\n// 最適化で「ありえない」と式ごと消されることすらある。\n// unsigned は定義済みで巻き戻る"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "デフォルトでオーバーフローはトラップ (実行時停止)。&+ や &- などの専用演算子で明示的にラップできる。Int/UInt/Int8... と厳密な型も揃う。",
+      "code": "var x = Int32.max\n// x += 1  // 実行時トラップ (クラッシュ) で気づける\nx &+= 1     // & つき演算子で明示した時だけ巻き戻る\n// 「溢れたら止める」がデフォルトで安全側"
+    },
+    "java": {
+      "status": "partial",
+      "note": "int/long は厳密だが、オーバーフローは黙ってラップ (仕様で定義)。Math.addExact 系で例外にできるが明示的。符号なし型はない。",
+      "code": "int x = Integer.MAX_VALUE;\nx++; // 静かに巻き戻る。検査は Math.addExact 等を自発的に:\nint y = Math.addExact(x, 1); // ArithmeticException"
+    },
+    "kotlin": {
+      "status": "partial",
+      "note": "JVM と同じく黙ってラップ。UInt などの符号なし型はあるが、オーバーフロー制御は変わらない。",
+      "code": "var x = Int.MAX_VALUE\nx++ // Java と同じく静かに巻き戻る"
+    },
+    "scala": {
+      "status": "partial",
+      "note": "JVM と同じ。",
+      "code": "var x = Int.MaxValue\nx += 1 // JVM と同じく静かに巻き戻る"
+    },
+    "moonbit": {
+      "status": "partial",
+      "note": "Int/Int64/UInt など固定幅の型はある。オーバーフロー時の挙動制御は限定的。",
+      "code": "// Int は固定幅で、オーバーフローは巻き戻る。\n// 型の区別 (Int/UInt/Int64 等) は明確"
+    },
+    "php": {
+      "status": "no",
+      "note": "int は 64bit だが、オーバーフローすると黙って float になる (整数としての厳密さを失う)。制御の仕組みはない。",
+      "code": "$x = PHP_INT_MAX;\n$x++;\nvar_dump($x); // float になる! 整数が暗黙に浮動小数点へ\n// 検査ではなく型ごと変わる独特の挙動"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "Int (固定幅、黙ってラップ) と Integer (任意精度) を型で選べるのは良いが、固定幅での制御は少ない。",
+      "code": "-- Int (固定幅) は巻き戻るが、Integer は任意精度で\n-- そもそも溢れない:\nx = 2^64 :: Integer -- 何桁でも正確\ny = maxBound + 1 :: Int -- こちらは巻き戻る"
+    },
+    "fsharp": {
+      "status": "partial",
+      "note": ".NET の checked 相当として Checked モジュールの演算子がある (open Checked で演算子が例外を投げるようになる)。",
+      "code": "let mutable x = System.Int32.MaxValue\nx <- x + 1 // 静かに巻き戻る (checked は opt-in)"
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "int は 63bit 固定で黙ってラップ。Int32/Int64/Nativeint は別型。任意精度はライブラリ。",
+      "code": "(* int は 63bit 固定幅で静かに巻き戻る。\n   Zarith ライブラリで任意精度を使うのが定石 *)"
+    },
+    "python": {
+      "status": "partial",
+      "note": "int は任意精度なのでオーバーフローしない。ただしそれは「制御」ではなく「問題が消える」ので、ビット幅が必要な低レベル用途には struct や numpy で別世界に行く。",
+      "code": "x = 2 ** 100  # 任意精度なので溢れない。正確\n# ただし i32/u64 の「区別」という概念自体がない。\n# numpy 等の固定幅では別世界の挙動になる"
+    },
+    "ruby": {
+      "status": "partial",
+      "note": "Python と同じく任意精度に自動昇格する。",
+      "code": "x = 2**100 # 任意精度 (Bignum 自動昇格) で溢れない\n# 固定幅の区別は言語にない"
+    },
+    "c": {
+      "status": "partial",
+      "note": "unsigned のラップは定義されているが、signed のオーバーフローは未定義動作。-fwrapv で挙動を固定できるが言語機能ではなくコンパイラフラグ。厳密な型はある (stdint.h)。",
+      "code": "int x = INT_MAX;\nx++; // signed オーバーフローは UB (C++ と同じ)\n// -fwrapv や unsigned で挙動を制御するのが実務"
+    },
+    "julia": {
+      "status": "partial",
+      "note": "Int64 など固定幅で黙ってラップ (定義済み)。Base.Checked モジュールで例外を投げる演算もある。BigInt もある。型は豊富だが制御は opt-in。",
+      "code": "x = typemax(Int32)\nx + one(x) # 静かに巻き戻る (パフォーマンス優先の設計)\n# ただし型の区別は明確で、BigInt もある:\ny = big(2)^100 # 正確"
+    },
+    "elixir": {
+      "status": "partial",
+      "note": "整数は任意精度なのでオーバーフローしない。ビット幅が必要な場合はバイナリ/ビットストリングの世界。",
+      "code": "x = 2 ** 1000 # 任意精度なので溢れない\n# 固定幅の区別は言語にない (binary 内では別)"
+    },
+    "clojure": {
+      "status": "partial",
+      "note": "long でも + はオーバーフロー時に例外を投げる (Math.addExact 系)。+' でラップも選べ、BigInt へは自動昇格もある。意外と制御はある方。",
+      "code": "(inc Long/MAX_VALUE)\n;; => ArithmeticException (デフォルトで検査される!)\n;; 高速性が必要なら unchecked-inc を明示的に使う。\n;; 任意精度は *N サフィックスや bigint"
+    },
+    "dart": {
+      "status": "partial",
+      "note": "int は 64bit でネイティブではラップ。ただし Web にコンパイルすると JS の number になるため挙動が変わる、という罠がある。",
+      "code": "// Dart 3 以降の int は 64bit 固定で巻き戻る。\n// (かつては任意精度だった。検査の仕組みはない)"
+    },
+    "zig": {
+      "status": "yes",
+      "note": "任意ビット幅の整数型 (i7 など) すら作れる。オーバーフローは安全ビルドで panic、+% などで明示的ラップ、@addWithOverflow で検査。制御はこの表で最も細かい。",
+      "code": "const x: u8 = 255;\n\n// x + 1 は Debug/ReleaseSafe で panic\n\nconst y = x +% 1;           // 明示的ラップ -> 0\nconst z = @addWithOverflow(x, 1);  // .{ value, overflow_bit }"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "固定幅整数に加えて、「値が範囲内である」ことを型で証明できる (依存型の応用)。静的な排除は重いが原理的には最強。",
+      "code": "-- Integer は任意精度で数学通り:\nx : Integer\nx = 2 `pow` 100 -- 正確。溢れるという概念がない\n-- 固定幅が必要なら Bits32 等を明示的に選ぶ"
+    },
+    "agda": {
+      "status": "yes",
+      "note": "型レベルで数値の性質を証明に埋め込める。実用性は別として表現力は最上位。",
+      "code": "-- Nat は数学の自然数。オーバーフローという概念がない。\n-- 固定幅が必要なら明示的にライブラリの型を使う"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "UInt8〜UInt64 の厳密な型と、オーバーフローの定義が明確。さらに証明を伴えば「オーバーフローしないこと」を型で保証できる。",
+      "code": "-- Nat は任意精度で数学通り。固定幅は\n-- UInt32 等の明示的な型として存在し、\n-- Fin n や証明つきの演算で精緻にもできる"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "utility-types",
+  "title": "型の写像・ユーティリティ型",
+  "subtitle": "既存の型から別の型を計算する (Partial<T>, Pick<T, K> など)",
+  "description": "型を引数にとり、型を返す計算。TypeScript のユーティリティ型 (Partial・Pick・Omit・Record) や mapped types / conditional types は、オブジェクト型のフィールドを型レベルで操作できる。構造的なオブジェクト型を持つ言語でないとそもそも対象がなく、ほとんどの言語では「型クラスや派生マクロで生成する」「諦める」のどちらか。依存型言語では型が第一級の値なので、この種の計算はごく普通の関数として書ける。",
+  "entries": {
+    "typescript": {
+      "status": "yes",
+      "note": "この機能の代名詞。mapped types・conditional types・keyof で型レベルの構造変換が書け、ライブラリの型定義の表現力を支えている。",
+      "code": "type User = { id: number; name: string; email: string };\n\n// 既存の型から新しい型を計算する\ntype UserDraft = Partial<User>;           // 全部 optional\ntype UserPreview = Pick<User, \"id\" | \"name\">;\ntype UserWithoutEmail = Omit<User, \"email\">;\n\n// 自分でも写像を定義できる\ntype Nullable<T> = {\n  [K in keyof T]: T[K] | null;\n};"
+    },
+    "rust": {
+      "status": "no",
+      "note": "型レベルの構造変換はない (フィールドを列挙して型を作り変える仕組みがない)。derive マクロでコード生成はできるが、それは型の写像ではなくマクロによるコード生成。",
+      "code": "// Partial<T> のような構造的な型写像はない。\n// 新しい型を手で定義する:\nstruct PartialUser {\n    name: Option<String>,\n    age: Option<u32>, // 全フィールドを手で Option 化\n}\n// derive マクロで生成を自動化するのが実践的な workaround"
+    },
+    "go": {
+      "status": "no",
+      "note": "ジェネリクスはあるが、構造体のフィールドを型レベルで写像する機能はない。",
+      "code": "// 型を写像する機能はない。手で全部書く:\ntype PartialUser struct {\n    Name *string // ポインタで「省略可能」を表す\n    Age  *int\n}"
+    },
+    "csharp": {
+      "status": "no",
+      "note": "ジェネリクスはあっても、型の構造を写像する機能はない。record の with 式は値レベルの話。",
+      "code": "// 構造的な型写像はない (union 型はできても\n// 「既存の型の全プロパティをオプション化」は書けない)。\n// リフレクションやソースジェネレータで生成する"
+    },
+    "cpp": {
+      "status": "partial",
+      "note": "template メタプログラミングと type traits で型から型を計算することは古くからできる (remove_const など)。ただし構造的なオブジェクトのフィールド写像は、反射がないとできない。C++26 の反射でようやく道が開けたところ。",
+      "code": "// メタプログラミングで似たことはできるが、\n// 「型のメンバを走査して写像」はリフレクションがないと困難。\n// C++26 の静的リフレクションで状況が変わる見込み"
+    },
+    "swift": {
+      "status": "no",
+      "note": "型の写像はない。macro はコード生成であって型レベルの写像ではない。",
+      "code": "// 型を構造的に写像する機能はない。\n// マクロで生成する方向"
+    },
+    "java": {
+      "status": "no",
+      "note": "ジェネリクスは use-site の型引数だけで、型を写像する機能はない。",
+      "code": "// ない。アノテーションプロセッサで生成する"
+    },
+    "kotlin": {
+      "status": "no",
+      "note": "同様にない。",
+      "code": "// ない。data class の copy や\n// デフォルト引数がカバーする範囲で済ませる"
+    },
+    "scala": {
+      "status": "partial",
+      "note": "Scala 3 の Mirror と型レベルのタプルで、case class のフィールドを型レベルに取り出して計算することはできる (typeclass 派生の土台)。ただし書き味は TypeScript の気軽さとは別次元。",
+      "code": "// 直接的な写像機能はないが、マクロや\n// type class derivation で近いことはできる。\n// Mirror を使ったメタプログラミングが Scala 3 の答え"
+    },
+    "moonbit": {
+      "status": "no",
+      "note": "ない。",
+      "code": "// 構造的な型写像の機能はない"
+    },
+    "php": {
+      "status": "no",
+      "note": "ない。ジェネリクスすらランタイムにはない。",
+      "code": "// 静的な型システムそのものが薄いので対象外"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "type families で型から型を計算できる。ただしレコードの構造写像は直結せず、Generics/sop ライブラリ経由でかなり込み入った話になる。",
+      "code": "-- 型レベルプログラミングで可能ではあるが、\n-- 「レコードの全フィールドを Maybe 化」のような\n-- 写像は generics ライブラリの力技になる。\n-- 実践では全部手で書くか Template Haskell"
+    },
+    "fsharp": {
+      "status": "no",
+      "note": "ない。型プロバイダは外部スキーマからの生成であって写像ではない。",
+      "code": "// ない。型プロバイダは別方向のメタプログラミング"
+    },
+    "ocaml": {
+      "status": "no",
+      "note": "ない。ppx でのコード生成は別レイヤ。",
+      "code": "(* ない。PPX deriver で生成する *)"
+    },
+    "python": {
+      "status": "no",
+      "note": "typing に mapped types 相当はない。TypedDict など個別の仕組みがあるだけ。",
+      "code": "# typing の型は静的専用で、実行時に型を「写像」\n# する文化はない。dataclasses の field 操作等で\n# 似たことはできるが型レベルではない"
+    },
+    "ruby": {
+      "status": "no",
+      "note": "ない。",
+      "code": "# 型がないので対象外"
+    },
+    "c": {
+      "status": "no",
+      "note": "ない。",
+      "code": "/* 型レベルの写像という概念がない */"
+    },
+    "julia": {
+      "status": "partial",
+      "note": "型は第一級の値なので、型を引数にとり型を返す関数は普通に書ける (型は実行時にも触れる)。ただし構造的なオブジェクトのフィールド写像として使う文化はなく、静的検査もない。",
+      "code": "# 型は実行時の値なので、型を計算して作れる!\n# ただし「既存 struct の全フィールドを Union{Nothing,T}化」\n# のような写像はフィールド操作のメタプログラミングになり、\n# イディオムとしては重い"
+    },
+    "elixir": {
+      "status": "no",
+      "note": "ない。",
+      "code": "# 型がないので対象外"
+    },
+    "clojure": {
+      "status": "no",
+      "note": "ない。",
+      "code": ";; 型がないので対象外"
+    },
+    "dart": {
+      "status": "no",
+      "note": "ない。extension type は既存型のラップであって写像ではない。",
+      "code": "// ない。コード生成で対応する文化"
+    },
+    "zig": {
+      "status": "yes",
+      "note": "@typeInfo で型の構造を comptime で覗き、@Type で新しい型を構成できる。つまり構造的な型の写像が言語機能として書ける。TypeScript とは流派が違うが、能力としてはかなり高い。",
+      "code": "// 全フィールドを optional にする型関数、のようなものが\n// comptime で書ける\nfn Partial(comptime T: type) type {\n    const info = @typeInfo(T).@\"struct\";\n    var fields: [info.fields.len]std.builtin.Type.StructField = undefined;\n    inline for (info.fields, 0..) |f, i| {\n        fields[i] = f;\n        fields[i].type = @Type(.{\n            .optional = .{ .child = f.type },\n        });\n        fields[i].default_value_ptr = &@as(?f.type, null);\n    }\n    return @Type(.{ .@\"struct\" = .{\n        .layout = .auto,\n        .fields = &fields,\n        .decls = &.{},\n        .is_tuple = false,\n    } });\n}"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "型は第一級の値なので、型を受けて型を返すのは普通の関数。オブジェクト的な構造の写像も計算として書ける。表現力は TypeScript の上位。",
+      "code": "-- 型は第一級の値なので、型を受け取り型を返す\n-- 関数が普通に書ける。「型の写像」は日常:\noptionalRecord : Type -> Type\noptionalRecord t = t -- (実際にはフィールドを走査する)\n-- 依存型言語では型レベル計算は普通のプログラミング"
+    },
+    "agda": {
+      "status": "yes",
+      "note": "同じく型が第一級で、型を計算する関数は普通に書ける。",
+      "code": "-- 型は第一級なので写像は書ける。\n-- 実用イディオムは研究レベルだが原理的には自由"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "型は項なので、型を返す関数は普通のプログラム。マクロ/elab による派生機構も強力。",
+      "code": "-- 型は第一級で、マクロ・メタプログラミング層も強力。\n-- 型を写像するプログラムは普通に書ける"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "template-literal-types",
+  "title": "テンプレートリテラル型",
+  "subtitle": "パターンに合う文字列だけを型で許す",
+  "description": "文字列リテラル型をパターン化し、「#から始まる任意の文字列」「size- プレフィックスつき」のように、構造を持つ文字列だけを許す型。TypeScript 固有の機能で、CSS 値・ルートパス・イベント名など文字列ベースの API を型安全にする。他言語には基本的に存在しないが、依存型言語では「任意の述語で絞った文字列」を型にできるので上位互換と言える。",
+  "entries": {
+    "typescript": {
+      "status": "yes",
+      "note": "この機能の本家かつほぼ唯一の実装。type レベルで文字列のパターンを構成でき、infer による抽出もできる。",
+      "code": "type HexColor = `#${string}`;\ntype Size = `${number}px` | `${number}rem`;\n\nconst a: HexColor = \"#ff0000\";  // OK\n// const b: HexColor = \"red\";   // コンパイルエラー\n\n// パターンからの抽出もできる\ntype ExtractSize<T> =\n  T extends `${infer N}px` ? N : never;"
+    },
+    "rust": {
+      "status": "no",
+      "note": "ない。文字列の構造を型に入れる術はない。",
+      "code": "// 型レベルの文字列パターンはない。\n// 文字列の型への埋め込み自体もできない。\n// enum で代替するのが定石"
+    },
+    "go": {
+      "status": "no",
+      "note": "ない。",
+      "code": "// 概念がない。文字列を型に埋め込むことすらできない"
+    },
+    "csharp": {
+      "status": "no",
+      "note": "ない。",
+      "code": "// 概念がない。定数か enum で代替する"
+    },
+    "cpp": {
+      "status": "no",
+      "note": "ない。固定文字列を型に入れることはできてもパターンではない。",
+      "code": "// 概念がない (型レベル文字列は NTTP クラス型で\n// 辛うじて埋め込める程度。パターンではない)"
+    },
+    "swift": {
+      "status": "no",
+      "note": "ない。",
+      "code": "// 概念がない"
+    },
+    "java": {
+      "status": "no",
+      "note": "ない。",
+      "code": "// 概念がない"
+    },
+    "kotlin": {
+      "status": "no",
+      "note": "ない。",
+      "code": "// 概念がない"
+    },
+    "scala": {
+      "status": "no",
+      "note": "リテラル型はあるが、文字列の構造パターンを型にする機能はない。",
+      "code": "// リテラル型 (\"red\" という型) はあるが、\n// 文字列パターンを型にする発想はない"
+    },
+    "moonbit": {
+      "status": "no",
+      "note": "ない。",
+      "code": "// 概念がない"
+    },
+    "php": {
+      "status": "no",
+      "note": "ない。",
+      "code": "// 概念がない"
+    },
+    "haskell": {
+      "status": "no",
+      "note": "型レベル Symbol はあるが、その構造をパターンで絞る機能はない。",
+      "code": "-- 型レベル文字列 (Symbol) はあるが、\n-- パターンマッチや合成はできない:\n-- type Event = \"user:created\" 的なことは書けない"
+    },
+    "fsharp": {
+      "status": "no",
+      "note": "ない。",
+      "code": "// 概念がない"
+    },
+    "ocaml": {
+      "status": "no",
+      "note": "ない。",
+      "code": "(* 概念がない *)"
+    },
+    "python": {
+      "status": "no",
+      "note": "Literal 型はあるがパターン化はない。",
+      "code": "# Literal[\"red\"] はあるが、パターン (prefix 付き等) は\n# 型にできない"
+    },
+    "ruby": {
+      "status": "no",
+      "note": "ない。",
+      "code": "# 型がないので対象外"
+    },
+    "c": {
+      "status": "no",
+      "note": "ない。",
+      "code": "/* 概念がない */"
+    },
+    "julia": {
+      "status": "no",
+      "note": "ない。",
+      "code": "# 型レベルで値を持てるが、文字列パターンの型という\n# 発想はない"
+    },
+    "elixir": {
+      "status": "no",
+      "note": "ない。",
+      "code": "# typespec にアトムリテラルは書けるが、\n# パターン合成はできない"
+    },
+    "clojure": {
+      "status": "no",
+      "note": "ない。",
+      "code": ";; 型がないので対象外。spec で正規表現マッチは書けるが\n;; それは実行時の検査"
+    },
+    "dart": {
+      "status": "no",
+      "note": "ない。",
+      "code": "// 概念がない"
+    },
+    "zig": {
+      "status": "no",
+      "note": "ない。",
+      "code": "// comptime で文字列操作はできるが、\n// 文字列パターンを型にする仕組みはない"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "依存型なので「述語を満たす文字列」という型が書ける。テンプレートリテラル型より一般で、パターンではなく任意の計算で絞れる。ただし使うには証明が必要で、気軽さは TypeScript に遠く及ばない。",
+      "code": "-- 「# で始まる文字列」という型 (述語を型に埋め込む)\ndata IsHex : String -> Type where\n  MkIsHex : IsHex s  -- 実際は先頭が # である証明を要求\n\nHexColor : Type\nHexColor = (s : String ** isHexString s = True)\n\n-- 条件は bool 返す普通の関数で書ける。\n-- TypeScript のパターンより遥かに強力だが、\n-- 値を作るには証明を渡す必要がある"
+    },
+    "agda": {
+      "status": "yes",
+      "note": "同じく。任意の述語で文字列を絞った型を作れる。",
+      "code": "-- 文字列パターンの型はないが、\n-- 文字列をインデックスに持つ型や、\n-- IsPrefix のような証明つき型で精密に表現できる"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "subtype で「述語を満たす文字列」をそのまま型にできる。証明は必要だが、decide 等で自動で済むケースも多い。",
+      "code": "def isHexColor (s : String) : Bool :=\n  s.startsWith \"#\"\n\ndef HexColor := { s : String // isHexColor s = true }\n\n-- 使うには証明が必要 (静的に検査される)"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "structural-typing",
+  "title": "ダックタイピング / 構造的部分型",
+  "subtitle": "名前ではなく構造で「この型を満たす」とみなす",
+  "description": "型の適合を、宣言した名前 ( nominal ) ではなく、持っているメンバや操作の構造で判断する性質。TypeScript の型システムは構造的部分型で、interface の implements 宣言なしに適合する。Go の interface は明示的な実装宣言なしに自動で満たされる。対照的に Rust や Haskell は trait impl / instance を明示する nominal な世界。動的言語のダックタイピングは実行時版で、静的検査があるかは別問題。",
+  "entries": {
+    "typescript": {
+      "status": "yes",
+      "note": "型システム全体が構造的部分型。implements 宣言は単なるチェックの補助で、宣言がなくても構造が合えば適合する。API の柔軟さの源泉。",
+      "code": "interface Drawable {\n  draw(): void;\n}\n\n// implements を書いていなくても、構造が合えば適合する\nconst obj = {\n  draw() { console.log(\"draw\"); },\n  extra: 123,\n};\n\nfunction render(d: Drawable) {}\nrender(obj);  // OK (構造的に適合)"
+    },
+    "rust": {
+      "status": "no",
+      "note": "nominal。trait は impl を明示的に書く必要があり、メソッドが偶然一致していても適合しない。",
+      "code": "// 名前的型付け。「フィールドが同じ構造体」は別型。\n// ただしトレイト境界でダックタイピング的な抽象はできる:\nfn use_iter(x: impl Iterator<Item = i32>) {}\n// 「このメソッドを持つものなら何でも」は書けるが、\n// 型同士の代入互換はない"
+    },
+    "go": {
+      "status": "yes",
+      "note": "interface は構造的。implements の宣言なしに、メソッド集合を満たせば自動で適合する (静的に検査される点で TypeScript と同じ側)。",
+      "code": "type Stringer interface {\n    String() string\n}\n\n// 宣言不要。String() メソッドを持てば自動で適合\ntype User struct{ Name string }\n\nfunc (u User) String() string { return u.Name }\n\nvar s Stringer = User{\"taro\"}  // OK"
+    },
+    "csharp": {
+      "status": "no",
+      "note": "nominal。interface は class 宣言で明示する必要がある。",
+      "code": "// 名前的型付け。構造的に同じ class は別型として弾かれる:\nclass Point { public int X, Y; }\nclass Vec   { public int X, Y; }\nPoint p = new Vec(); // エラー。構造が同じでも別物"
+    },
+    "cpp": {
+      "status": "partial",
+      "note": "テンプレートはコンパイル時のダックタイピングで、コンセプト (C++20) で構造的に制約できる。ただしこれは部分型の仕組みではなく、テンプレートの実引数の話。",
+      "code": "// 名前的型付けだが、テンプレートは構造的に振る舞う:\ntemplate <typename T>\nvoid draw(const T& x) { x.render(); }\n// render() を持つ任意の型で instantiate できる。\n// ダックタイピングは「テンプレートの中」に閉じている"
+    },
+    "swift": {
+      "status": "no",
+      "note": "nominal。protocol 適合は明示的に宣言する (extension で後から足せるのは構造的寄りだが、宣言は必要)。",
+      "code": "// 名前的型付け。プロトコルへの適合は明示宣言が必要:\nstruct Duck { func quack() {} }\n// protocol Quackable に「勝手に適合」はしない。\n// extension で後から適合を宣言することはできる"
+    },
+    "java": {
+      "status": "no",
+      "note": "nominal。",
+      "code": "// 名前的型付け。interface の実装は明示宣言が必要。\n// 構造的な代入互換は一切ない"
+    },
+    "kotlin": {
+      "status": "no",
+      "note": "nominal。",
+      "code": "// 名前的型付け。interface 実装は明示"
+    },
+    "scala": {
+      "status": "no",
+      "note": "nominal (Scala 3 の structural type は selectDynamic リフレクション的で別物)。",
+      "code": "// 名前的型付けが基本。構造的部分型\n// (structural refinement) は reflect.Selectable で\n// 限定的に再現できるが主流ではない"
+    },
+    "moonbit": {
+      "status": "no",
+      "note": "trait の impl は明示的に書く。",
+      "code": "// 名前的型付け。トレイト実装は明示"
+    },
+    "php": {
+      "status": "partial",
+      "note": "型宣言は nominal だが、そもそも型を書かなければ実行時のダックタイピングになる (静的検査はない)。",
+      "code": "// メソッドの有無で動くので実行時はダックタイピング。\n// ただし型宣言で要求できるのは名前つき interface のみ:\nfunction quack($duck) {\n    $duck->quack(); // 呼べるかどうかは実行時まで不明\n}"
+    },
+    "haskell": {
+      "status": "no",
+      "note": "nominal。型クラスの instance は明示的に宣言する。",
+      "code": "-- 名前的型付け。ただし型クラスで\n-- 「この操作を持つ型」への抽象は書ける:\n-- render :: Renderable a => a -> IO ()\n-- インスタンス宣言は必要だが、後から付けられる"
+    },
+    "fsharp": {
+      "status": "partial",
+      "note": "インターフェースは nominal。ただし statically resolved type parameters (SRTP) は「このメンバを持つ型」という制約をコンパイル時に課せる、構造的な仕組み (対象は限定的で書き味も重い)。",
+      "code": "// 基本は名前的だが、SRTP (静的解決型パラメータ) という\n// 構造的なダックタイピング機構がある:\nlet inline length x = (^a : (member Length : int) x)\n// 「Length メンバを持つ型なら何でも」が書ける稀有な例"
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "オブジェクト型は構造的で、「このメソッドを持つ型」をそのまま書ける (型注釈に現れる)。ただし OCaml でオブジェクトを使う文化は薄く、実質的には活用されない。",
+      "code": "(* オブジェクトは構造的型付け! *)\nlet print_x o = o#x\n(* val print_x : <x : 'a; ..> -> 'a\n   「x メソッドを持つ任意のオブジェクト」を型が表す。\n   ただしオブジェクト機能自体はあまり使われない *)"
+    },
+    "python": {
+      "status": "yes",
+      "note": "実行時はダックタイピングが文化そのもの。typing.Protocol で静的な構造的部分型も書ける (mypy/pyright が検査)。",
+      "code": "from typing import Protocol\n\nclass Drawable(Protocol):\n    def draw(self) -> None: ...\n\n# 継承していなくても、構造が合えば適合\nclass Circle:\n    def draw(self) -> None: ...\n\ndef render(d: Drawable) -> None: ...\nrender(Circle())  # 型チェッカ上 OK"
+    },
+    "ruby": {
+      "status": "partial",
+      "note": "ダックタイピングは Ruby の哲学そのもの (quacks like a duck)。ただし静的な検査はなく、実行時にメソッドがあればいいだけ。構造的部分「型」とは言えない。",
+      "code": "# ダックタイピングは言語文化の中心:\ndef render(x)\n  x.draw # draw を持っていれば何でもよい\nend\n# 型がないので検査はないが、構造の思想そのもの"
+    },
+    "c": {
+      "status": "no",
+      "note": "ない。",
+      "code": "/* 構造体は名前的。構造的互換はない */"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "インターフェース宣言がなく、多重ディスパッチで「必要な関数が定義されていれば動く」世界。formal な interface 適合の概念がないので、事実上のダックタイピング。ただし静的検査はない。",
+      "code": "# 抽象型は名前的だが、実際のプログラミングは\n# 完全にダックタイピング文化:\nfunction area(x)\n    x.w * x.h  # w と h を持つものなら動く\nend\n# 多重ディスパッチの制約もフィールドではなく型で書く"
+    },
+    "elixir": {
+      "status": "partial",
+      "note": "protocol は明示的な実装が必要だが、実際のコードはパターンマッチで構造的に分岐するのでダックタイピング的。静的検査はない。",
+      "code": "# struct の名前は名前的だが、map としての\n# フィールドアクセスは構造的。プロトコルは名前的"
+    },
+    "clojure": {
+      "status": "partial",
+      "note": "マップはすべて同じ構造でキーアクセスなので、事実上のダックタイピング。protocol は nominal 寄り。静的検査はない。",
+      "code": ";; すべてが動的で構造的。map はキーでアクセスするだけ:\n(defn area [{:keys [w h]}] (* w h))\n;; 「w と h を持つもの」なら何でも動く"
+    },
+    "dart": {
+      "status": "no",
+      "note": "nominal。",
+      "code": "// 名前的型付け。interface 実装は明示\n// (暗黙 interface という機能はあるが、implements 宣言は必要)"
+    },
+    "zig": {
+      "status": "partial",
+      "note": "anytype や comptime な型検査で、コンパイル時のダックタイピングが書ける (std.Random などは事実上それ)。ただし部分型の仕組みではない。",
+      "code": "// 名前的だが、comptime なジェネリクス内は構造的:\nfn maxLen(x: anytype) usize {\n    return x.len; // len を持つものなら何でも通る\n}\n// anytype がダックタイピングの役割"
+    },
+    "idris": {
+      "status": "no",
+      "note": "interface (型クラス相当) の実装は明示的。",
+      "code": "-- 名前的型付け。インターフェース実装は宣言が必要"
+    },
+    "agda": {
+      "status": "no",
+      "note": "instance は明示的 (instance argument は自動解決されるが登録は必要)。",
+      "code": "-- 名前的型付け"
+    },
+    "lean": {
+      "status": "no",
+      "note": "typeclass instance は明示的に登録する。",
+      "code": "-- 名前的型付け。インスタンスは宣言が必要だが\n-- 型クラス推論が強力"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "multithreading",
+  "title": "マルチスレッド",
+  "subtitle": "共有メモリの並行処理を安全に書けるか",
+  "description": "スレッドによる並行処理の書きやすさと安全性。観点は「スレッドを作れるか」ではなく (どの言語でもだいたい作れる)、データ競合やデッドロックをどれだけ言語が防いでくれるか。Rust は借用チェックでデータ競合をコンパイル時に排除し、Go は goroutine + channel で軽量スレッドを中核に据え、Swift 6 は strict concurrency でコンパイル時検査に踏み込んだ。Python/Ruby は GIL/GVL により CPU バウンドな並列が実質効かないのが長年の弱点。",
+  "entries": {
+    "typescript": {
+      "status": "partial",
+      "note": "Web Workers / worker_threads + SharedArrayBuffer はあるが、基本はシングルスレッドのイベントループ。SharedArrayBuffer を使うとデータ競合は普通に起こせ、型も守ってくれない。",
+      "code": "// シングルスレッドのイベントループが基本。\n// worker_threads で共有メモリは可能だが、\n// 競合への言語的な保護はない:\nconst worker = new Worker(\"./w.js\", {\n  workerData: sharedBuffer // SharedArrayBuffer は素通し\n});"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "「恐れずに並行処理」は売り文句。Send/Sync トレイトでスレッド間で送っていい型をコンパイル時に区別し、データ競合は構文的に書けない。std::thread、チャネル、rayon など。",
+      "code": "use std::thread;\n\nlet data = vec![1, 2, 3];\nlet handle = thread::spawn(move || {\n    // move により所有権がスレッドに移る。\n    // 元スレッドからはもう触れないので競合しない\n    data.iter().sum::<i32>()\n});\n\n// データ競合はコンパイルエラーになる。\n// 書こうとしても Send/Sync を満たさなければ弾かれる"
+    },
+    "go": {
+      "status": "yes",
+      "note": "goroutine は言語の中核で、channel による通信がイディオム。ただしデータ競合自体は防げず、共有変数の保護はプログラマの責任 (検出は実行時の race detector)。書きやすさはトップだが安全性は自分で守る。",
+      "code": "ch := make(chan int)\n\ngo func() {\n    ch <- compute()  // goroutine は軽量スレッド\n}()\n\nresult := <-ch  // channel で受け渡し"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "Thread/ThreadPool/Task/Parallel/async の層が成熟している。lock 構文や concurrent コレクションもあるが、データ競合の静的防止はない。",
+      "code": "// Thread/Task/Parallel は充実しているが、\n// 競合の検査はない。lock は自発的に:\nlock (sync) {\n    counter++;\n}\n// 付け忘れてもコンパイルは通る"
+    },
+    "cpp": {
+      "status": "partial",
+      "note": "std::thread、atomic、mutex は揃っていて強力だが、データ競合は未定義動作で静かに腐る。防止はすべてプログラマの規律。",
+      "code": "#include <thread>\nstd::thread t([]{ /* ... */ });\nt.join();\n// 仕組みはあるが競合は UB で検査されない。\n// mutex は自発的に (TSan は実行時検査)"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "Swift 6 の strict concurrency で Sendable チェックと actor 分離がコンパイル時に強制され、データ競合を型で防ぐ方向に大きく踏み込んだ。async/await と actor が中心。",
+      "code": "// Swift 6 の strict concurrency では、\n// アクター境界をまたぐ非 Sendable な共有はコンパイルエラー:\nactor Counter {\n    var value = 0\n    func inc() { value += 1 } // アクター内は安全に隔離\n}\n// データ競合をコンパイル時に防ぐ数少ない言語"
+    },
+    "java": {
+      "status": "yes",
+      "note": "スレッドは初期から中核で、java.util.concurrent は成熟。virtual threads (21〜) で軽量スレッド化もした。データ競合の静的防止はない。",
+      "code": "// Thread/synchronized は古くからあるが、\n// 競合の検査はない。synchronized や concurrent\n// コレクションは自発的に:\nsynchronized (lock) {\n    counter++;\n}"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "coroutine はスレッドをまたいで動き、構造化された並行処理が書ける。データ競合の静的防止はないが、shared flow などイディオムは整っている。",
+      "code": "// JVM の仕組み + コルーチン。競合の型検査はないが、\n// StateFlow 等、安全な抽象は充実している"
+    },
+    "scala": {
+      "status": "partial",
+      "note": "JVM のスレッドに乗るが、Future は可変共有を前提にしがち。cats-effect 等で安全な方向に持っていくのが実務。",
+      "code": "// JVM ベース。immutable デフォルトのため実害は少ない。\n// cats-effect の IO は参照透過で競合が起きにくい設計"
+    },
+    "moonbit": {
+      "status": "partial",
+      "note": "async/await ベースの並行処理はあるが、OS スレッドの直接制御はバックエンド (WASM か native か) に依存する。",
+      "code": "// 共有メモリのスレッドというより、\n// async タスクの方向の言語 (詳細は発展途上)"
+    },
+    "php": {
+      "status": "no",
+      "note": "スレッドは標準ではなく (parallel 拡張はある)、基本はリクエストごとに独立したプロセスモデル。",
+      "code": "// リクエスト内はシングルスレッドの共有無しモデル。\n// マルチスレッドという概念自体がない"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "軽量グリーンスレッドと STM (ソフトウェアトランザクショナルメモリ) が言語レベルであり、純粋性のおかげで競合も起きにくい。並行処理はむしろ得意分野。",
+      "code": "-- GHC ランタイムはマルチコア対応で、\n-- IORef の競合はありうるが MVar/STM という優れた解がある:\ncounter <- atomically $ do\n  v <- readTVar var\n  writeTVar var (v + 1)\n  return v\n-- STM はトランザクショナルで競合しない"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": ".NET の基盤に乗る。async ワークフローとエージェント (MailboxProcessor) もある。",
+      "code": "// .NET の仕組みを使う。immutable デフォルトなので\n// 実害は少ないが、型による競合防止はない"
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "OCaml 5 (2022) でやっとマルチコア (domains) が来た。使えるがエコシステムはまだ発展途上。",
+      "code": "(* OCaml 5 で並行ドメインが入ったが、\n   共有メモリの安全性は気をつけて書く必要がある。\n   不変データ中心の文化が助けになる *)"
+    },
+    "python": {
+      "status": "partial",
+      "note": "GIL により CPU バウンドは並列にならないのが長年の弱点。free-threaded ビルド (3.13〜) で改善しつつあるが、拡張モジュールの対応はまだ発展途上。I/O なら asyncio や thread で済む。",
+      "code": "# GIL のためスレッドは並列に Python を実行しない。\n# 共有は自由だが速度上の意味は薄い (I/O 待ちのみ)。\n# no-GIL ビルド (3.13〜) では競合は普通に起きる"
+    },
+    "ruby": {
+      "status": "partial",
+      "note": "GVL があり CPU バウンドは並列にならない。I/O 待ちの並行には使える。",
+      "code": "# GVL があるので並列実行されない。\n# Ractor は共有を制限する設計だが実用度は限定的"
+    },
+    "c": {
+      "status": "partial",
+      "note": "pthread でなんでもできるが、なにも守ってくれない。データ競合は未定義動作。",
+      "code": "#include <pthread.h>\n/* 仕組みはあるが保護はゼロ。mutex は手動: */\npthread_mutex_lock(&m);\ncounter++;\npthread_mutex_unlock(&m);\n/* 付け忘れは誰も教えてくれない */"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "マルチスレッドは組み込みで、@threads マクロで並列ループが手軽。タスクはスレッド間を migrate できる。ただしデータ競合は防げない。",
+      "code": "# Threads.@threads で並列化は手軽:\nThreads.@threads for i in 1:100\n    results[i] = compute(i) # 各 i が独立なら安全\nend\n# ただし共有への競合検査はない"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "BEAM の軽量プロセス (実態はグリーンスレッド的な共有なし並行) を数十万単位で作れる。共有メモリがないのでデータ競合が構造的に存在しない。並行処理はこの言語の存在意義。",
+      "code": "# 共有メモリが存在しないのでデータ競合は起きない。\n# プロセス間はメッセージパッシングのみ:\nEnum.each(1..100, fn i ->\n  Task.start(fn -> compute(i) end)\nend)\n# 「競合しない書き方しか書けない」設計"
+    },
+    "clojure": {
+      "status": "yes",
+      "note": "JVM スレッド + immutable データ構造で競合が起きにくく、atom/ref/agent の STM と core.async もある。並行処理は設計の中心テーマ。",
+      "code": ";; 永続データ構造 + 状態は atom/ref/agent 経由で、\n;; 競合しにくい設計。STM まである:\n(dosync (alter counter inc))\n;; ただし Java の可変オブジェクトを共有すれば競合は起きる"
+    },
+    "dart": {
+      "status": "partial",
+      "note": "isolate モデルでスレッド間の共有メモリがない (メモリを共有しないので競合もない)。並列はできるが、共有メモリのマルチスレッドではない。",
+      "code": "// Isolate 間はメモリを共有しない (メッセージのみ)。\n// 競合は設計上起きない:\nawait Isolate.spawn(worker, message);\n// 共有メモリスレッドはない"
+    },
+    "zig": {
+      "status": "partial",
+      "note": "std.Thread は素直に使えるが、安全性はすべてプログラマの責任。データ競合は未定義動作。",
+      "code": "const t = try std.Thread.spawn(.{}, work, .{});\nt.join();\n// 仕組みはあるが保護はない。\n// ただし意図的に「見えない制御を入れない」設計"
+    },
+    "idris": {
+      "status": "no",
+      "note": "並行処理の仕組みはバックエンド任せで、言語機能としての売りはない。",
+      "code": "-- マルチスレッドの言語組み込みサポートは実質ない"
+    },
+    "agda": {
+      "status": "no",
+      "note": "ない。",
+      "code": "-- 対象外"
+    },
+    "lean": {
+      "status": "partial",
+      "note": "ランタイムにタスクとスレッドプールがあり、IO で並行処理は書ける。ただし中心機能ではない。",
+      "code": "-- Task でスレッドに逃がせるが、\n-- 安全性の体系はなく実用例も少ない"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "multiprocess",
+  "title": "マルチプロセス",
+  "subtitle": "複数プロセスの生成とプロセス間通信",
+  "description": "プロセスを生成し、メッセージやパイプで連携する仕組み。スレッドと違いメモリを共有しないので安全性は上がるが、通信コストは増える。Elixir/Erlang は分散ノード間でプロセスがそのまま通信でき、Julia は分散計算を標準ライブラリに持ち、Python は multiprocessing が標準。シェルの仕事をするなら誰でも子プロセスは作れるが、通信基盤の厚みが違う。",
+  "entries": {
+    "typescript": {
+      "status": "partial",
+      "note": "Node なら child_process.spawn や cluster でプロセスを扱える。ただしプロセス間通信は自前 (stdio の pipe や IPC チャネル)。",
+      "code": "import { fork } from \"node:child_process\";\nconst child = fork(\"./worker.js\");\nchild.send({ task: 1 });\nchild.on(\"message\", (r) => console.log(r));\n// IPC はメッセージベースで素直"
+    },
+    "rust": {
+      "status": "partial",
+      "note": "std::process で子プロセスの生成・stdio のパイプはできる。それ以上の IPC は自前 (crate 頼み)。",
+      "code": "use std::process::Command;\nlet out = Command::new(\"./worker\")\n    .arg(\"--json\")\n    .output()?; // 子プロセスの生成は簡単\n// IPC は自前で (stdin/stdout or ソケット)"
+    },
+    "go": {
+      "status": "partial",
+      "note": "os/exec で子プロセスと pipe は素直に書ける。分散通信は自前。",
+      "code": "cmd := exec.Command(\"./worker\")\nout, err := cmd.Output()\n// 生成は簡単。RPC パッケージ (net/rpc) も標準にある"
+    },
+    "csharp": {
+      "status": "partial",
+      "note": "Process クラスで子プロセス管理はできる。IPC は名前つきパイプ等を別途。",
+      "code": "var proc = Process.Start(\"./worker\");\n// 生成は簡単。IPC はパイプか gRPC 等"
+    },
+    "cpp": {
+      "status": "partial",
+      "note": "fork/exec や popen は OS 直結で書けるが、言語としてのプロセス抽象は薄い (std::process は存在しない)。",
+      "code": "// 標準にプロセス生成すらない (OS 依存)。\n// fork/exec か Boost.Process を使う:\nint pid = fork();\nif (pid == 0) {\n    execl(\"./worker\", \"worker\", (char*)nullptr);\n    _exit(1); // exec 失敗時\n}"
+    },
+    "swift": {
+      "status": "partial",
+      "note": "Process (旧NSTask) に加えて、Swift 6.4 で Subprocess 1.0 の安定な API が来た。",
+      "code": "let proc = Process()\nproc.executableURL = URL(filePath: \"./worker\")\ntry proc.run()\n// Foundation 経由で素直に書ける"
+    },
+    "java": {
+      "status": "partial",
+      "note": "ProcessBuilder で子プロセス。IPC は自前。",
+      "code": "Process proc = new ProcessBuilder(\"./worker\").start();\n// 生成は簡単だが、IPC は標準的な枠組みがない"
+    },
+    "kotlin": {
+      "status": "partial",
+      "note": "JVM と同じ。",
+      "code": "// Java と同じ ProcessBuilder"
+    },
+    "scala": {
+      "status": "partial",
+      "note": "JVM と同じ。Akka はアクター分散だったがライセンス問題で凋落。",
+      "code": "// JVM の ProcessBuilder。\n// Akka (現 Pekko) はプロセスを超えた actor 分散"
+    },
+    "moonbit": {
+      "status": "no",
+      "note": "バックエンド依存で、マルチプロセスの標準的な機能はない。",
+      "code": "// マルチプロセスの標準的な枠組みはない"
+    },
+    "php": {
+      "status": "partial",
+      "note": "pcntl_fork はある (Unix のみ) が、基本は Web サーバーがプロセスを管理するモデルで、自分でプロセスを束ねる文化は薄い。",
+      "code": "// そもそもPHPの実行モデルが「リクエストごとに\n// プロセス/スレッドが独立」のマルチプロセス。\n// pcntl_fork もあるが Web 文脈では使わない"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "process ライブラリで子プロセスは扱える。Cloud Haskell (分散) はあるが主流ではない。",
+      "code": "-- System.Process で生成できる。\n-- distributed-process という Erlang 風の\n-- 分散ライブラリもあるがニッチ"
+    },
+    "fsharp": {
+      "status": "partial",
+      "note": ".NET と同じ。",
+      "code": "// .NET の Process。MailboxProcessor は\n// プロセス内 actor で、分散は Akka.NET 等"
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "Unix モジュールで fork/exec/pipe は素朴に書ける (Unix のみ)。",
+      "code": "(* Unix モジュールで fork/exec はできる。\n   分散の枠組みはない *)"
+    },
+    "python": {
+      "status": "yes",
+      "note": "multiprocessing が標準ライブラリで、プロセスプール・共有メモリ・キューでの IPC までカバーする。GIL を逃れる手段としても実戦的で、プロセスを束ねる文化がある。",
+      "code": "from multiprocessing import Pool, Queue\n\ndef worker(x):\n    return x * x\n\nif __name__ == \"__main__\":\n    # プロセスプールで並列実行\n    with Pool(4) as pool:\n        print(pool.map(worker, range(10)))\n\n    # Queue でプロセス間通信もできる"
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "fork が素直に使え、Process モジュールと IPC (pipe/socket) も整理されている。GVL を避ける手段として puma や unicorn のワーカープロセスモデルは定番で、文化がある。",
+      "code": "pid = Process.spawn(\"./worker\")\n# fork も素直に使える Unix 系言語。\n# ワーカーは Sidekiq/Resque 文化 (プロセスモデル)"
+    },
+    "c": {
+      "status": "yes",
+      "note": "fork/exec/pipe/socket の本家で、OS の機能を直接すべて使える。便利さはないが、できることの自由度は最高。",
+      "code": "pid_t pid = fork();\nif (pid == 0) {\n    execl(\"./worker\", \"worker\", NULL);\n}\n/* 本家。pipe/shared memory も素直に使える */"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "Distributed 標準ライブラリで複数プロセス (複数マシンでも) にまたがる並列計算が書ける。プロセス間の関数呼び出しやフェッチが高水準。科学計算ではこれが売り。",
+      "code": "using Distributed\naddprocs(4)  # ワーカープロセスを4つ起動\n\n# 全ワーカーに配って並列計算\nresult = @distributed (+) for i in 1:100\n    heavy_compute(i)\nend"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "BEAM のプロセスは軽量で分散対応。ノード (別マシンの BEAM インスタンス) 間でプロセスがそのままメッセージを送り合える。分散システムを言語レベルで書けるのは唯一無二。",
+      "code": "# ノード間でプロセスにメッセージを送れる\n# (別マシンの BEAM ノードでも同じ構文)\nsend({:worker, :\"node1@host\"}, {:ping, self()})\n\nreceive do\n  {:pong, from} -> IO.inspect(from)\nend"
+    },
+    "clojure": {
+      "status": "partial",
+      "note": "JVM のプロセス起動はできるが、マルチプロセスのイディオムは薄い (並行はスレッドと core.async)。",
+      "code": ";; Java の ProcessBuilder 経由"
+    },
+    "dart": {
+      "status": "partial",
+      "note": "Process.run で子プロセスは起こせる。Isolate はプロセスではない。",
+      "code": "// Isolate はプロセスではないが、\n// メモリを共有しない並行単位として近い役割。\n// OS プロセスは Process.run"
+    },
+    "zig": {
+      "status": "partial",
+      "note": "std.process で子プロセスと pipe は扱える。IPC の高水準な仕組みはない。",
+      "code": "// std.process.Child で生成はできる。\n// IPC は自前"
+    },
+    "idris": {
+      "status": "no",
+      "note": "並行・分散の言語機能はない。",
+      "code": "-- 対象外"
+    },
+    "agda": {
+      "status": "no",
+      "note": "ない。",
+      "code": "-- 対象外"
+    },
+    "lean": {
+      "status": "no",
+      "note": "ない。",
+      "code": "-- IO.Process で子プロセスは作れるが、\n-- 分散の枠組みはない"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "compile-time-eval",
+  "title": "コンパイル時評価",
+  "subtitle": "コンパイル時にプログラムを実行し、結果をコードや定数にする",
+  "description": "コンパイル時に言語のコードを実行する能力。constexpr/comptime のような定数評価から、マクロによるコード生成、型の計算まで幅広い。Zig の comptime は「実行時と同じ言語がそのままコンパイル時に走る」設計で、C++ の constexpr/consteval は年々強化され、Lisp 系 (Clojure・Elixir) のマクロは言語そのものがコンパイル時に動く。TypeScript は型レベルの計算はチューリング完全だが、値レベルのコンパイル時評価はない。",
+  "entries": {
+    "typescript": {
+      "status": "no",
+      "note": "値レベルのコンパイル時評価はない (as const は型の話で評価ではない)。型レベルの計算は強力だが、実行結果を値として埋め込むことはできない。",
+      "code": "// 型レベルではチューリング完全な計算ができるが、\n// 値レベルのコンパイル時評価はない:\nconst x = expensive(); // 必ず実行時に走る\n// const enum 程度がせいぜい"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "const fn はコンパイル時に実行でき、const generics と組み合わせて使える。マクロはコンパイル時にコード生成。ただし comptime 評価できる処理は制限がある (I/O やヒープ操作は不可)。",
+      "code": "const fn fibonacci(n: u64) -> u64 {\n    match n {\n        0 => 0,\n        1 => 1,\n        _ => fibonacci(n - 1) + fibonacci(n - 2),\n    }\n}\n\n// コンパイル時に計算されてバイナリに埋め込まれる\nconst F20: u64 = fibonacci(20);"
+    },
+    "go": {
+      "status": "partial",
+      "note": "定数式はコンパイル時に任意精度で評価されるが、関数のコンパイル時実行はない。go generate はコード生成の仕組みであって評価ではない。",
+      "code": "const x = 1 << 10 // 定数式はコンパイル時だが、\n// 関数呼び出しは含められない。\n// 任意コードのコンパイル時実行はない"
+    },
+    "csharp": {
+      "status": "partial",
+      "note": "const の定数式はコンパイル時に評価されるが限定的。Source Generator はコンパイル時にコード生成できるが、言語の式をそのまま評価する仕組みではない。",
+      "code": "const int x = 1 << 10; // 定数式のみ。\n// 任意コードのコンパイル時実行はない。\n// (ソースジェネレータは別物: コード生成の枠組み)"
+    },
+    "cpp": {
+      "status": "yes",
+      "note": "constexpr / consteval / constinit で関数をコンパイル時に実行でき、年々できることが広がっている (C++23 でかなり自由)。template メタプログラミングより遥かに書きやすくなった。",
+      "code": "constexpr int fib(int n) {\n    return n <= 1 ? n : fib(n - 1) + fib(n - 2);\n}\nconstexpr int f10 = fib(10); // コンパイル時に計算される\n// consteval なら強制、constexpr なら可能なら。\n// C++23/26 でできることは大きく拡大した"
+    },
+    "swift": {
+      "status": "partial",
+      "note": "限定的な定数評価と macro (コンパイル時のコード生成) はあるが、comptime 的な自由な評価ではない。",
+      "code": "// コンパイル時評価の仕組みはほぼない\n// (最適化で定数畳み込みはされるが保証はない)。\n// マクロはコンパイル時に動くが式の評価ではない"
+    },
+    "java": {
+      "status": "partial",
+      "note": "定数式のコンパイル時評価はあるが、プリミティブと文字列の限定的なものだけ。アノテーションプロセッサはコード生成であって評価ではない。",
+      "code": "// 定数式のみ。任意コードのコンパイル時実行はない"
+    },
+    "kotlin": {
+      "status": "partial",
+      "note": "const val のコンパイル時定数はあるが限定的。",
+      "code": "const val x = 1 shl 10 // 定数式のみ。\n// 関数のコンパイル時実行はない"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "Scala 3 の inline 指定でメソッドのコンパイル時展開・評価ができ、compiletime パッケージの操作やマクロでコンパイル時に普通の Scala コードが動く。",
+      "code": "inline def fib(n: Int): Int =\n  if n <= 1 then n else fib(n - 1) + fib(n - 2)\n\nval f10 = fib(10) // inline が畳み込まれればコンパイル時に\n// transparent inline なら型レベルに結果が出る。\n// JVM 言語では最強の部類"
+    },
+    "moonbit": {
+      "status": "no",
+      "note": "comptime 的な機能はない。",
+      "code": "// コンパイル時評価の一般的な仕組みはない"
+    },
+    "php": {
+      "status": "no",
+      "note": "ない。",
+      "code": "// ない (定数式のみ)"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "Template Haskell でコンパイル時に Haskell コードを実行してコード生成できる。型レベルの計算も含めれば最強格のひとつ。ただし書き味は二段構えになる。",
+      "code": "-- Template Haskell で任意コードをコンパイル時に\n-- 実行してコードを生成できる:\n-- $(deriveJSON defaultOptions ''User)\n-- のように、コンパイル時に走ったコードが\n-- インスタンス宣言を生成する"
+    },
+    "fsharp": {
+      "status": "partial",
+      "note": "quotation で式を取り出せるが、コンパイル時に実行して埋め込む主流の仕組みではない。",
+      "code": "// コンパイル時評価は限定的。\n// 型プロバイダはコンパイル時に外部データを読むが、\n-- 式の評価というより型生成"
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "ppx によるコンパイル時の AST 変換は発達しているが、言語の式をコンパイル時に評価する話とは少し違う。",
+      "code": "(* 一般的なコンパイル時評価はない *)"
+    },
+    "python": {
+      "status": "no",
+      "note": "すべて実行時 (デコレータは import 時に動くが、コンパイルはインタプリタ言語なので違う)。Numba や Cython は外の世界。",
+      "code": "# すべて実行時。「コンパイル時」という概念がほぼない"
+    },
+    "ruby": {
+      "status": "no",
+      "note": "すべて実行時。",
+      "code": "# すべて実行時"
+    },
+    "c": {
+      "status": "no",
+      "note": "プリプロセッサはトークン操作であって C の評価ではない。定数式は初期化子くらいで、関数のコンパイル時実行はない。",
+      "code": "/* 定数式のみ。_Static_assert で条件は検査できるが\n   任意コードの実行はない */"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "generated function でコンパイル時に型情報を使ったコード生成ができ、マクロもある。JIT 言語なので「コンパイル時」の境界は独特だが、能力は高い。",
+      "code": "# マクロはコンパイル時に動き、generated function は\n# 型を見てコードを生成できる。\n# コンパイル時の計算力は Lisp 系の伝統で強い"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "マクロが言語の中核で、コンパイル時に Elixir コードが普通に動く。compile-time な構成値の評価も当然。ホモイコニシティの恩恵。",
+      "code": "# マクロはコンパイル時に実行される。\n# モジュール属性で定数をコンパイル時に埋め込む文化:\n@config Application.compile_env(:app, :key)\n# コンパイル時の評価が言語の日常的な一部"
+    },
+    "clojure": {
+      "status": "yes",
+      "note": "マクロはコンパイル時に動く Clojure そのもの。ホモイコニックなので変換も自然。コンパイル時評価の本家筋。",
+      "code": ";; マクロはコンパイル時に実行される Clojure コード。\n;; リード時評価 #=(...) もある:\n(defmacro build-time [] (str (java.time.Instant/now)))\n;; コンパイル時の計算は Lisp の標準装備"
+    },
+    "dart": {
+      "status": "partial",
+      "note": "const のコンパイル時評価はあるが、関数のコンパイル時実行はない。",
+      "code": "const x = 1 << 10; // const はコンパイル時定数だが\n// 使えるのは制限された式のみ。\n// 任意関数のコンパイル時実行はない"
+    },
+    "zig": {
+      "status": "yes",
+      "note": "comptime は言語の中核で、ほぼ同じ言語がそのままコンパイル時に動く。型の生成すら comptime の関数で書く。ジェネリクスは専用構文ではなく comptime の引数に過ぎない。この機能の優等生。",
+      "code": "// この関数はコンパイル時にも実行時にも動く\nfn fibonacci(n: u64) u64 {\n    if (n <= 1) return n;\n    return fibonacci(n - 1) + fibonacci(n - 2);\n}\n\n// comptime を付けるとコンパイル時に必ず評価される\nconst f20 = comptime fibonacci(20);\n\n// 型すら comptime の計算で作れる\nfn Vec(comptime T: type) type {\n    return struct { items: []T };\n}"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "型検査は評価を含むので、コンパイル時に普通の関数が動くことは日常的。値を型の計算に使うこと自体が前提の言語。",
+      "code": "-- 型検査の過程で任意の計算がコンパイル時に\n-- 実行されるのが依存型の本質。\n-- コンパイル時と実行時に壁がない"
+    },
+    "agda": {
+      "status": "yes",
+      "note": "同じく。型付けの過程で定義的な評価が行われる。",
+      "code": "-- 同じく型検査=計算。コンパイル時に任意の項を\n-- 評価できるのが言語の前提"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "同じく。さらに macro システムや elaborator が強力で、コンパイル時の拡張は実用度が高い。",
+      "code": "-- 同じく型検査で任意の計算が動く。\n-- さらにマクロ・elaborator の層でも計算できる"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "dependent-types",
+  "title": "依存型",
+  "subtitle": "値を含む型。型が値に依存する",
+  "description": "型が値に依存できる仕組み。例えば「長さ n の配列」の型は n (値) を型に含み、インデックスアクセスの境界チェックがコンパイル時に証明できる。「値が red と等しい文字列」のようなリテラル型の一般化もこれ。TypeScript のテンプレートリテラル型や整数リテラル型は、型に特定の「形」を埋め込む点でかすりはするが、型が任意の値に依存することはできない。Idris・Agda・Lean が本実装で、Haskell は拡張を重ねて漸近している。証明が書けるので仕様の正しさを型に直接埋め込めるが、コストは証明を書くこと。",
+  "entries": {
+    "typescript": {
+      "status": "no",
+      "note": "型は値に依存できない。テンプレートリテラル型や整数リテラル型は型にリテラルを埋め込むだけで、計算された値への依存は書けない。",
+      "code": "// 値で型をパラメータ化することはできない。\n// as const のタプルで長さが型に出るのが精一杯:\nconst xs = [1, 2, 3] as const; // 型は readonly [1, 2, 3]\n// 「長さ n の配列」を関数の型で要求するのは不可能"
+    },
+    "rust": {
+      "status": "partial",
+      "note": "const generics で「長さ N の配列」([T; N]) のような値を含む型は書ける。ただし依存先はコンパイル時定数の整数などに限定で、完全な依存型ではない。",
+      "code": "// const generics で整数パラメータは持てる:\nstruct Matrix<const N: usize> {\n    data: [[f64; N]; N], // サイズが型に入る\n}\n// ただし「値から計算した型」や任意の値の依存は書けない"
+    },
+    "go": {
+      "status": "no",
+      "note": "ない。",
+      "code": "// 概念がない"
+    },
+    "csharp": {
+      "status": "no",
+      "note": "ない。",
+      "code": "// 概念がない"
+    },
+    "cpp": {
+      "status": "partial",
+      "note": "std::array<T, N> のように非型テンプレートパラメータで値を型に埋め込める。ただしコンパイル時定数限定で、実行時の値や任意の計算への依存はできない。",
+      "code": "template <std::size_t N>\nstruct Matrix {\n    double data[N][N]; // 非型テンプレートパラメータ\n};\n// 整数の埋め込みはできるが、\n// 値に依存した型の計算は限定的"
+    },
+    "swift": {
+      "status": "no",
+      "note": "ない。",
+      "code": "// 概念がない"
+    },
+    "java": {
+      "status": "no",
+      "note": "ない。",
+      "code": "// 概念がない"
+    },
+    "kotlin": {
+      "status": "no",
+      "note": "ない。",
+      "code": "// 概念がない"
+    },
+    "scala": {
+      "status": "partial",
+      "note": "path-dependent type はある (オブジェクトのメンバ型がインスタンスに依存する)。ただしこれは「値ではなく型のパス」の話で、配列の長さを型で追うような使い方はできない。",
+      "code": "// 直接的にはないが、型レベル整数 (literal type) と\n// パス依存型でかなり寄せられる。\n// 「長さの型レベル表現」はライブラリで実現されてきた"
+    },
+    "moonbit": {
+      "status": "no",
+      "note": "ない。",
+      "code": "// 概念がない"
+    },
+    "php": {
+      "status": "no",
+      "note": "ない。",
+      "code": "// 概念がない"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "DataKinds・type families・GADTs・singletons でかなり依存型に近いことができる (型レベルの長さつきベクタも書ける)。ただし完全な依存型ではなく、書き味は多重言語的になる。",
+      "code": "-- 本物の依存型はないが、GADT + DataKinds + 型族で\n-- 擬似的に実現できる (が、大変):\ndata Vec :: Nat -> Type -> Type where\n  VNil :: Vec 0 a\n  VCons :: a -> Vec n a -> Vec (n + 1) a\n-- 「長さ n のベクトル」が書けるが割に合わないことも"
+    },
+    "fsharp": {
+      "status": "no",
+      "note": "ない。",
+      "code": "// 概念がない (測定単位はあるが別物)"
+    },
+    "ocaml": {
+      "status": "no",
+      "note": "GADTs はあるが依存型ではない。",
+      "code": "(* GADT で限定的に近づけるが、本物ではない *)"
+    },
+    "python": {
+      "status": "no",
+      "note": "ない。",
+      "code": "# 型検査が静的にないので対象外"
+    },
+    "ruby": {
+      "status": "no",
+      "note": "ない。",
+      "code": "# 対象外"
+    },
+    "c": {
+      "status": "no",
+      "note": "ない。",
+      "code": "/* 概念がない */"
+    },
+    "julia": {
+      "status": "partial",
+      "note": "パラメトリック型で値 (Val や整数) を型に埋め込める。ただし型が値の性質を証明する用途ではなく、ディスパッチのスイッチとして使うもの。検査も静的ではない。",
+      "code": "# 値を型パラメータに持てる (Val{3} 等) ので、\n# 一部の依存型っぽいことは書ける:\nfunction first_n(xs::Vector, ::Val{N}) where N\n    xs[1:N]\nend\n# ただし検査は実行時 (動的言語)"
+    },
+    "elixir": {
+      "status": "no",
+      "note": "ない。",
+      "code": "# 対象外"
+    },
+    "clojure": {
+      "status": "no",
+      "note": "ない。",
+      "code": ";; 対象外"
+    },
+    "dart": {
+      "status": "no",
+      "note": "ない。",
+      "code": "// 概念がない"
+    },
+    "zig": {
+      "status": "partial",
+      "note": "型は comptime の第一級の値なので、「型を返す関数」や「値に依存する型の構成」はごく自然に書ける (generic はそれでできている)。ただし型レベルの証明はできないので、完全な依存型とは別物。",
+      "code": "// 型は comptime の第一級の値なので、\n// 「値から型を計算する」ことは自然に書ける:\nfn Matrix(comptime n: usize) type {\n    return struct { data: [n][n]f64 };\n}\n// 検査の厳密さは依存型言語に劣るが発想は近い"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "依存型を持つ実用言語の代表。「長さ n のベクタ」のような型を普通に書け、インデックスの境界はコンパイル時に検査される。",
+      "code": "import Data.Vect\n\n-- Vect n a は「長さ n の a のリスト」\nappend : Vect n a -> Vect m a -> Vect (n + m) a\n\n-- 境界内であることを型が保証するアクセス\nindex : Fin n -> Vect n a -> a\n\n-- 範囲外のインデックスはコンパイルエラー。\n-- 実行時チェックは要らない"
+    },
+    "agda": {
+      "status": "yes",
+      "note": "依存型の本家のひとつ。型と値の区別がなく、任意の性質を型に書いて証明できる。表現力は上限なしだが、証明のコストは高い。",
+      "code": "data Vec (A : Set) : Nat → Set where\n  []  : Vec A zero\n  _∷_ : A → Vec A n → Vec A (suc n)\n\n-- 「長さ n のベクタ」に正確な型がつく。\n-- 頭を取る head は空でないことだけ型で要求できる"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "依存型を持ちながら汎用プログラミング言語としても整っている。型に値と証明を埋め込み、数学ライブラリでの実績もある。記法も現代的。",
+      "code": "-- 「長さ n の配列」\ndef head? {α : Type} : Vector α (n + 1) → α\n  | ⟨a :: _, _⟩ => a\n\n-- n + 1 という型があるので、空チェックは型が強制する。\n-- 実行時のチェックは要らない"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "higher-kinded-types",
+  "title": "高階カインド型",
+  "subtitle": "「型構築子」を抽象化する (List や Option そのものを引数にする)",
+  "description": "List<A> や Option<A> のような「型を受けて型を返すもの (型構築子)」そのものを、ジェネリクスの引数や型クラスの対象にできるか。例えば Functor<F> のように「F がなんであれ map できる」という抽象化が書ける。Haskell と Scala は言語機能として持ち、TypeScript や Rust は持たない (fp-ts などのエンコーディングで擬似的に表現する流派はある)。依存型言語ではカインドも普通の型なので当然書ける。",
+  "entries": {
+    "typescript": {
+      "status": "partial",
+      "note": "言語機能としてはない。ただし fp-ts 流派のエンコーディング (Kind インターフェースと URI の登録) で擬似的に表現する実践はあり、型システムの柔軟さでかなり実用になる。ただしこれはトリックであって機能ではない。",
+      "code": "// fp-ts 流派のエンコーディング (擬似的な再現)\ninterface URItoKind<A> {\n  Option: Option<A>;\n  Array: Array<A>;\n}\ntype URIS = keyof URItoKind<A>;\ntype Kind<F extends URIS, A> = URItoKind<A>[F];\n\n// これで「F がなんであれ」という抽象化を\n// 無理やり書けるが、本来の高階カインド型ではない"
+    },
+    "rust": {
+      "status": "no",
+      "note": "ない。generic associated types (GAT) で関連型にパラメータを持たせることはできるが、型構築子そのものを抽象化する話ではない。",
+      "code": "// Functor<F> のような「型コンストラクタへの抽象」は\n// 書けない。GATs で部分的に寄せられるが限定的:\ntrait Functor {\n    type Of<T>; // これは書けない (HKT が必要)\n}\n// 実際は具体的な型ごとに書くか、クレートの工夫に頼る"
+    },
+    "go": {
+      "status": "no",
+      "note": "ない。",
+      "code": "// 概念がない"
+    },
+    "csharp": {
+      "status": "no",
+      "note": "ない。",
+      "code": "// 概念がない"
+    },
+    "cpp": {
+      "status": "partial",
+      "note": "template template パラメータで「テンプレートをテンプレートの引数にする」ことはできる。しかし concept による制約やカインドの区別は弱く、高階カインド型というほどの抽象化基盤ではない。",
+      "code": "// 直接的な HKT はないが、template template パラメータが\n// かなり近い能力を持つ:\ntemplate <template <typename> class F, typename A>\nstruct Apply {\n    using type = F<A>; // 「型コンストラクタ」を渡せる\n};\n// ただし制約や推論は Haskell には遠く及ばない"
+    },
+    "swift": {
+      "status": "no",
+      "note": "ない。長年の要望はあるが入っていない。",
+      "code": "// 概念がない (要望は長年ある)"
+    },
+    "java": {
+      "status": "no",
+      "note": "ない。",
+      "code": "// 概念がない"
+    },
+    "kotlin": {
+      "status": "no",
+      "note": "ない。Arrow のエンコーディングがかつてあったが言語機能ではない。",
+      "code": "// 概念がない (Arrow ライブラリのエンコーディングは\n// かつてあったが複雑)"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "型構築子を型パラメータに取れる (F[_] の記法)。Functor[F[_]] のような型クラスの抽象化が普通に書ける JVM 系では稀少な言語。",
+      "code": "// F は型構築子 (List や Option など)\ntrait Functor[F[_]] {\n  def map[A, B](fa: F[A])(f: A => B): F[B]\n}\n\n// 「どんな F でも map できる」という抽象化が書ける"
+    },
+    "moonbit": {
+      "status": "no",
+      "note": "ない。",
+      "code": "// 概念がない"
+    },
+    "php": {
+      "status": "no",
+      "note": "ない。",
+      "code": "// 概念がない"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "この機能の本家。Functor・Monad などの型クラスは高階カインドの型変数 (* -> *) を抽象化している。関数型プログラミングの抽象化の土台。",
+      "code": "class Functor f where\n  fmap :: (a -> b) -> f a -> f b\n  -- f は * -> * というカインド\n  -- (型を受けて型を返すもの) ならなんでもいい\n\n-- List でも Maybe でも、同じ fmap で書ける"
+    },
+    "fsharp": {
+      "status": "no",
+      "note": "ない。F# コミュニティでは有名な欠如で、inline + SRTP で擬似的にやる流派がある。",
+      "code": "// ない。型コンストラクタの抽象はできず、\n// Functor 則の共通化はできない (.NET の制約)"
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "型システムとしてはないが、functor (モジュールを受けてモジュールを返す) がモジュールレベルで相当の抽象化を担う。ただし型クラス的な使い勝手とは別物。",
+      "code": "(* 直接的な HKT はないが、ml-module は型コンストラクタ\n   相当をパラメータに取れるので相当のことができる:\n   module type FUNCTOR = sig type 'a t val map ... end\n   ファンクタ (モジュールの関数) がその役割 *)"
+    },
+    "python": {
+      "status": "no",
+      "note": "ない。",
+      "code": "# 静的型での話なので対象外"
+    },
+    "ruby": {
+      "status": "no",
+      "note": "ない。",
+      "code": "# 対象外"
+    },
+    "c": {
+      "status": "no",
+      "note": "ない。",
+      "code": "/* 概念がない */"
+    },
+    "julia": {
+      "status": "partial",
+      "note": "型は第一級の値なので、型構築子を引数にとる関数は普通に書ける (Array 自体を渡せる)。ただしカインドによる制約や静的な検査はなく、事実上のダックタイピング。",
+      "code": "# 型は第一級の値なので、Array 自体を引数に\n# 渡して計算できる。「カインド」という静的な\n# 制約体系はないが実用上の自由度は高い"
+    },
+    "elixir": {
+      "status": "no",
+      "note": "ない。",
+      "code": "# 対象外"
+    },
+    "clojure": {
+      "status": "no",
+      "note": "ない。",
+      "code": ";; 対象外"
+    },
+    "dart": {
+      "status": "no",
+      "note": "ない。",
+      "code": "// 概念がない"
+    },
+    "zig": {
+      "status": "no",
+      "note": "ない。型は comptime の値だが、カインドの階層を制約する概念はない。",
+      "code": "// comptime の型は値なので、「型を返す関数」を\n// パラメータに取ることは自然に書ける。\n// ただしカインドによる静的な制約体系はない"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "カインドも普通の型なので当然書ける (Functor f where f : Type -> Type のように)。Haskell と同系でさらに一般。",
+      "code": "-- 依存型言語なので型コンストラクタは普通の値。\n-- f : Type -> Type を受け取る関数は自然:\ninterface Functor (f : Type -> Type) where\n  map : (a -> b) -> f a -> f b\n-- カインドという区別すら意識不要"
+    },
+    "agda": {
+      "status": "yes",
+      "note": "型の階層 (Set, Set1, ...) があり、型構築子の抽象化は普通に書ける。",
+      "code": "-- 同じく型は第一級。Set → Set の関数は\n-- 普通に抽象化できる"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "typeclass で Type → Type を抽象化するのは普通。Mathlib でも多用されている。",
+      "code": "-- 型コンストラクタは普通の値:\nclass Functor (f : Type → Type) where\n  map : (a → b) → f a → f b\n-- 依存型なので制約も精密に書ける"
+    }
+  }
+});
 
 EXPRESSIONS.push({
   "id": "null-safety",
@@ -1641,7 +2066,7 @@ EXPRESSIONS.push({
     "moonbit": {
       "status": "yes",
       "note": "関数が投げうるエラーを型シグネチャに宣言する仕組み (f()!Error) があり、呼び出し側は try で処理する。エラーが型に現れる珍しい言語。",
-      "code": "fn parse(s : String) -> Int!ParseError {\n  // 失敗したら ParseError を raise\n  ...\n}\nfn use_it() -> Unit {\n  let n = parse!(\"42\") // 伝播を明示\n}"
+      "code": "fn parse(s : String) -> Int!ParseError {\n  match parse_int(s) {\n    Some(n) => n * 2\n    None => raise ParseError::NotANumber\n  }\n}\n\nfn use_it() -> Unit {\n  try {\n    let n = parse!(\"42\")  // ! でエラーの伝播を明示\n    println(n)\n  } catch {\n    e => println(\"failed\")\n  }\n}"
     },
     "php": {
       "status": "no",
@@ -1874,7 +2299,7 @@ EXPRESSIONS.push({
     "go": {
       "status": "yes",
       "note": "goroutine はこの用途の代名詞。go f() で軽量スレッドが立ち、チャネルで通信する。関数の色もなく同期的に書ける。",
-      "code": "func fetchAll(urls []string) []string {\n    results := make(chan string, len(urls))\n    for _, u := range urls {\n        go func(u string) {\n            results <- fetch(u) // そのまま書ける\n        }(u)\n    }\n    // ...\n}"
+      "code": "func fetchAll(urls []string) []string {\n    results := make(chan string, len(urls))\n    for _, u := range urls {\n        go func(u string) {\n            results <- fetch(u) // そのまま書ける\n        }(u)\n    }\n    out := make([]string, len(urls))\n    for i := range urls {\n        out[i] = <-results // 全部の結果を回収\n    }\n    return out\n}"
     },
     "csharp": {
       "status": "yes",
@@ -1909,7 +2334,7 @@ EXPRESSIONS.push({
     "moonbit": {
       "status": "partial",
       "note": "async/await 相当のサポートが追加されつつあるが、エコシステムは発展途上。詳細は公式ドキュメント参照。",
-      "code": "// async fn fetch_all() { ... }\n// (MoonBit の非同期サポートは進化中)"
+      "code": "// async/await 相当のサポートが追加されつつある\nasync fn fetch_all(urls : Array[String]) -> Array[String] {\n  let tasks = urls.map(fn(u) { spawn fetch(u) })\n  tasks.map(fn(t) { t.wait() })\n}\n// (MoonBit の非同期サポートは進化中。詳細は公式参照)"
     },
     "php": {
       "status": "no",
@@ -2237,7 +2662,7 @@ EXPRESSIONS.push({
     "zig": {
       "status": "no",
       "note": "メソッドという言語機能がなく (名前空間つきの関数があるだけ)、既存の宣言に後から追加する仕組みもない。",
-      "code": "fn shout(s: []const u8) []const u8 {\n    // ... 自由関数として書くのみ\n}"
+      "code": "fn shout(s: []const u8, buf: []u8) []const u8 {\n    // 自由関数として書くのみ。\n    // s.shout() のような構文は言語にない\n    const up = std.ascii.upperString(buf, s);\n    return up;\n}"
     },
     "idris": {
       "status": "partial",
@@ -2311,7 +2736,7 @@ EXPRESSIONS.push({
     "moonbit": {
       "status": "yes",
       "note": "ラベル付き引数と省略可能引数の仕組みがある。",
-      "code": "fn connect(host~ : String = \"localhost\", port~ : Int = 8080) -> Unit {\n  // ...\n}\n// connect(port=3000) のように呼べる"
+      "code": "fn connect(host~ : String = \"localhost\", port~ : Int = 8080) -> Unit {\n  println(host)\n  println(port)\n}\n\nfn main {\n  connect(port=3000) // ラベルを付けて渡せる\n}"
     },
     "php": {
       "status": "yes",
@@ -2693,7 +3118,7 @@ EXPRESSIONS.push({
     "swift": {
       "status": "partial",
       "note": "move-only 型 (~Copyable) が Swift に導入されつつあり、deinit つきの非コピー型で消費を制御できる。ただし完全な線形性の強制ではない。",
-      "code": "struct File: ~Copyable { // コピー不可\n    // ...\n}\n// move セマンティクスは得られるが線形性ではない"
+      "code": "struct File: ~Copyable { // コピー不可にできる\n    var fd: Int32\n    deinit { close(fd) } // 非コピー型は deinit を持てる\n}\n\nfunc use(_ f: consuming File) {\n    // f は move され、ここで所有権が消費される\n} // ただし「必ず使い切る」線形性の強制ではない"
     },
     "java": {
       "status": "no",
