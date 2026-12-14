@@ -376,9 +376,13 @@ td.expr-cell {
   position: absolute;
   top: 0.3rem;
   right: 0.3rem;
-  width: 0.95rem;
-  height: 0.95rem;
+  width: 1rem;
+  aspect-ratio: 1 / 1;
+  height: auto;
   padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 1px solid var(--muted);
   border-radius: 50%;
   background: transparent;
