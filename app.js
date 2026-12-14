@@ -40,17 +40,23 @@ if (!COLUMN_SORT_MODES.includes(columnSortMode)) columnSortMode = "score";
 
 function computeLangOrder() {
   // Array#sort は安定ソートなので、同点は定義順を維持する
+  let list;
   if (columnSortMode === "score") {
-    return [...LANGUAGES].sort((a, b) => langScore(b) - langScore(a));
+    list = [...LANGUAGES].sort((a, b) => langScore(b) - langScore(a));
+  } else if (columnSortMode === "popularity") {
+    list = [...LANGUAGES].sort((a, b) => a.pop - b.pop);
+  } else if (columnSortMode === "year") {
+    list = [...LANGUAGES].sort((a, b) => a.year - b.year);
+  } else {
+    list = [...LANGUAGES];
   }
-  if (columnSortMode === "popularity") {
-    return [...LANGUAGES].sort((a, b) => a.pop - b.pop);
-  }
-  if (columnSortMode === "year") {
-    return [...LANGUAGES].sort((a, b) => a.year - b.year);
-  }
-  return [...LANGUAGES];
+  return list.filter((l) => !hiddenLangs.has(l.id));
 }
+
+// 表示する言語のフィルタ。未指定なら全言語表示
+let hiddenLangs = new Set(
+  JSON.parse(localStorage.getItem("hiddenLangs") || "[]").filter((id) =>
+    LANGUAGES.some((l) => l.id === id)));
 
 let LANG_ORDER = computeLangOrder();
 
@@ -370,6 +376,104 @@ function initColumnSortControl() {
     `<span class="mark no">✗</span> できない・代替手段で諦める = 0点 )`;
   document.querySelector(".hint").before(legend);
   updateScoreLegend();
+
+  initLangFilterControl();
+}
+
+// 「表示する言語」フィルタ。ソート行の下にドロップダウン式チェックリストを置く
+function initLangFilterControl() {
+  const row = document.createElement("div");
+  row.className = "lang-filter";
+  const label = document.createElement("span");
+  label.className = "col-sort-label";
+  label.textContent = "表示する言語:";
+  row.appendChild(label);
+
+  const btn = document.createElement("button");
+  btn.className = "lang-filter-btn";
+  const refreshBtnLabel = () => {
+    const n = LANGUAGES.length - hiddenLangs.size;
+    btn.textContent =
+      n === LANGUAGES.length ? `全言語 (${n}) ▾` : `${n} 言語を表示中 ▾`;
+  };
+  refreshBtnLabel();
+  row.appendChild(btn);
+
+  const panel = document.createElement("div");
+  panel.className = "lang-filter-panel";
+  panel.hidden = true;
+
+  const tools = document.createElement("div");
+  tools.className = "lang-filter-tools";
+  for (const [text, fn] of [
+    ["全選択", () => hiddenLangs.clear()],
+    ["全解除", () => LANGUAGES.forEach((l) => hiddenLangs.add(l.id))],
+  ]) {
+    const b = document.createElement("button");
+    b.className = "lang-filter-tool";
+    b.textContent = text;
+    b.addEventListener("click", () => {
+      fn();
+      syncCheckboxes();
+      applyLangFilter();
+      refreshBtnLabel();
+    });
+    tools.appendChild(b);
+  }
+  panel.appendChild(tools);
+
+  const list = document.createElement("div");
+  list.className = "lang-filter-list";
+  const checkboxes = [];
+  for (const lang of LANGUAGES) {
+    const item = document.createElement("label");
+    item.className = "lang-filter-item";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = !hiddenLangs.has(lang.id);
+    cb.dataset.langId = lang.id;
+    cb.addEventListener("change", () => {
+      if (cb.checked) hiddenLangs.delete(lang.id);
+      else hiddenLangs.add(lang.id);
+      applyLangFilter();
+      refreshBtnLabel();
+    });
+    checkboxes.push(cb);
+    item.appendChild(cb);
+    item.appendChild(document.createTextNode(` ${lang.name}`));
+    list.appendChild(item);
+  }
+  panel.appendChild(list);
+  row.appendChild(panel);
+
+  const syncCheckboxes = () => {
+    checkboxes.forEach((cb) => {
+      cb.checked = !hiddenLangs.has(cb.dataset.langId);
+    });
+  };
+
+  btn.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    panel.hidden = !panel.hidden;
+  });
+  // パネル外クリックで閉じる
+  document.addEventListener("click", (ev) => {
+    if (!panel.hidden && !row.contains(ev.target)) panel.hidden = true;
+  });
+
+  document.querySelector(".score-legend").after(row);
+}
+
+function applyLangFilter() {
+  localStorage.setItem("hiddenLangs", JSON.stringify([...hiddenLangs]));
+  const prev = openCell ? { ...openCell } : null;
+  renderTable();
+  if (prev && !hiddenLangs.has(prev.langId)) {
+    const row = document.querySelector(`tr.expr-row[data-expr-id="${CSS.escape(prev.exprId)}"]`);
+    const expr = EXPRESSIONS.find((e) => e.id === prev.exprId);
+    const lang = LANGUAGES.find((l) => l.id === prev.langId);
+    if (row && expr && lang) toggleDetail(expr, lang, row);
+  }
 }
 
 function updateScoreLegend() {

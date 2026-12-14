@@ -389,3 +389,67 @@ td.expr-cell {
   color: var(--muted);
   margin: 0.3rem 0 0.5rem;
 }
+
+/* 「表示する言語」フィルタ。ソート行の下、凡例と同じ帯 */
+.lang-filter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+.lang-filter-btn {
+  font: inherit;
+  color: var(--fg);
+  background: var(--header-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.2rem 0.6rem;
+  cursor: pointer;
+}
+.lang-filter-btn:hover { border-color: var(--accent); }
+.lang-filter-panel {
+  position: absolute;
+  top: 100%;
+  left: 6.5rem;
+  z-index: 40;
+  background: var(--header-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+  padding: 0.5rem;
+  min-width: 320px;
+}
+.lang-filter-tools {
+  display: flex;
+  gap: 0.5rem;
+  padding-bottom: 0.4rem;
+  margin-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border);
+}
+.lang-filter-tool {
+  font: inherit;
+  font-size: 0.78rem;
+  color: var(--accent);
+  background: none;
+  border: none;
+  padding: 0.1rem 0.2rem;
+  cursor: pointer;
+}
+.lang-filter-tool:hover { text-decoration: underline; }
+.lang-filter-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.15rem 0.8rem;
+  max-height: 240px;
+  overflow-y: auto;
+}
+.lang-filter-item {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
