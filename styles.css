@@ -307,21 +307,16 @@ td.status-cell.active {
   color: var(--fg);
 }
 
-.col-sort-btn {
+.col-sort-select {
   font: inherit;
   color: var(--fg);
   background: var(--header-bg);
   border: 1px solid var(--border);
   border-radius: 6px;
-  padding: 0.2rem 0.7rem;
+  padding: 0.2rem 0.5rem;
   cursor: pointer;
 }
-
-.col-sort-btn.selected {
-  border-color: var(--accent);
-  color: var(--accent);
-  font-weight: 600;
-}
+.col-sort-select:hover { border-color: var(--accent); }
 
 /* 表現説明ツールチップ (1列目ホバー) */
 .expr-tooltip {

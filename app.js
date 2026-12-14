@@ -346,9 +346,8 @@ function renderTable() {
 function setColumnSortMode(mode) {
   columnSortMode = mode;
   localStorage.setItem("columnSortMode", mode);
-  document.querySelectorAll(".col-sort-btn").forEach((b) => {
-    b.classList.toggle("selected", b.dataset.mode === mode);
-  });
+  const select = document.querySelector(".col-sort-select");
+  if (select) select.value = mode;
   updateScoreLegend();
   const prev = openCell ? { ...openCell } : null;
   renderTable();
@@ -367,14 +366,17 @@ function initColumnSortControl() {
   label.className = "col-sort-label";
   label.textContent = "言語列の並び:";
   wrap.appendChild(label);
+  const select = document.createElement("select");
+  select.className = "col-sort-select";
   for (const [mode, text] of [["score", "点数順"], ["popularity", "人気順"], ["year", "登場年順"]]) {
-    const btn = document.createElement("button");
-    btn.className = "col-sort-btn" + (mode === columnSortMode ? " selected" : "");
-    btn.dataset.mode = mode;
-    btn.textContent = text;
-    btn.addEventListener("click", () => setColumnSortMode(mode));
-    wrap.appendChild(btn);
+    const opt = document.createElement("option");
+    opt.value = mode;
+    opt.textContent = text;
+    opt.selected = mode === columnSortMode;
+    select.appendChild(opt);
   }
+  select.addEventListener("change", () => setColumnSortMode(select.value));
+  wrap.appendChild(select);
   document.querySelector(".hint").before(wrap);
 
   const legend = document.createElement("p");
