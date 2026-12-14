@@ -99,7 +99,9 @@ main {
 .table-wrap { border: none; }
 .table-wrap .matrix { border: 1px solid var(--border); }
 
-/* 表現名列は横スクロール時に左に固定 */
+/* 表現名列は横スクロール時に左に固定。
+   右端に太めの境界線 + うっすら影を入れ、
+   スクロールして流れてくる列との区切りを分かりやすくする */
 .matrix th:first-child,
 .matrix td:first-child {
   position: sticky;
@@ -107,16 +109,20 @@ main {
   background: var(--header-bg);
   z-index: 1;
   min-width: 12rem;
+  border-right: 2px solid var(--border);
+  box-shadow: 6px 0 8px -6px rgba(0, 0, 0, 0.25);
 }
 
 .matrix thead th:first-child {
   z-index: 3;
 }
 
-/* detail 行の1列目は固定するとはみ出すので解除 */
+/* detail 行の1列目は全幅セルなので固定と区切り線を解除 */
 .matrix tr.detail-row td:first-child {
   position: static;
   max-width: none;
+  border-right: none;
+  box-shadow: none;
 }
 
 .matrix thead th {
