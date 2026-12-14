@@ -100,8 +100,6 @@ main {
 
 .matrix td.expr-cell {
   text-align: left;
-  cursor: pointer;
-  user-select: none;
 }
 
 .matrix tr.expr-row:hover td {
@@ -126,18 +124,6 @@ main {
 td.status-cell {
   font-size: 1.1rem;
   cursor: pointer;
-}
-
-.chevron {
-  display: inline-block;
-  margin-left: 0.4rem;
-  color: var(--muted);
-  font-size: 0.7rem;
-  transition: transform 0.15s ease;
-}
-
-tr.expr-row.expanded .chevron {
-  transform: rotate(90deg);
 }
 
 /* detail row */
@@ -214,6 +200,43 @@ tr.detail-row > td {
 
 .lang-card pre code {
   font-family: "SF Mono", Menlo, Consolas, "Courier New", monospace;
+}
+
+.lang-version {
+  font-weight: 400;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.th-sub {
+  font-weight: 400;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+td.status-cell.active {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.detail-heading {
+  margin: 0 0 0.75rem;
+  font-size: 1.15rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.detail-heading .badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+}
+
+.lang-card.single {
+  max-width: 56rem;
 }
 
 .hint {

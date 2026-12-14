@@ -9,16 +9,19 @@ const SITE = {
 };
 
 const LANGUAGES = [
-  { id: "typescript", name: "TypeScript" },
-  { id: "rust", name: "Rust" },
-  { id: "go", name: "Go" },
-  { id: "csharp", name: "C#" },
-  { id: "cpp", name: "C++" },
-  { id: "swift", name: "Swift" },
-  { id: "java", name: "Java" },
-  { id: "kotlin", name: "Kotlin" },
-  { id: "scala", name: "Scala" },
+  { id: "typescript", name: "TypeScript", version: "v7.0" },
+  { id: "rust", name: "Rust", version: "v1.100" },
+  { id: "go", name: "Go", version: "v1.27" },
+  { id: "csharp", name: "C#", version: "15 (.NET 11)" },
+  { id: "cpp", name: "C++", version: "C++23" },
+  { id: "swift", name: "Swift", version: "v6.4" },
+  { id: "java", name: "Java", version: "JDK 27" },
+  { id: "kotlin", name: "Kotlin", version: "v2.3" },
+  { id: "scala", name: "Scala", version: "v3.10" },
+  { id: "moonbit", name: "MoonBit", version: "v0.10" },
+  { id: "php", name: "PHP", version: "v8.6" },
 ];
+
 
 const EXPRESSIONS = [
   {
@@ -93,23 +96,24 @@ func Area(s Shape) float64 {
 }`,
       },
       csharp: {
-        status: "partial",
-        note: "2025年に union 型 (`public union Pet(Cat, Dog);`) が言語仕様として承認されプレビュー実装が進んでいるが、安定版ではまだ使えない。現行の安定版では abstract record を継承したレコード群 + switch 式で代用する。網羅性は警告レベルで、ケースの追加に弱い。",
-        code: `// 現行安定版での代用: 抽象基底 + 派生レコード
-abstract record Shape;
-record Circle(double Radius) : Shape;
-record Rect(double Width, double Height) : Shape;
+        status: "yes",
+        note: "C# 15 (.NET 11、2026年11月) で union 型が正式機能として登場。`union` キーワードでケース型を列挙し、ケース集合は閉じる。ケース型からの暗黙変換があり、switch 式の網羅性はコンパイラが検査する。それ以前の record 継承による代用は過去のものになった。",
+        code: `public record Circle(double Radius);
+public record Rect(double Width, double Height);
+
+// C# 15〜: ケース型を列挙するだけ
+public union Shape(Circle, Rect);
 
 double Area(Shape s) => s switch
 {
     Circle c => Math.PI * c.Radius * c.Radius,
     Rect r => r.Width * r.Height,
-    // 抜けがあると実行時に例外。網羅性は警告のみ
-    _ => throw new UnreachableException(),
+    // 全ケースを処理していれば default は不要。
+    // ケースが増えた時に未処理の switch はコンパイラが検出する
 };
 
-// 承認済みの将来構文 (preview):
-// public union Shape(Circle, Rect);`,
+// ケース型から union への暗黙変換がある
+Shape s = new Circle(1.0);`,
       },
       cpp: {
         status: "yes",
@@ -198,6 +202,46 @@ def area(s: Shape): Double = s match
   case Shape.Circle(r) => math.Pi * r * r
   case Shape.Rect(w, h) => w * h
   // 網羅していないとコンパイル時に警告/エラー`,
+      },
+      moonbit: {
+        status: "yes",
+        note: "enum が tagged union (直和型)。各コンストラクタはデータを持て、match で分解する。網羅し忘れるとコンパイラ警告が出る (エラーではなく警告で、該当ケースに到達すると実行時に abort する点には注意)。ライブラリ作者向けに将来ケースを足せる `#non_exhaustive` もある。",
+        code: `enum Shape {
+  Circle(Double)
+  Rect(Double, Double)
+}
+
+fn area(s : Shape) -> Double {
+  match s {
+    Circle(r) => 3.141592653589793 * r * r
+    Rect(w, h) => w * h
+    // ケースを書き忘れるとコンパイラが警告
+  }
+}`,
+      },
+      php: {
+        status: "partial",
+        note: "PHP 8.0〜で `Circle|Rect` のような union 型宣言は書けるが、検査は実行時 (型違反は実行時 TypeError)。静的な網羅性チェックやパターン分解の構文は言語本体に無く、instanceof を手で並べる。PHPStan / Psalm などの静的解析ツールを併用すれば網羅性も検査できるが、それは言語機能ではない。",
+        code: `final class Circle {
+    public function __construct(public float $radius) {}
+}
+final class Rect {
+    public function __construct(
+        public float $width,
+        public float $height,
+    ) {}
+}
+
+// PHP 8.0〜: union 型宣言そのものは書ける
+function area(Circle|Rect $s): float {
+    return match (true) {
+        $s instanceof Circle => M_PI * $s->radius ** 2,
+        $s instanceof Rect => $s->width * $s->height,
+        // 抜けていてもエンジンは教えてくれない。
+        // 実行時にここへ来て初めて気づく
+        default => throw new \\LogicException("unknown"),
+    };
+}`,
       },
     },
   },
@@ -351,6 +395,33 @@ val answer: 42 = 42
 // def 引数にも使える
 def setColor(c: Color): Unit = ()
 setColor("red") // コンパイル時に検査される`,
+      },
+      moonbit: {
+        status: "no",
+        note: "リテラル型はない。match で文字列リテラルにマッチさせることはできるが、それはパターンであって型ではない。値の集合を閉じたい場合は enum を使う。",
+        code: `// 代用: enum (値の集合は閉じるがリテラル型ではない)
+enum Color {
+  Red
+  Green
+  Blue
+}
+
+// "red" という文字列リテラルだけを許す型は書けない`,
+      },
+      php: {
+        status: "no",
+        note: "リテラル型はない。PHP 8.1〜の backed enum が最も近い代用で、文字列値との往復もできるが、enum のケースはリテラルそのものではなく別名。型で値を縛る発想は言語にない。",
+        code: `// 代用: backed enum (PHP 8.1〜)
+enum Color: string {
+    case Red = 'red';
+    case Green = 'green';
+    case Blue = 'blue';
+}
+
+// 文字列からの変換は実行時
+$c = Color::tryFrom('yellow'); // null になる
+
+// 'red' というリテラルだけを許す型は書けない`,
       },
     },
   },

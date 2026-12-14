@@ -1,9 +1,9 @@
 "use strict";
 
 const STATUS = {
-  yes: { mark: "○", label: "書ける" },
-  partial: { mark: "△", label: "工夫が必要" },
-  no: { mark: "✗", label: "書けない" },
+  yes: { mark: "○", label: "書ける", score: 2 },
+  partial: { mark: "△", label: "工夫が必要", score: 1 },
+  no: { mark: "✗", label: "書けない", score: 0 },
 };
 
 function escapeHtml(s) {
@@ -14,15 +14,30 @@ function escapeHtml(s) {
     .replace(/"/g, "&quot;");
 }
 
+// ○=2点 △=1点 ✗=0点 の合計が多い順に行を並べる
+function exprScore(expr) {
+  return LANGUAGES.reduce((sum, lang) => {
+    const entry = expr.entries[lang.id];
+    return sum + (entry ? STATUS[entry.status].score : 0);
+  }, 0);
+}
+
+const SORTED_EXPRESSIONS = [...EXPRESSIONS].sort((a, b) => exprScore(b) - exprScore(a));
+
+// 現在開いている詳細: { exprId, langId } or null
+let openCell = null;
+
 function buildHeader() {
   const thead = document.querySelector("#matrix thead");
   const tr = document.createElement("tr");
   const th0 = document.createElement("th");
-  th0.textContent = "表現 \\ 言語";
+  th0.innerHTML = `表現 \\ 言語<br><span class="th-sub">○2点 △1点 ✗0点 の合計順</span>`;
   tr.appendChild(th0);
   for (const lang of LANGUAGES) {
     const th = document.createElement("th");
-    th.textContent = lang.name;
+    th.innerHTML =
+      `${escapeHtml(lang.name)}` +
+      (lang.version ? `<br><span class="lang-version">${escapeHtml(lang.version)}</span>` : "");
     tr.appendChild(th);
   }
   thead.appendChild(tr);
@@ -30,7 +45,7 @@ function buildHeader() {
 
 function buildBody() {
   const tbody = document.querySelector("#matrix tbody");
-  for (const expr of EXPRESSIONS) {
+  for (const expr of SORTED_EXPRESSIONS) {
     const row = document.createElement("tr");
     row.className = "expr-row";
     row.dataset.exprId = expr.id;
@@ -40,10 +55,6 @@ function buildBody() {
     exprCell.innerHTML =
       `<span class="expr-title">${escapeHtml(expr.title)}</span>` +
       `<span class="expr-sub">${escapeHtml(expr.subtitle)}</span>`;
-    const chevron = document.createElement("span");
-    chevron.className = "chevron";
-    chevron.textContent = "▶";
-    exprCell.appendChild(chevron);
     row.appendChild(exprCell);
 
     for (const lang of LANGUAGES) {
@@ -53,6 +64,7 @@ function buildBody() {
       if (entry) {
         const st = STATUS[entry.status];
         td.innerHTML = `<span class="mark ${entry.status}" title="${escapeHtml(lang.name)}: ${st.label}">${st.mark}</span>`;
+        td.addEventListener("click", () => toggleDetail(expr, lang, row));
       } else {
         td.textContent = "—";
         td.style.color = "var(--muted)";
@@ -60,28 +72,36 @@ function buildBody() {
       row.appendChild(td);
     }
 
-    row.addEventListener("click", () => toggleDetail(expr, row));
     tbody.appendChild(row);
   }
 }
 
-function toggleDetail(expr, row) {
-  const existing = row.nextElementSibling;
-  if (existing && existing.classList.contains("detail-row")) {
-    existing.remove();
-    row.classList.remove("expanded");
-    if (location.hash === "#" + expr.id) {
-      history.replaceState(null, "", location.pathname);
-    }
-    return;
-  }
-  row.classList.add("expanded");
-  const detail = createDetailRow(expr);
-  row.after(detail);
-  history.replaceState(null, "", "#" + expr.id);
+function closeDetail() {
+  document.querySelector("tr.detail-row")?.remove();
+  document.querySelectorAll("td.status-cell.active").forEach((c) => c.classList.remove("active"));
+  openCell = null;
+  history.replaceState(null, "", location.pathname + location.search);
 }
 
-function createDetailRow(expr) {
+function toggleDetail(expr, lang, row) {
+  const isSame = openCell && openCell.exprId === expr.id && openCell.langId === lang.id;
+  closeDetail();
+  if (isSame) return;
+
+  openCell = { exprId: expr.id, langId: lang.id };
+
+  // クリックされたセルをハイライト
+  const cellIndex = LANGUAGES.findIndex((l) => l.id === lang.id) + 1;
+  row.children[cellIndex].classList.add("active");
+
+  row.after(createDetailRow(expr, lang));
+  history.replaceState(null, "", `#${expr.id}/${lang.id}`);
+}
+
+function createDetailRow(expr, lang) {
+  const entry = expr.entries[lang.id];
+  const st = STATUS[entry.status];
+
   const tr = document.createElement("tr");
   tr.className = "detail-row";
   const td = document.createElement("td");
@@ -90,59 +110,52 @@ function createDetailRow(expr) {
   const inner = document.createElement("div");
   inner.className = "detail-inner";
 
+  const heading = document.createElement("h2");
+  heading.className = "detail-heading";
+  heading.innerHTML =
+    `${escapeHtml(expr.title)} × ${escapeHtml(lang.name)} ` +
+    `<span class="badge ${entry.status}">${st.mark} ${st.label}</span>`;
+  inner.appendChild(heading);
+
   const desc = document.createElement("p");
   desc.className = "detail-desc";
   desc.textContent = expr.description;
   inner.appendChild(desc);
 
-  const cards = document.createElement("div");
-  cards.className = "lang-cards";
+  const card = document.createElement("div");
+  card.className = "lang-card single";
 
-  for (const lang of LANGUAGES) {
-    const entry = expr.entries[lang.id];
-    if (!entry) continue;
-    const st = STATUS[entry.status];
+  const note = document.createElement("p");
+  note.className = "note";
+  note.textContent = entry.note;
+  card.appendChild(note);
 
-    const card = document.createElement("div");
-    card.className = "lang-card";
-
-    const head = document.createElement("div");
-    head.className = "lang-card-header";
-    head.innerHTML =
-      `<span>${escapeHtml(lang.name)}</span>` +
-      `<span class="badge ${entry.status}">${st.mark} ${st.label}</span>`;
-    card.appendChild(head);
-
-    const note = document.createElement("p");
-    note.className = "note";
-    note.textContent = entry.note;
-    card.appendChild(note);
-
-    if (entry.code) {
-      const pre = document.createElement("pre");
-      const code = document.createElement("code");
-      code.textContent = entry.code;
-      pre.appendChild(code);
-      card.appendChild(pre);
-    }
-
-    cards.appendChild(card);
+  if (entry.code) {
+    const pre = document.createElement("pre");
+    const code = document.createElement("code");
+    code.textContent = entry.code;
+    pre.appendChild(code);
+    card.appendChild(pre);
   }
 
-  inner.appendChild(cards);
+  inner.appendChild(card);
   td.appendChild(inner);
   tr.appendChild(td);
   return tr;
 }
 
 function expandFromHash() {
-  const id = location.hash.slice(1);
-  if (!id) return;
-  const row = document.querySelector(`tr.expr-row[data-expr-id="${CSS.escape(id)}"]`);
-  if (row && !row.classList.contains("expanded")) {
-    row.click();
-    row.scrollIntoView({ block: "start" });
-  }
+  const m = location.hash.slice(1).split("/");
+  if (m.length !== 2) return;
+  const [exprId, langId] = m;
+  const row = document.querySelector(`tr.expr-row[data-expr-id="${CSS.escape(exprId)}"]`);
+  const lang = LANGUAGES.find((l) => l.id === langId);
+  if (!row || !lang) return;
+  if (openCell && openCell.exprId === exprId && openCell.langId === langId) return;
+  const expr = EXPRESSIONS.find((e) => e.id === exprId);
+  if (!expr || !expr.entries[langId]) return;
+  toggleDetail(expr, lang, row);
+  row.scrollIntoView({ block: "start" });
 }
 
 function initFeedbackLink() {

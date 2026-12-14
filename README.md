@@ -22,9 +22,9 @@ python3 -m http.server 8000
 
 ## コンテンツの追加方法
 
-`data.js` の `EXPRESSIONS` 配列にオブジェクトを1つ足すだけ。各言語のエントリは:
+`data.js` の `EXPRESSIONS` 配列にオブジェクトを1つ足すだけ。言語を増やす場合は `LANGUAGES` に足す (`version` はヘッダに薄く表示される)。各言語のエントリは:
 
-- `status`: `"yes"` (○) / `"partial"` (△) / `"no"` (✗)
+- `status`: `"yes"` (○=2点) / `"partial"` (△=1点) / `"no"` (✗=0点)。行は合計点の多い順に自動で並ぶ
 - `note`: その言語での立ち位置の説明
 - `code`: コード例 (任意)
 
