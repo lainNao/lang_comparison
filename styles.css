@@ -301,6 +301,12 @@ td.status-cell.active {
   color: var(--muted);
 }
 
+/* ラベルは「表示する言語:」側と同じ明るさに揃える
+   (col-sort-control 自体は muted だがラベルだけ明るくする) */
+.col-sort-label {
+  color: var(--fg);
+}
+
 .col-sort-btn {
   font: inherit;
   color: var(--fg);
