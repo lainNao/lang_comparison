@@ -20,6 +20,20 @@ const LANGUAGES = [
   { id: "scala", name: "Scala", version: "v3.10" },
   { id: "moonbit", name: "MoonBit", version: "v0.10" },
   { id: "php", name: "PHP", version: "v8.6" },
+  { id: "haskell", name: "Haskell", version: "GHC 9.14" },
+  { id: "fsharp", name: "F#", version: "11 (.NET 11)" },
+  { id: "ocaml", name: "OCaml", version: "v5.5" },
+  { id: "python", name: "Python", version: "v3.15" },
+  { id: "ruby", name: "Ruby", version: "v4.0" },
+  { id: "c", name: "C", version: "C23" },
+  { id: "julia", name: "Julia", version: "v1.13" },
+  { id: "elixir", name: "Elixir", version: "v1.20" },
+  { id: "clojure", name: "Clojure", version: "v1.12" },
+  { id: "dart", name: "Dart", version: "v3.14" },
+  { id: "zig", name: "Zig", version: "v0.17" },
+  { id: "idris", name: "Idris 2", version: "v0.8" },
+  { id: "agda", name: "Agda", version: "v2.9" },
+  { id: "lean", name: "Lean 4", version: "v4.36" },
 ];
 
 
@@ -243,6 +257,230 @@ function area(Circle|Rect $s): float {
     };
 }`,
       },
+      haskell: {
+        status: "yes",
+        note: "代数的データ型 (ADT) が言語の中核で、直和型はその「和」。data 宣言でケースを列挙し、ケース集合は閉じる。パターンマッチの非網羅は -Wincomplete-patterns で警告 (GHC2024 以降はデフォルトで有効)。直和型の概念そのものの本家筋。",
+        code: `data Shape
+  = Circle Double        -- 半径
+  | Rect Double Double   -- 幅と高さ
+
+area :: Shape -> Double
+area (Circle r)   = pi * r * r
+area (Rect w h)   = w * h
+-- ケースを書き忘れるとコンパイル時に警告`,
+      },
+      fsharp: {
+        status: "yes",
+        note: "discriminated union が言語の中核機能で、まさに直和型。ケースごとに異なるデータを持て、match の網羅性はコンパイル時に警告される。.NET 系だが C# よりずっと前からこの機能が中心にあった。",
+        code: `type Shape =
+    | Circle of radius: float
+    | Rect of width: float * height: float
+
+let area s =
+    match s with
+    | Circle r -> System.Math.PI * r * r
+    | Rect (w, h) -> w * h
+    // 網羅していないとコンパイル時警告`,
+      },
+      ocaml: {
+        status: "yes",
+        note: "variant 型が直和型。Haskell と同じく ML 系の本家筋で、パターンマッチの網羅性はコンパイラが検査する。多相バリアントという開いたバリアントもあり、こちらはまた別の表現力を持つ。",
+        code: `type shape =
+  | Circle of float
+  | Rect of float * float
+
+let area = function
+  | Circle r -> Float.pi *. r *. r
+  | Rect (w, h) -> w *. h
+  (* 網羅しないとコンパイル時警告 *)`,
+      },
+      python: {
+        status: "partial",
+        note: "型アノテーションとして union 型 (\`Circle | Rect\`) は書け、mypy / pyright では assert_never による網羅性検査もできる。ただし Python 本体は実行時に何も強制しない。型チェッカを挟まない限り、書いた型はただのドキュメント。",
+        code: `from dataclasses import dataclass
+from typing import assert_never
+
+@dataclass
+class Circle:
+    radius: float
+
+@dataclass
+class Rect:
+    width: float
+    height: float
+
+Shape = Circle | Rect  # Python 3.10〜の記法
+
+def area(s: Shape) -> float:
+    match s:  # match 文も 3.10〜
+        case Circle(radius=r):
+            return 3.14159 * r * r
+        case Rect(width=w, height=h):
+            return w * h
+        case _:
+            # 全ケース網羅していれば mypy がここで
+            # 「到達不能」と判断し、漏れがあればエラー
+            assert_never(s)`,
+      },
+      ruby: {
+        status: "no",
+        note: "Ruby 本体に型システムはなく、union 型は書けない。公式の型記述フォーマット RBS や外部 gem の Sorbet には union 型 (\`Circle | Rect\` / \`T.any(...)\`) があるが、別ファイルの型シグネチャか実行時チェック挿入ライブラリであって、言語機能ではない。",
+        code: `# Ruby 本体には型がない。実行時の分岐で書く:
+def area(shape)
+  case shape
+  when Circle then Math::PI * shape.radius**2
+  when Rect   then shape.width * shape.height
+  else raise "unknown shape" # 実行時にしか気づけない
+  end
+end
+
+# 参考: RBS (別ファイルの型シグネチャ) なら
+#   type shape = Circle | Rect
+# と union 型を書ける`,
+      },
+      c: {
+        status: "partial",
+        note: "タグなし union はあるが、どのケースが入っているかを型は教えてくれない。実務では enum のタグ + union の組み合わせ (tagged union の手実装) が定石で、switch の enum 網羅警告 (-Wswitch) はある。ただし union メンバの誤った読み出しは未定義動作で、検査されない。",
+        code: `typedef enum { SHAPE_CIRCLE, SHAPE_RECT } ShapeTag;
+
+typedef struct {
+    ShapeTag tag;  // 手動でタグを管理する
+    union {
+        struct { double radius; } circle;
+        struct { double width, height; } rect;
+    } as;
+} Shape;
+
+double area(const Shape *s) {
+    switch (s->tag) {
+    case SHAPE_CIRCLE:
+        return 3.14159265 * s->as.circle.radius
+                            * s->as.circle.radius;
+    case SHAPE_RECT:
+        return s->as.rect.width * s->as.rect.height;
+    }
+    // tag と union の中身の対応はプログラマの責任
+}`,
+      },
+      julia: {
+        status: "yes",
+        note: "Union 型は言語の中核にあって第一級の型。さらに多重ディスパッチ (型でメソッドを振り分ける) が事実上のパターンマッチとして機能し、ケースごとの処理を別メソッドとして書くのが Julia の流儀。ただし静的な網羅性検査はなく、足りないメソッドは実行時 MethodError。",
+        code: `struct Circle
+    radius::Float64
+end
+struct Rect
+    width::Float64
+    height::Float64
+end
+
+# Union 型は言語の中核機能
+const Shape = Union{Circle, Rect}
+
+# 多重ディスパッチでケースごとにメソッドを書く
+area(s::Circle) = π * s.radius^2
+area(s::Rect)   = s.width * s.height
+
+# 網羅していない場合に教えてくれるのは実行時`,
+      },
+      elixir: {
+        status: "partial",
+        note: "typespec (型仕様) には union 型があり \`@type\` で書けるが、強制するのは外部ツール Dialyzer で、言語本体は実行時に型を見ない。実際のコードは関数句のパターンマッチで分岐し、どの句にも合わなければ実行時 FunctionClauseError。型よりパターンマッチが主役の言語。",
+        code: `# typespec 上は union 型を書ける (が強制力は弱い)
+@type shape :: {:circle, float} | {:rect, float, float}
+
+@spec area(shape) :: float
+def area({:circle, r}), do: :math.pi() * r * r
+def area({:rect, w, h}), do: w * h
+# 網羅性の検査は Dialyzer 任せ`,
+      },
+      clojure: {
+        status: "no",
+        note: "動的言語で静的な型システムはなく、union 型は書けない。clojure.spec で実行時検証を書くか、マルチメソッドでディスパッチするのが流儀。Typed Clojure (外部ライブラリ) を入れれば union 型はあるが、本体の機能ではない。",
+        code: `;; 本体に型はなく、実行時の分岐で書く
+(defn area [shape]
+  (case (:kind shape)
+    :circle (* Math/PI (:radius shape) (:radius shape))
+    :rect   (* (:width shape) (:height shape))))
+
+;; 参考: clojure.spec なら実行時検証として
+;; (s/def ::shape (s/or :circle ::circle
+;;                      :rect   ::rect))`,
+      },
+      dart: {
+        status: "yes",
+        note: "Dart 3 (2023年) で sealed class + パターンマッチング switch が入り、事実上の直和型が書ける。sealed は同一ライブラリ内でしか継承できないためケース集合が閉じ、switch の網羅性はコンパイル時に検査される。",
+        code: `sealed class Shape {}
+
+class Circle extends Shape {
+  final double radius;
+  Circle(this.radius);
+}
+class Rect extends Shape {
+  final double width, height;
+  Rect(this.width, this.height);
+}
+
+double area(Shape s) => switch (s) {
+  Circle(radius: var r) => 3.14159 * r * r,
+  Rect(width: var w, height: var h) => w * h,
+  // sealed なので default 不要。網羅性はコンパイル時
+};`,
+      },
+      zig: {
+        status: "yes",
+        note: "tagged union (\`union(enum)\`) が言語機能としてあり、switch は全ケースの網羅が強制される (else を書かなければ漏れはコンパイルエラー)。システム言語でこの安全性を持つのは Rust に近い立ち位置。",
+        code: `const std = @import("std");
+
+const Shape = union(enum) {
+    circle: f64,
+    rect: struct { width: f64, height: f64 },
+};
+
+fn area(s: Shape) f64 {
+    return switch (s) {
+        .circle => |r| std.math.pi * r * r,
+        .rect => |rc| rc.width * rc.height,
+        // 網羅しないとコンパイルエラー
+    };
+}`,
+      },
+      idris: {
+        status: "yes",
+        note: "依存型を持つ言語で、ADT (直和型) は基本機能。さらに totality checking を有効にすれば、パターンマッチの非網羅はコンパイルエラーになる。表現力は TypeScript を大きく上回り、「値に関する性質」を型に書ける。",
+        code: `data Shape = Circle Double | Rect Double Double
+
+area : Shape -> Double
+area (Circle r)   = pi * r * r
+area (Rect w h)   = w * h
+
+-- total と宣言すれば非網羅はコンパイルエラー
+total area2 : Shape -> Double
+area2 = area`,
+      },
+      agda: {
+        status: "yes",
+        note: "依存型を持つ証明支援系で、data 宣言が直和型。パターンマッチの網羅性は必ず検査される (証明の健全性に関わるため)。表現力はこの表の中でも最強格で、型の中に値や等式を直接書ける。",
+        code: `data Shape : Set where
+  circle : Float → Shape
+  rect   : Float → Float → Shape
+
+width : Shape → Float
+width (circle r)   = r + r
+width (rect w _)   = w
+-- 網羅しないとコンパイルエラー`,
+      },
+      lean: {
+        status: "yes",
+        note: "定理証明支援系としても汎用言語としても使える依存型言語。inductive 宣言が直和型で、パターンマッチの網羅性はコンパイル時に検査される。数学ライブラリ Mathlib の存在もあり「型で仕様を証明する」用途では最先端。",
+        code: `inductive Shape where
+  | circle (radius : Float)
+  | rect (width : Float) (height : Float)
+
+def width : Shape → Float
+  | .circle r => 2 * r
+  | .rect w _ => w
+-- 網羅しないとコンパイルエラー`,
+      },
     },
   },
   {
@@ -422,6 +660,170 @@ enum Color: string {
 $c = Color::tryFrom('yellow'); // null になる
 
 // 'red' というリテラルだけを許す型は書けない`,
+      },
+      haskell: {
+        status: "partial",
+        note: "GHC の DataKinds / GHC.TypeLits 拡張で型レベル文字列 (Symbol) や型レベル自然数を扱える。ただし値そのものを縛るというより「値を型に持ち上げる」仕組みで、実用上は singletons ライブラリと組み合わせて使う。素のまま「red だけ許す型」を書く手軽さはない。",
+        code: `{-# LANGUAGE DataKinds #-}
+import GHC.TypeLits (Symbol, KnownSymbol)
+
+-- 型レベルに "red" という Symbol を持ち上げられる
+-- が、値レベルの文字列を直接縛る型ではない
+
+-- 実務での代用はやはり ADT
+data Color = Red | Green | Blue`,
+      },
+      fsharp: {
+        status: "no",
+        note: "リテラル型はない。enum やケースを持たない discriminated union で代用する。units of measure (単位の型) はリテラル型とは別物だが、F# 独自の型レベル機能としてはある。",
+        code: `// 代用: discriminated union
+type Color = Red | Green | Blue
+
+// "red" という文字列リテラルだけを許す型は書けない`,
+      },
+      ocaml: {
+        status: "yes",
+        note: "多相バリアント (polymorphic variant) が事実上のリテラル型として使える。バックティックつきのタグは文字列ではなくシンボルだが、「決まった定数だけを許す型」を閉じた集合で型レベルに書け、コンパイル時に完全に検査される。型注釈なしでも推論が効く。",
+        code: `(* 多相バリアント: タグリテラルだけを許す型 *)
+type color = [ \`Red | \`Green | \`Blue ]
+
+let c : color = \`Red     (* OK *)
+(* let c2 : color = \`Yellow  (* コンパイルエラー *) *)
+
+(* 関数の引数にも直接書ける *)
+let to_hex (c : color) = match c with
+  | \`Red -> "#ff0000" | \`Green -> "#00ff00" | \`Blue -> "#0000ff"`,
+      },
+      python: {
+        status: "yes",
+        note: "typing.Literal がまさにリテラル型。文字列・数値・真偽値・enum 値を指定でき、mypy / pyright は不正値をエラーにする。ただし TypeScript と同じく実行時には効かない (Python はそもそも言語本体が型を見ないので、型チェッカ依存度は TS より高い)。",
+        code: `from typing import Literal
+
+Color = Literal["red", "green", "blue"]
+
+def set_color(c: Color) -> None: ...
+
+set_color("red")     # 型チェッカ上 OK
+set_color("yellow")  # mypy / pyright がエラーにする
+
+# ただし実行時は素通し:
+# 型チェッカを通さず実行すれば何でも通る`,
+      },
+      ruby: {
+        status: "no",
+        note: "Ruby 本体には型がなく、リテラル型もない。RBS には文字列リテラル型 (red という文字列だけの型) があるが、別ファイルの型シグネチャであり本体の強制力はない。実務ではシンボル + 実行時チェックか、定数の列挙で済ませる。",
+        code: `# 本体には書けない。実行時チェックで済ませる:
+def set_color(color)
+  unless %w[red green blue].include?(color)
+    raise ArgumentError, "invalid color"
+  end
+end
+
+# 参考: RBS にはリテラル型がある (が別ファイル・非強制)
+#   def set_color: ("red" | "green" | "blue") -> void`,
+      },
+      c: {
+        status: "no",
+        note: "リテラル型はない。enum で整数定数の集合を作るのがせいぜいで、文字列を型で縛る術はない。enum ですら int との相互変換が素通しなので、型による保護はほぼない。",
+        code: `/* 代用: enum (ただし int と実質同じ) */
+typedef enum { RED, GREEN, BLUE } Color;
+
+/* キャストでいくらでも不正値を作れる */
+Color c = (Color)999;  /* コンパイルは通る */
+
+/* 文字列リテラルを型で縛る概念は言語に存在しない */`,
+      },
+      julia: {
+        status: "partial",
+        note: "リテラル型はないが、\`Val{:red}\` のように値を型に埋め込む仕組みはあり、ディスパッチにも使える (Julia ではコンパイル時定数の受け渡しに使うのが慣習)。ただし Symbol などの bits 値に限られ、文字列リテラルそのものを縛る型ではない。C++ の integral_constant と似た立ち位置。",
+        code: `# Val で値を型に埋め込むことはできる (Symbol など)
+f(::Val{:red})   = "it's red"
+f(::Val{:green}) = "it's green"
+
+f(Val(:red))   # => "it's red"
+
+# ただし「"red" という文字列だけ許す型」ではない。
+# 実務では enum 相当か実行時チェック`,
+      },
+      elixir: {
+        status: "partial",
+        note: "typespec では atom のリテラルをそのまま型に書ける (\`@type color :: :red | :green | :blue\`)。atom はリテラルなので、これはかなりリテラル型に近い。ただし強制するのは Dialyzer で、本体は実行時に型を検査しない。",
+        code: `# typespec 上は atom リテラルの union を書ける
+@type color :: :red | :green | :blue
+
+@spec to_hex(color) :: binary
+def to_hex(:red),   do: "#ff0000"
+def to_hex(:green), do: "#00ff00"
+def to_hex(:blue),  do: "#0000ff"
+
+# ただし強制は Dialyzer 任せ。
+# 実行時はマッチしない関数句がなければ
+# FunctionClauseError で落ちるだけ`,
+      },
+      clojure: {
+        status: "no",
+        note: "リテラル型はない。keyword ベースの実行時分岐が流儀。clojure.spec で「この値だけ許す」を実行時検証として書くことはできるが、型ではない。",
+        code: `;; spec で実行時検証として書くことはできる
+(s/def ::color #{:red :green :blue})
+
+(s/valid? ::color :red)    ;; => true
+(s/valid? ::color :yellow) ;; => false
+
+;; ただしこれは型ではなく実行時の述語チェック`,
+      },
+      dart: {
+        status: "no",
+        note: "リテラル型はない。enum が代用の最右翼で、switch の網羅性は効くが、文字列リテラルそのものを型にする機能は言語にない。",
+        code: `// 代用: enum
+enum Color { red, green, blue }
+
+// "red" という文字列リテラルだけを許す型は書けない`,
+      },
+      zig: {
+        status: "no",
+        note: "リテラル型はない。comptime 文脈では値を型レベルで扱える部分もあるが、「このリテラルだけ許す型」という機能ではない。enum で代用する。",
+        code: `// 代用: enum
+const Color = enum { red, green, blue };
+
+// "red" というリテラルだけを許す型は書けない`,
+      },
+      idris: {
+        status: "yes",
+        note: "依存型があるため、「値がちょうど \"red\" である」ことを型で直接表現できる。型チェック時に値の等しさまで検査されるので、TypeScript のリテラル型より強力 (任意の計算を経た値の性質も型に書ける)。",
+        code: `-- 依存型: 「"red" に等しい文字列」という型が作れる
+RedString : Type
+RedString = (s : String ** s = "red")
+
+-- 使うには値と「それが red である証明」の両方が必要
+example : RedString
+example = ("red" ** Refl)
+
+-- ("blue" ** Refl) はコンパイルエラー`,
+      },
+      agda: {
+        status: "yes",
+        note: "依存型の本家で、値の等式を型に含められる。Idris と同様に「red に等しい文字列の型」が直接書け、型チェッカが値レベルの等しさまで検査する。表現力はこの表の最上位。",
+        code: `open import Agda.Builtin.String
+open import Agda.Builtin.Equality
+open import Agda.Builtin.Sigma
+
+-- 「"red" に等しい文字列」という型
+RedString : Set
+RedString = Σ String (λ s → s ≡ "red")
+
+example : RedString
+example = "red" , refl`,
+      },
+      lean: {
+        status: "yes",
+        note: "依存型があり、subtype 記法 \`{ x // p x }\` で「条件を満たす値の型」を直接書ける。リテラル型はその最も簡単な例として表現可能。型チェック時に証明まで検査される点で TypeScript を大きく上回る。",
+        code: `-- subtype: 「"red" に等しい文字列」の型
+def RedString := { s : String // s = "red" }
+
+-- 値には証明が必要 (rfl = 反射律による証明)
+def example : RedString := ⟨"red", rfl⟩
+
+-- ⟨"blue", rfl⟩ はコンパイルエラー`,
       },
     },
   },
