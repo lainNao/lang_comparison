@@ -73,6 +73,9 @@ main {
 
 .table-wrap {
   overflow-x: auto;
+  /* 縦も wrap 内でスクロールさせる。これで thead th の
+     sticky top:0 が効く (ページではなく wrap の scrollport に張り付く) */
+  max-height: calc(100dvh - 1.5rem);
   border: 1px solid var(--border);
 }
 
@@ -106,7 +109,8 @@ main {
 .matrix td:first-child {
   position: sticky;
   left: 0;
-  background: var(--header-bg);
+  /* collapse 境界の隙間からスクロール中のセルが透けるのを防ぐ */
+  background: var(--header-bg) padding-box;
   z-index: 1;
   min-width: 12rem;
   border-right: 2px solid var(--border);
@@ -128,7 +132,7 @@ main {
 .matrix thead th {
   position: sticky;
   top: 0;
-  background: var(--header-bg);
+  background: var(--header-bg) padding-box;
   z-index: 2;
   font-size: 0.85rem;
 }
