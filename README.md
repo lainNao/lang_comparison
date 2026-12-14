@@ -40,6 +40,20 @@ npx wrangler pages deploy . --project-name lang-comparison
 
 Git 連携にする場合はリポジトリを push して Pages で連携設定。ビルドコマンドは空、出力ディレクトリは `/` でよい。
 
+## GitHub Pages での公開
+
+ビルド不要なのでそのまま公開できる。
+
+```
+gh repo create lang-comparison --public --source=. --push
+gh api repos/{owner}/lang-comparison/pages -X POST -f "source[branch]=main" -f "source[path]=/"
+```
+
+またはダッシュボードで: リポジトリ Settings → Pages → Branch: `main` / `/ (root)` を選択。
+公開後は `https://<user>.github.io/lang-comparison/` でアクセスできる。
+
+公開したら `data.js` の `SITE.feedbackUrl` を `https://github.com/<user>/lang-comparison/issues` に書き換えると、フッターのフィードバックリンクが有効になる。
+
 ## フィードバック受付
 
 `data.js` の `SITE.feedbackUrl` をリポジトリの Issues URL に書き換えるとフッターのリンクが有効になる。
