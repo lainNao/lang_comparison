@@ -5,7 +5,7 @@
 
 const SITE = {
   // フィードバック受付先。リポジトリを作ったら Issues の URL に書き換える。
-  feedbackUrl: "https://github.com/",
+  feedbackUrl: "https://github.com/lainNao/lang_comparison/issues",
 };
 
 const LANGUAGES = [
