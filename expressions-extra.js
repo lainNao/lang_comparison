@@ -3485,3 +3485,1075 @@ EXPRESSIONS.push({
     }
   }
 });
+
+EXPRESSIONS.push({
+  "id": "destructuring",
+  "title": "分割代入・分解束縛",
+  "subtitle": "タプル・配列・オブジェクト・レコードを分解して変数に取り出す",
+  "description": "値を「受け取ると同時に分解する」構文。タプルや配列の要素、オブジェクトのフィールドを代入と同時に個別の変数へ束縛する。残余パターン (rest/spread) やネストした分解まで書けるかが分かれ目で、パターンマッチと一体になっている言語ほど強力。",
+  "entries": {
+    "typescript": {
+      "status": "yes",
+      "note": "配列・オブジェクトの分割代入、残余、ネスト、デフォルト値まですべて書ける。",
+      "code": "const { kind, radius = 0 } = shape;\nconst [head, ...tail] = list;\nconst { a: { b } } = nested;"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "let / match / 関数引数すべてで構造体・タプル・参照まで分解できる。",
+      "code": "let (x, y) = pair;\nlet Point { x, .. } = p;\nlet [first, rest @ ..] = arr;"
+    },
+    "go": {
+      "status": "partial",
+      "note": "複数戻り値の受け取りだけ。ネスト分解や残余パターン、フィールド分解はない。",
+      "code": "a, b := swap(a, b)\nval, ok := m[\"key\"] // これ以上の分解はない"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "タプル分解・Deconstruct・プロパティパターンまで揃う。",
+      "code": "var (w, h) = rect;\nvar (id, (_, y)) = GetPair();\nif (p is Point { X: 0, Y: var y }) { }"
+    },
+    "cpp": {
+      "status": "yes",
+      "note": "structured bindings (C++17) でタプル・配列・構造体を分解できる。残余や条件は書けない。",
+      "code": "auto [x, y] = point;\nauto [it, ok] = map.insert({k, v});"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "タプル分解と enum/パターンでの束縛が自然に書ける。",
+      "code": "let (x, y) = point\nif case .circle(let r) = shape { }\nlet (a, _, c) = triple"
+    },
+    "java": {
+      "status": "partial",
+      "note": "record pattern (JDK 21) が instanceof/switch の中だけで使える。単独の代入分解はない。",
+      "code": "if (p instanceof Point(int x, int y)) {\n    // ここでだけ x, y が使える\n}"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "data class / Map.Entry / Pair の分解宣言。componentN 規約で独自型にも拡張可。",
+      "code": "val (w, h) = rect\nfor ((k, v) in map) { }\nval (a, _, c) = triple"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "val 束縛・for・match すべてで case class の unapply 分解が効く。",
+      "code": "val Point(x, y) = p\nval (a, _, c) = triple\nfor ((k, v) <- map) yield v"
+    },
+    "moonbit": {
+      "status": "yes",
+      "note": "let と match の中でタプル・コンストラクタを分解できる。",
+      "code": "let (a, b) = pair\nmatch triple {\n  (x, _, z) => x + z\n}"
+    },
+    "php": {
+      "status": "partial",
+      "note": "配列の list()/短縮構文は書けるが、オブジェクトやネスト分解は弱い。",
+      "code": "[$a, $b] = $pair;\n['x' => $x] = $point; // 連想配列も可\n[, $second] = $arr;"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "let・関数引数・<- のすべてでパターン分解。ネストも自由。",
+      "code": "let (x, y) = point\nf (Point x _) = x\n(a, b) : rest <- pure list"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "let 束縛・関数引数・match でタプル・レコード・DU を分解。",
+      "code": "let (x, y) = point\nlet (a, _, c) = triple\nlet { X = x; Y = y } = point"
+    },
+    "ocaml": {
+      "status": "yes",
+      "note": "let でタプル・レコード・バリアントをそのまま分解。",
+      "code": "let (x, y) = point\nlet { x; _ } = p\nlet h :: t = list"
+    },
+    "python": {
+      "status": "yes",
+      "note": "アンパック代入・スター付き残余・ネストが書ける。",
+      "code": "a, b = pair\nhead, *tail = xs\n(x, (y, z)) = nested"
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "多重代入と splat 残余。ネストした配列も分解できる。",
+      "code": "a, b = pair\nhead, *tail = list\n(x, (y, z)) = nested"
+    },
+    "c": {
+      "status": "no",
+      "note": "分割代入は存在しない。構造体メンバは1つずつ取り出す。",
+      "code": "struct P p = get();\nint x = p.x; // 1つずつ取るしかない"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "タプル・イテラブルの分解代入。残余は Julia 1.9 以降。",
+      "code": "x, y = point\na, b... = collect(itr)\n(; name, age) = nt # NamedTuple"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "= 自体がパターンマッチ。マップ・タプル・リストを構造ごと分解。",
+      "code": "%{name: name, age: age} = user\n[head | tail] = list\n{a, {:ok, v}} = pair"
+    },
+    "clojure": {
+      "status": "yes",
+      "note": "let/fn 引数の destructuring が言語コア機能。keys/strs 指定も強力。",
+      "code": "(let [{:keys [x y]} point\n      [h & t] list]\n  (do-something x y))"
+    },
+    "dart": {
+      "status": "yes",
+      "note": "Dart 3 の patterns で record・Map・オブジェクト分解が言語機能。",
+      "code": "var (x, y) = point;\nvar {'x': x, 'y': y} = json;\nvar [a, ...rest] = list;"
+    },
+    "zig": {
+      "status": "no",
+      "note": "分解束縛の構文はない。フィールドや要素を1つずつ取る。",
+      "code": "const p = point;\nconst x = p.x; // 分解構文はない\nconst y = p.y;"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "let / case / 関数定義でコンストラクタごと分解。",
+      "code": "let (x, y) = pair\nf (MkPoint x y) = x + y"
+    },
+    "agda": {
+      "status": "yes",
+      "note": "パターンがそのまま分解束縛。レコード・Σ型も同じ。",
+      "code": "f (x , y) = x + y\nlet (a , b) = pair in a"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "let ⟨…⟩ := で And/Exists/構造体を分解。",
+      "code": "let ⟨x, y⟩ := hPair\nlet ⟨a, _, c⟩ := hTriple\nlet .mk u v := mkPoint"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "string-interpolation",
+  "title": "文字列補間",
+  "subtitle": "文字列リテラルの中に式を埋め込む",
+  "description": "\"文字列の中で ${expr} のように式を直接書き、評価結果が埋め込まれる構文。単なる便利機能に見えるが、format 関数を呼ぶより読みやすく、ネストした式や書式指定まで書けるかが言語差になる。",
+  "entries": {
+    "typescript": {
+      "status": "yes",
+      "note": "テンプレートリテラルで任意の式を埋め込める。タグ付きテンプレートでSQL等のDSLも作れる。",
+      "code": "const msg = `${user.name} is ${user.age}`;\nsql`SELECT * FROM t WHERE id = ${id}`;"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "Rust 1.58 以降、format!/println! の引数文字列内で変数を直接キャプチャできる。",
+      "code": "println!(\"{name} is {age}\");\nformat!(\"{name:?} {age:>3}\") // 書式指定も可"
+    },
+    "go": {
+      "status": "partial",
+      "note": "補間構文はなく fmt.Sprintf を使うイディオム。機能としては同等だが構文ではない。",
+      "code": "s := fmt.Sprintf(\"%s is %d\", name, age)"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "$\"…{expr}…\" が言語組み込み。書式指定・入れ子・FormattableString でカルチャ制御も可。",
+      "code": "$\"{user.Name} is {user.Age,3}\"\n$\"{x:0.00}\""
+    },
+    "cpp": {
+      "status": "partial",
+      "note": "std::format (C++20) はあるがライブラリ関数で、リテラル中の式評価ではない。",
+      "code": "auto s = std::format(\"{} is {}\", name, age);"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "\\(expr) 形式。式なら何でも書け、文字列リテラルの中で完結する。",
+      "code": "\"\\(name) is \\(age)\"\n\"\\(a + b) works too\""
+    },
+    "java": {
+      "status": "partial",
+      "note": "String Templates は JDK21/22 でプレビューされたが撤回・再設計中。現行は String.formatted。",
+      "code": "var s = \"name=%s age=%d\".formatted(name, age);"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "\"$name\" / \"${expr}\" が言語構文。raw string 内でも使える。",
+      "code": "\"$name is $age\"\n\"${user.name} len=${s.length}\""
+    },
+    "scala": {
+      "status": "yes",
+      "note": "s\"…\" f\"…\" raw\"…\" の補間子。独自補間子を自分で定義もできる。",
+      "code": "s\"$name is $age\"\nf\"pi=$pi%.2f\""
+    },
+    "moonbit": {
+      "status": "yes",
+      "note": "\\(expr) 形式の補間構文がある。",
+      "code": "let s = \"\\(name) is \\(age)\""
+    },
+    "php": {
+      "status": "yes",
+      "note": "ダブルクォート文字列内で \"$var\" \"{$arr['k']}\" が展開される。",
+      "code": "\"$name is $age\"\n\"{$user->name} scores {$scores['x']}\""
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "言語には無く、QuasiQuotes 拡張の補間ライブラリ (interpolate 等) で実現する。",
+      "code": "import Data.Text.InterpolatedString.Perl6\n[qq|$name is $age|] -- ライブラリ頼み"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "$\"…{expr}…\" (補間式)。%書式指定や triple-quoted も併用できる。",
+      "code": "$\"{name} is {age}\"\n$\"{pi:0.00}\""
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "Printf.sprintf がイディオム。組み込みの補間構文はない。",
+      "code": "Printf.sprintf \"%s is %d\" name age"
+    },
+    "python": {
+      "status": "yes",
+      "note": "f-string で任意の式と書式指定が書ける。",
+      "code": "f\"{name} is {age}\"\nf\"{pi:.2f} {a+b=}\""
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "\"#{expr}\" が文字列リテラルの標準機能。",
+      "code": "\"#{name} is #{age}\"\n\"#{a + b}\""
+    },
+    "c": {
+      "status": "no",
+      "note": "補間の構文はない。snprintf に任せる。",
+      "code": "char buf[64];\nsnprintf(buf, sizeof buf, \"%s is %d\", name, age);"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "\"$name\" / \"$(expr)\" が言語組み込み。",
+      "code": "\"$name is $age\"\n\"sum = $(a + b)\""
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "\"#{expr}\" が文字列リテラルに組み込み。sigil 系でも使える。",
+      "code": "\"#{name} is #{age}\""
+    },
+    "clojure": {
+      "status": "partial",
+      "note": "コアの文字列に補間はなく str/format を使う。",
+      "code": "(str name \" is \" age)\n(format \"%s is %d\" name age)"
+    },
+    "dart": {
+      "status": "yes",
+      "note": "'$name' / '${expr}' が言語機能。",
+      "code": "'$name is $age'\n'${a + b}'"
+    },
+    "zig": {
+      "status": "no",
+      "note": "補間構文はない。std.fmt への引数渡しのみ。",
+      "code": "const s = try std.fmt.allocPrint(\n    alloc, \"{s} is {d}\", .{name, age});"
+    },
+    "idris": {
+      "status": "partial",
+      "note": "補間構文はなく文字列連結 (++)。S 式スタイルのライブラリはある。",
+      "code": "name ++ \" is \" ++ show age"
+    },
+    "agda": {
+      "status": "partial",
+      "note": "文字列結合のみ。補間構文はない。",
+      "code": "name ++ \" is \" ++ show age"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "s!\"…{expr}…\" の補間構文が言語機能としてある。",
+      "code": "let s := s!\"{name} is {age}\""
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "first-class-functions",
+  "title": "第一級関数・クロージャ",
+  "subtitle": "関数を値として渡し、環境を捕まえて持ち運べるか",
+  "description": "関数を変数に代入・引数に渡し・戻り値にできる「第一級関数」。さらにその関数が定義時の変数を捕まえて持ち歩くのがクロージャ。関数型言語では当然だが、システム言語では「捕まえた変数の寿命管理」が設計上の核心になる。",
+  "entries": {
+    "typescript": {
+      "status": "yes",
+      "note": "アロー関数がレキシカルに this 含め捕捉する。関数は普通の値。",
+      "code": "const f = (x: number) => x * factor;\nlist.map(f);\nconst counter = () => () => ++n;"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "クロージャは move で所有権ごと捕まえる。Fn/FnMut/FnOnce の3種が借用規則で型付けされる。",
+      "code": "let f = move |x| x + captured;\nvec.iter().map(f).collect::<Vec<_>>();"
+    },
+    "go": {
+      "status": "yes",
+      "note": "関数リテラルがそのままクロージャ。変数の共有は参照を捕まえる。",
+      "code": "f := func(x int) int { return x + n }\ngo func() { /* outer を捕まえる */ }()"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "ラムダ式が普通に変数に代入できる。ラムダが捕まえた変数はヒープにエスケープ。",
+      "code": "Func<int,int> f = x => x + n;\nlist.Select(f);"
+    },
+    "cpp": {
+      "status": "yes",
+      "note": "ラムダ式がキャプチャリストで明示的に捕まえる。&/= の選択で安全性を制御。",
+      "code": "auto f = [n](int x){ return x + n; };\nstd::ranges::transform(v, f);"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "クロージャが言語の中核。@escaping / captures で寿命を制御。",
+      "code": "let f = { (x: Int) in x + n }\nlist.map(f)"
+    },
+    "java": {
+      "status": "yes",
+      "note": "ラムダ式とメソッド参照。捕まえる変数は事実上 final の制約がある。",
+      "code": "Function<Integer,Integer> f = x -> x + n;\nlist.stream().map(f);"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "ラムダは第一級。レシーバーつきラムダという独自の強力機能もある。",
+      "code": "val f = { x: Int -> x + n }\nlist.map(f)"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "関数リテラル・メソッドのη展開・部分適用すべて第一級。",
+      "code": "val f = (x: Int) => x + n\nlist.map(f)"
+    },
+    "moonbit": {
+      "status": "yes",
+      "note": "fn(x){…} のクロージャと fn 型。",
+      "code": "let f = fn(x) { x + n }\nlist.map(f)"
+    },
+    "php": {
+      "status": "yes",
+      "note": "無名関数と use (...) による捕捉、arrow fn で自動捕捉。",
+      "code": "$f = fn($x) => $x + $n; // 自動捕捉\n$f2 = function($x) use($n){ return $x+$n; };"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "関数がすべて第一級。部分適用・ポイントフリーが標準スタイル。",
+      "code": "map (+n) xs\nlet f = \\x -> x + n"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "fun x -> ... が第一級。パイプライン演算子と合わせて多用される。",
+      "code": "let f = fun x -> x + n\nlist |> List.map f"
+    },
+    "ocaml": {
+      "status": "yes",
+      "note": "fun/function で無名関数。部分適用が自然に使える。",
+      "code": "let f x = x + n\nList.map f list\nlet g = (+) n  (* 部分適用 *)"
+    },
+    "python": {
+      "status": "yes",
+      "note": "def/lambda は第一級だが、lambda は1行の式のみという制約がある。",
+      "code": "f = lambda x: x + n\nlist(map(f, xs))\ndef make(): return lambda x: x+n"
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "Proc/lambda/-> が第一級。ブロックとの距離感が独特。",
+      "code": "f = ->(x) { x + n }\nlist.map(&f)\nproc { x + n }"
+    },
+    "c": {
+      "status": "partial",
+      "note": "関数ポインタはあるが環境を捕まえられない (= クロージャではない)。qsort のコールバック型が限界。",
+      "code": "int (*f)(int) = add_n; // 値だけ\n// 環境 (n) を一緒に運ぶ術がない"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "x -> ... が第一級。多重ディスパッチと組み合わせて多用。",
+      "code": "f = x -> x + n\nmap(f, list)\nfunction make(n); x -> x + n end"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "fn … end が第一級。モジュール関数も & キャプチャ。",
+      "code": "f = fn x -> x + n end\nEnum.map(list, f)\nEnum.map(list, &(&1 + n))"
+    },
+    "clojure": {
+      "status": "yes",
+      "note": "fn/#() が第一級。defn は関数を定義する糖衣。",
+      "code": "(map (fn [x] (+ x n)) xs)\n(map #(+ % n) xs)"
+    },
+    "dart": {
+      "status": "yes",
+      "note": "() => ... が第一級。クロージャは普通に使う。",
+      "code": "var f = (x) => x + n;\nlist.map(f);"
+    },
+    "zig": {
+      "status": "no",
+      "note": "クロージャがない。関数ポインタは取れるが環境を捕まえられない。",
+      "code": "// 環境捕捉の構文がない\nconst F = fn(i32) i32;\nfn add(x: i32) i32 { return x + 1; }"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "\\x => ... が第一級。部分適用が標準スタイル。",
+      "code": "map (+ n) xs\nlet f = \\x => x + n"
+    },
+    "agda": {
+      "status": "yes",
+      "note": "λx → … が第一級。",
+      "code": "map (\\x → x + n) xs"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "fun x => … が第一級。",
+      "code": "list.map (fun x => x + n)\nlet f := fun x => x + n"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "iterator-comprehension",
+  "title": "イテレータ・内包表記",
+  "subtitle": "map/filter をチェーンしたり内包表記で回す",
+  "description": "コレクションをループで回すのではなく map/filter/fold をチェーンしたり、内包表記で「こういう条件のこういう要素の集合」を宣言的に書けるか。評価が遅延されるか (無限列が作れるか) もポイント。",
+  "entries": {
+    "typescript": {
+      "status": "partial",
+      "note": "map/filter 等の配列メソッドはあるが内包表記や遅延イテレータチェーンはない (ライブラリ or 自前 generator)。",
+      "code": "xs.filter(x => x > 0).map(x => x*2);\nfunction* nat() { let i=0; while(true) yield i++; }"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "Iterator アダプタが豊富で遅延評価。collect で様々なコレクションに収められる。",
+      "code": "let v: Vec<_> = (0..).filter(|x| x%2==0)\n    .map(|x| x*x).take(10).collect();"
+    },
+    "go": {
+      "status": "partial",
+      "note": "1.23 で iter.Seq が標準入りしたが、メソッドチェーンの文化はなく for ループが主体。",
+      "code": "for x := range slices.Values(xs) {\n    if x > 0 { /* … */ }\n}"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "LINQ が言語統合のレベルで強力。クエリ構文とメソッドチェーンの両方が書ける。",
+      "code": "var q = from x in xs\n        where x > 0\n        select x * 2;\n// または xs.Where(x=>x>0).Select(x=>x*2)"
+    },
+    "cpp": {
+      "status": "partial",
+      "note": "C++20 の std::ranges::views で遅延チェーンが書けるようになった。ただしパイプ記法が独特。",
+      "code": "auto v = xs | std::views::filter([](int x){return x>0;})\n           | std::views::transform([](int x){return x*2;});"
+    },
+    "swift": {
+      "status": "partial",
+      "note": "map/filter はあるが遅延は lazy 修飾が必要。内包表記はない。",
+      "code": "let v = xs.lazy.filter{ $0>0 }.map{ $0*2 }"
+    },
+    "java": {
+      "status": "yes",
+      "note": "Stream API が標準。遅延評価・並列化までカバー。",
+      "code": "List<Integer> v = xs.stream()\n    .filter(x -> x > 0)\n    .map(x -> x*2)\n    .toList();"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "コレクション関数が充実。sequence で遅延化できる。",
+      "code": "val v = xs.asSequence()\n    .filter { it > 0 }\n    .map { it * 2 }\n    .toList()"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "for式が糖衣として内包表記に相当。view/lazy で遅延化。",
+      "code": "val v = for {\n  x <- xs if x > 0\n} yield x * 2"
+    },
+    "moonbit": {
+      "status": "partial",
+      "note": "Iter 型でチェーンはできるが、内包表記はない。",
+      "code": "xs.iter().filter(fn(x){x>0})\n   .map(fn(x){x*2}).collect()"
+    },
+    "php": {
+      "status": "partial",
+      "note": "array_map/array_filter はあるが遅延評価や統合された内包表記はない。",
+      "code": "$v = array_map(fn($x)=>$x*2,\n    array_filter($xs, fn($x)=>$x>0));"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "リスト内包表記が言語構文。遅延評価がデフォルトで無限リストも扱える。",
+      "code": "[x*2 | x <- xs, x > 0]\ntake 10 [1..]  -- 無限リスト"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "seq { … } 式が遅延シーケンス内包表記。",
+      "code": "seq { for x in xs do\n        if x > 0 then yield x*2 }"
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "List.map/filter はあるが内包表記構文はなく、遅延列は Seq モジュール。",
+      "code": "List.map (fun x -> x*2)\n  (List.filter (fun x -> x > 0) xs)"
+    },
+    "python": {
+      "status": "yes",
+      "note": "リスト内包表記・ジェネレータ式が言語の核心。遅延も自然。",
+      "code": "[x*2 for x in xs if x > 0]\n(x*2 for x in xs)  # ジェネレータ式"
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "map/select/lazy が整備。遅延は .lazy で有効化。",
+      "code": "xs.lazy.select{_1>0}.map{_1*2}.first(10)"
+    },
+    "c": {
+      "status": "no",
+      "note": "イテレータの概念が言語にない。ループを書く。",
+      "code": "for (i = 0; i < n; i++)\n    if (xs[i] > 0) out[k++] = xs[i]*2;"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "内包表記と Iterators が揃う。",
+      "code": "[x*2 for x in xs if x > 0]\nIterators.filter(x->x>0, xs)"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "Enum (即時) と Stream (遅延) の両方がある。for 内包表記もある。",
+      "code": "for x <- xs, x > 0, do: x * 2\nStream.filter(xs, &(&1>0))"
+    },
+    "clojure": {
+      "status": "yes",
+      "note": "map/filter が遅延シーケンスを返す。for 内包表記もある。",
+      "code": "(->> xs (filter pos?) (map #(* % 2)))\n(for [x xs :when (> x 0)] (* x 2))"
+    },
+    "dart": {
+      "status": "yes",
+      "note": "Iterable のメソッド + collection if/for という独自構文。",
+      "code": "xs.where((x)=>x>0).map((x)=>x*2)\n[for (var x in xs) if (x>0) x*2]"
+    },
+    "zig": {
+      "status": "partial",
+      "note": "std.mem 等にヘルパーはあるが遅延イテレータ文化はなく、for で書く。",
+      "code": "var out = std.ArrayList(i32).init(a);\nfor (xs) |x| if (x > 0)\n    try out.append(x * 2);"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "リスト内包表記がある。",
+      "code": "[ x*2 | x <- xs, x > 0 ]"
+    },
+    "agda": {
+      "status": "partial",
+      "note": "関数として map/filter はあるが内包表記構文はない。",
+      "code": "map (_* 2) (filter (_> 0) xs)"
+    },
+    "lean": {
+      "status": "partial",
+      "note": "Array/List に map/filter があるが内包表記構文はない。",
+      "code": "xs.filter (· > 0) |>.map (· * 2)"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "traits-interfaces",
+  "title": "インターフェース・トレイト・型クラス",
+  "subtitle": "「この操作ができる型」という約束を抽象化して多相にする",
+  "description": "「draw できる」「比較できる」といった能力の束を名前付きで宣言し、それを満たす型に対して共通のコードを書く仕組み。Java系の interface、Rust の trait、Haskell の型クラスは系統が違うが目的は同じ。暗黙実装か明示実装か、既存型への後付け実装が可能かが分かれ目。",
+  "entries": {
+    "typescript": {
+      "status": "yes",
+      "note": "interface は構造的部分型。「形が合えば実装」とみなすため implements 宣言すら不要。",
+      "code": "interface Drawable { draw(): void }\nfunction show(d: Drawable) { d.draw() }\n// interface を実装宣言しなくても形が合えばOK"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "trait が抽象化の中核。impl は元の型とは別に書け、既存型への後付けも可能。",
+      "code": "trait Draw { fn draw(&self); }\nimpl Draw for Circle { fn draw(&self){} }\nfn show<T: Draw>(x: &T) { x.draw() }"
+    },
+    "go": {
+      "status": "yes",
+      "note": "interface は暗黙実装。メソッドを持っていれば自動的にその interface を満たす。",
+      "code": "type Stringer interface { String() string }\nfunc print(s Stringer) { fmt.Println(s) }\n// implements宣言なし。持っていればOK"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "interface は明示実装。default 実装 (C# 8) も書ける。",
+      "code": "interface IDraw { void Draw(); }\nclass Circle : IDraw { public void Draw(){} }"
+    },
+    "cpp": {
+      "status": "partial",
+      "note": "abstract class (仮想関数) が伝統的な方法。C++20 concepts で「満たすべき性質」を型なしで書けるようになった。",
+      "code": "template<typename T>\nconcept Drawable = requires(T t){ t.draw(); };\nvoid show(Drawable auto& d){ d.draw(); }"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "protocol が強力。associated type・extension でのデフォルト実装・retroactive conformance まである。",
+      "code": "protocol Drawable { func draw() }\nextension Circle: Drawable { func draw(){} }"
+    },
+    "java": {
+      "status": "yes",
+      "note": "interface + default メソッド。sealed interface で実装を限定もできる。",
+      "code": "interface Drawable { void draw(); }\nsealed interface Shape\n    permits Circle, Rect { }"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "interface + fun interface (SAM)。デフォルト実装も書ける。",
+      "code": "interface Drawable { fun draw() }\nclass Circle : Drawable {\n    override fun draw() {} }"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "trait は状態・実装を持てる mixin。given/using で型クラス的な使い方もできる。",
+      "code": "trait Draw { def draw(): Unit }\nclass Circle extends Draw {\n  def draw() = () }\ngiven Ordering[Circle] = ..."
+    },
+    "moonbit": {
+      "status": "yes",
+      "note": "trait があり、impl for で既存型への後付け実装も可能。",
+      "code": "trait Draw { draw(Self) -> Unit }\nimpl Draw for Circle with draw(self) { }\nfn show[T : Draw](x : T) { x.draw() }"
+    },
+    "php": {
+      "status": "yes",
+      "note": "interface と trait (mixin) の両方がある。",
+      "code": "interface Drawable { public function draw(): void; }\nclass Circle implements Drawable {\n    public function draw(): void {} }"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "型クラスがこの概念の元祖。Functor/Monad 等の抽象化が全ライブラリを貫く。",
+      "code": "class Draw a where draw :: a -> IO ()\ninstance Draw Circle where draw c = ...\nshow' :: Draw a => a -> IO ()"
+    },
+    "fsharp": {
+      "status": "partial",
+      "note": "interface は実装できるが、型クラス的な「あとから conformance 追加」はできない。SRTP という高度な裏技はある。",
+      "code": "type IDraw = abstract Draw: unit -> unit\ntype Circle() =\n  interface IDraw with\n    member _.Draw() = ()"
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "module signature + functor で同じ目的を果たすが、型クラス的な暗黙解決はない。",
+      "code": "module type DRAW = sig\n  type t\n  val draw : t -> unit\nend\nmodule DrawCircle (C : DRAW) = struct ... end"
+    },
+    "python": {
+      "status": "partial",
+      "note": "ABC による明示継承と Protocol (構造的) の両方がある。どちらも実行時チェックは限定的。",
+      "code": "class Drawable(Protocol):\n    def draw(self) -> None: ...\ndef show(d: Drawable) -> None: d.draw()"
+    },
+    "ruby": {
+      "status": "partial",
+      "note": "インターフェース宣言はない。module の mixin とダックタイピングで代替する。",
+      "code": "module Drawable\n  def draw; raise NotImplementedError; end\nend\nclass Circle; include Drawable; end"
+    },
+    "c": {
+      "status": "no",
+      "note": "抽象化の仕組み自体がない。関数ポインタテーブルを自前で組む。",
+      "code": "struct Drawable {\n    void (*draw)(void*);\n};"
+    },
+    "julia": {
+      "status": "partial",
+      "note": "インターフェース宣言はない。慣習的な「Holy traits」パターンで代替するのが文化。",
+      "code": "abstract type Shape end\narea(s::Shape) = error(\"not impl\")\n# 「この関数を実装せよ」という宣言はない"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "protocol が型クラス的な仕組み。behaviour でコールバック契約も定義できる。",
+      "code": "defprotocol Drawable do\n  def draw(t)\nend\ndefimpl Drawable, for: Circle do\n  def draw(c), do: ...\nend"
+    },
+    "clojure": {
+      "status": "yes",
+      "note": "protocol が型クラスに相当。レコードや既存型への後付け実装ができる。",
+      "code": "(defprotocol Drawable (draw [this]))\n(extend-protocol Drawable\n  Circle (draw [c] ...))"
+    },
+    "dart": {
+      "status": "yes",
+      "note": "暗黙 interface (class がそのまま interface になる) と implements。",
+      "code": "abstract class Drawable { void draw(); }\nclass Circle implements Drawable {\n  void draw() {} }"
+    },
+    "zig": {
+      "status": "partial",
+      "note": "言語機能としての trait/interface はない。anytype で comptime ダックタイピングをする。",
+      "code": "fn show(x: anytype) void {\n    x.draw(); // 実装があれば通る\n}"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "interface が型クラス。実装は named instance も作れる強力さ。",
+      "code": "interface Draw a where draw : a -> IO ()\nDraw Circle where draw c = ...\nshow' : Draw a => a -> IO ()"
+    },
+    "agda": {
+      "status": "partial",
+      "note": "instance arguments (暗黙引数の一種) で型クラス風に書けるが、専用構文ではない。",
+      "code": "record Draw {A : Set} : Set where\n  field draw : A → String\nopen Draw {{...}}"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "typeclass が言語に組み込み。instance 解決は強力。",
+      "code": "class Draw (α : Type) where\n  draw : α → String\ninstance : Draw Circle where\n  draw c := ..."
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "tail-call-optimization",
+  "title": "末尾呼び出し最適化 (TCO)",
+  "subtitle": "再帰がスタックを食わないことが言語として保証されるか",
+  "description": "関数の最後の処理が呼び出しだけなら、スタックフレームを積まずジャンプにできる最適化。保証されていれば再帰がループと同じコストで書ける。コンパイラが『たまたま』やる最適化と、言語仕様として『保証する』のは別物。",
+  "entries": {
+    "typescript": {
+      "status": "no",
+      "note": "ES6 仕様には proper tail call があったが主要エンジン (V8等) は実装していない。事実上無い。",
+      "code": "function loop(n) {\n  if (n === 0) return;\n  return loop(n-1); // スタックを食う\n}"
+    },
+    "rust": {
+      "status": "no",
+      "note": "言語として保証しない。LLVM の sibling call 最適化が偶然効くことはあるが頼れない。",
+      "code": "fn loop_(n: u64) -> u64 {\n    if n == 0 { 0 } else { loop_(n-1) }\n    // 保証なし。become 構文は撤回された\n}"
+    },
+    "go": {
+      "status": "no",
+      "note": "保証なし。末尾再帰はスタックを消費する。",
+      "code": "func loop_(n int) int {\n    if n == 0 { return 0 }\n    return loop_(n-1) // スタック消費\n}"
+    },
+    "csharp": {
+      "status": "partial",
+      "note": "IL には tail. プレフィックスがあり、64bit JIT は状況によって除去するが保証はない。",
+      "code": "// tail.call は IL レベルの話で\n// C# からは直接制御不能"
+    },
+    "cpp": {
+      "status": "no",
+      "note": "標準は保証しない。GCC/Clang は -O2 で自己末尾再帰を消すことがあるが頼れない。",
+      "code": "int loop(int n) {\n    if (!n) return 0;\n    return loop(n-1); // 最適化されるかは運\n}"
+    },
+    "swift": {
+      "status": "no",
+      "note": "言語仕様として保証しない。",
+      "code": "func loop(_ n: Int) -> Int {\n    n == 0 ? 0 : loop(n-1)\n}"
+    },
+    "java": {
+      "status": "no",
+      "note": "JVM は tail call を消さない。保証はない。",
+      "code": "int loop(int n) {\n    return n == 0 ? 0 : loop(n-1);\n}"
+    },
+    "kotlin": {
+      "status": "partial",
+      "note": "tailrec 修飾子で自己再帰のみループに変換される。相互再帰や間接呼び出しは対象外。",
+      "code": "tailrec fun loop(n: Int): Int =\n    if (n == 0) 0 else loop(n-1) // 自己再帰のみ"
+    },
+    "scala": {
+      "status": "partial",
+      "note": "@tailrec で検査され、自己末尾再帰はループにコンパイルされる。相互再帰は不可。",
+      "code": "@tailrec\ndef loop(n: Int): Int =\n  if (n == 0) 0 else loop(n-1)"
+    },
+    "moonbit": {
+      "status": "partial",
+      "note": "自己再帰の TCO は行うが、末尾呼び出し全般の保証はない。",
+      "code": "fn loop_(n : Int) -> Int {\n  if n == 0 { 0 } else { loop_(n-1) }\n} // 自己再帰は消えるが相互は×"
+    },
+    "php": {
+      "status": "no",
+      "note": "保証なし。",
+      "code": "function loop($n) {\n    return $n === 0 ? 0 : loop($n-1);\n}"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "遅延評価のため「正格性の罠」はあるが、適切に書けばスタックを食わない。スペースリークに注意が必要な別の難しさがある。",
+      "code": "loop 0 = 0\nloop n = loop (n-1)  -- 末尾呼出し\nloop' n acc = loop' (n-1) $! acc+1"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "tail. プレフィックスを IL に出し、JIT が適切に処理する。自己・相互再帰とも保証。",
+      "code": "let rec loop n =\n    if n = 0 then 0 else loop (n-1)\n// 末尾なら保証される"
+    },
+    "ocaml": {
+      "status": "yes",
+      "note": "言語仕様で末尾呼び出し最適化が保証される。再帰が定石。",
+      "code": "let rec loop n =\n    if n = 0 then 0 else loop (n-1)\n(* TCO で消える *)"
+    },
+    "python": {
+      "status": "no",
+      "note": "言語設計者が意図的に入れていない。",
+      "code": "def loop(n):\n    if n == 0: return 0\n    return loop(n-1)  # RecursionError"
+    },
+    "ruby": {
+      "status": "partial",
+      "note": "RubyVM::InstructionSequence のコンパイルオプションで有効化できるがデフォルトでオフで非公式。",
+      "code": "# RubyVM::InstructionSequence\n#   .compile_option = {tailcall_optimization: true}\n# デフォルトは off で実戦投入は稀"
+    },
+    "c": {
+      "status": "partial",
+      "note": "GCC/Clang は -O2 で自己末尾再帰を消すことがあるが、規格としての保証はない。",
+      "code": "int loop(int n) {\n    if (!n) return 0;\n    return loop(n-1); // 最適化次第\n}"
+    },
+    "julia": {
+      "status": "no",
+      "note": "保証なし。スタックを食う。",
+      "code": "function loop_(n)\n    n == 0 ? 0 : loop_(n-1)\nend"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "BEAM VM が末尾呼び出しを保証。プロセスループの基本イディオム。",
+      "code": "def loop(0), do: 0\ndef loop(n), do: loop(n-1)  # TCO で定数スタック"
+    },
+    "clojure": {
+      "status": "partial",
+      "note": "recur 特殊フォームで明示的にやる。任意の末尾呼出しではなく、自己/ループのみ。",
+      "code": "(defn loop_ [n]\n  (if (zero? n) 0\n    (recur (dec n))))  ; recur 必須"
+    },
+    "dart": {
+      "status": "no",
+      "note": "保証なし。",
+      "code": "int loop(int n) =>\n    n == 0 ? 0 : loop(n-1);"
+    },
+    "zig": {
+      "status": "partial",
+      "note": "@call(..., .{.modifier = .always_tail}) で明示的に要求できる。",
+      "code": "return @call(loop_, .{n-1},\n    .{.modifier = .always_tail});"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "Scheme 系バックエンドを通じて proper tail call が保証される。",
+      "code": "loop : Int -> Int\nloop 0 = 0\nloop n = loop (n-1)  -- TCO 保証"
+    },
+    "agda": {
+      "status": "partial",
+      "note": "コンパイル経路 (GHC 等) 次第で、言語自体の保証はあいまい。",
+      "code": "loop : Nat → Nat\nloop zero = 0\nloop (suc n) = loop n  -- 保証は曖昧"
+    },
+    "lean": {
+      "status": "partial",
+      "note": "自己再帰はコンパイラが消すが、言語としての保証は薄い。",
+      "code": "partial def loop (n : Nat) : Nat :=\n  if n == 0 then 0 else loop (n-1)"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "actor-csp",
+  "title": "アクター・メッセージパッシング",
+  "subtitle": "共有メモリではなくメッセージで並行処理を組む",
+  "description": "スレッドがメモリを共有する代わりに、独立した実行単位 (アクター/プロセス/コルーチン) がメッセージを投げ合って協調するモデル。データ競合が構造的に起きにくい。言語組み込みかライブラリか、軽量プロセスが実質無限に作れるかが重要。",
+  "entries": {
+    "typescript": {
+      "status": "partial",
+      "note": "言語機能はない。Worker thread/postMessage で擬似的にできるが、同プロセス内の軽量アクターはライブラリ頼み。",
+      "code": "// worker.postMessage(msg)\n// 構文としては存在しない"
+    },
+    "rust": {
+      "status": "partial",
+      "note": "言語組み込みのアクターはない。mpsc チャネルは std にある。アクターなら tokio/axum 等のライブラリ。",
+      "code": "let (tx, rx) = std::sync::mpsc::channel();\nstd::thread::spawn(move || {\n    rx.recv().unwrap();\n});\ntx.send(msg).unwrap();"
+    },
+    "go": {
+      "status": "yes",
+      "note": "goroutine + channel + select が言語の中核。CSPモデルの代表例。",
+      "code": "ch := make(chan Msg)\ngo func() { ch <- work() }()\nselect {\ncase m := <-ch: ...\ncase <-done: ...\n}"
+    },
+    "csharp": {
+      "status": "partial",
+      "note": "言語組み込みのアクターはない。TPL Dataflow・Akka.NET・Orleans などのライブラリ/フレームワーク。",
+      "code": "// Akka.NET:\npublic class MyActor : ReceiveActor {\n    public MyActor() {\n        Receive<Msg>(m => Handle(m));\n    }\n}"
+    },
+    "cpp": {
+      "status": "partial",
+      "note": "std::jthread + キューを自前で組むか、CAF 等のライブラリ。言語機能ではない。",
+      "code": "// std::async / std::jthread はあるが\n// actor モデルではない"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "actor が言語機能 (Swift 5.5)。await で送受信が型安全に統合。",
+      "code": "actor Counter {\n    var n = 0\n    func inc() { n += 1 }\n}\nawait counter.inc()"
+    },
+    "java": {
+      "status": "partial",
+      "note": "Virtual Threads + BlockingQueue はあるがアクター構文はない。Akka/Pekko はライブラリ。",
+      "code": "try (var scope =\n    new StructuredTaskScope<>()) {\n  scope.fork(task);\n}"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "kotlinx.coroutines の Channel と actor ビルダーで言語機能級に使える。",
+      "code": "val ch = Channel<Msg>()\nlaunch { ch.send(msg) }\nval actor = scope.actor<Msg> {\n    for (m in channel) handle(m)\n}"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "Akka/Pekko が事実上標準。アクターがエコシステムの中心だった歴史がある。",
+      "code": "class MyActor extends Actor {\n  def receive = {\n    case m: Msg => handle(m)\n  }\n}"
+    },
+    "moonbit": {
+      "status": "no",
+      "note": "現状シングルスレッドモデル。アクターも共有メモリスレッドもない。",
+      "code": "// 非同期はコールバックのみ"
+    },
+    "php": {
+      "status": "no",
+      "note": "プロセスは作れるがアクターモデルはない。ext-parallel 等はニッチ。",
+      "code": "// pcntl_fork / ext-parallel 程度"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "軽量スレッド+STM+async で同等のことはできるが、アクターという枠組み自体はない。",
+      "code": "ch <- newChan\nforkIO $ writeChan ch msg\nreadChan ch"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "MailboxProcessor が組み込みのアクター。",
+      "code": "let agent = MailboxProcessor.Start(fun inbox ->\n    async {\n        let! msg = inbox.Receive()\n        handle msg })\nagent.Post(msg)"
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "OCaml 5 の domainslib 等でプロセス間通信はできるがアクター構文はない。",
+      "code": "let ch = Domainslib.Chan.make 100\nDomain.spawn (fun () ->\n    Chan.recv ch)"
+    },
+    "python": {
+      "status": "partial",
+      "note": "asyncio.Queue や multiprocessing.Queue はあるが、言語レベルのアクターではない。Pykka 等のライブラリ。",
+      "code": "queue = asyncio.Queue()\nawait queue.put(msg)\nmsg = await queue.get()"
+    },
+    "ruby": {
+      "status": "partial",
+      "note": "Ractor が言語組み込みのアクター。ただし利用はまだ限定的。",
+      "code": "r = Ractor.new do\n    msg = Ractor.receive\nend\nr.send(msg)"
+    },
+    "c": {
+      "status": "no",
+      "note": "言語にはない。スレッドとキューを自前で組む。",
+      "code": "// pthread + mutex + queue を自前で"
+    },
+    "julia": {
+      "status": "partial",
+      "note": "Channel が標準にあるが、アクターというよりタスク間通信。",
+      "code": "ch = Channel{Int}(10)\n@async put!(ch, 42)\ntake!(ch)"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "BEAM のプロセスが言語の中核。spawn/send/receive が全部組み込み。",
+      "code": "pid = spawn(fn ->\n  receive do\n    msg -> handle(msg)\n  end\nend)\nsend(pid, {:hello, self()})"
+    },
+    "clojure": {
+      "status": "yes",
+      "note": "core.async の go ブロック + chan が事実上の標準。",
+      "code": "(let [ch (chan)]\n  (go (>! ch (work)))\n  (go (println (<! ch))))"
+    },
+    "dart": {
+      "status": "yes",
+      "note": "Isolate が言語組み込みのアクター。SendPort/ReceivePort で通信。",
+      "code": "final rp = ReceivePort();\nawait Isolate.spawn(worker, rp.sendPort);\nrp.listen((msg) => ...);"
+    },
+    "zig": {
+      "status": "no",
+      "note": "ランタイムがアクターを提供しない。",
+      "code": "// std.Thread だけ"
+    },
+    "idris": {
+      "status": "no",
+      "note": "言語組み込みの並行モデルはない。",
+      "code": "-- 外部 FFI 頼み"
+    },
+    "agda": {
+      "status": "no",
+      "note": "言語組み込みの並行モデルはない。",
+      "code": "-- なし"
+    },
+    "lean": {
+      "status": "partial",
+      "note": "Task/async はあるがアクターモデルではない。",
+      "code": "let t ← IO.asTask work\nlet r ← t.get"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "arbitrary-precision",
+  "title": "任意精度・10進小数",
+  "subtitle": "オーバーフローしない整数・誤差のない小数を言語が扱えるか",
+  "description": "CPU の 64bit を超える整数や、0.1 が正確に表せる10進小数を扱えるか。暗号・金融・科学計算で必要になる。標準ライブラリにあるか、リテラルで書けるか、外部ライブラリ頼みかで差が出る。",
+  "entries": {
+    "typescript": {
+      "status": "partial",
+      "note": "bigint はあるが任意精度小数 (decimal) は言語にない。decimal.js 等が必要。",
+      "code": "const big = 9007199254740993n;\n// decimal はライブラリ頼み"
+    },
+    "rust": {
+      "status": "partial",
+      "note": "num-bigint / rust_decimal クレートで実現するが言語組み込みではない。",
+      "code": "use num_bigint::BigInt;\nlet a = BigInt::from(1) << 100;"
+    },
+    "go": {
+      "status": "yes",
+      "note": "math/big が標準ライブラリにあり、Int/Rat/Float を扱える。",
+      "code": "a := new(big.Int).Lsh(big.NewInt(1), 100)\nr := new(big.Rat).SetFloat64(1.5)"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "System.Numerics.BigInteger と decimal (128bit 10進) が標準。",
+      "code": "var big = BigInteger.Pow(2, 200);\ndecimal d = 0.1m; // 正確な0.1"
+    },
+    "cpp": {
+      "status": "partial",
+      "note": "標準にはないが boost::multiprecision が準標準的。",
+      "code": "#include <boost/multiprecision/cpp_int.hpp>\ncpp_int a = cpp_int(1) << 200;"
+    },
+    "swift": {
+      "status": "partial",
+      "note": "Decimal は Foundation にあるが、任意精度整数はライブラリ頼み。",
+      "code": "let d = Decimal(string: \"0.1\")!\n// BigInt は swift-numerics 等"
+    },
+    "java": {
+      "status": "yes",
+      "note": "BigInteger/BigDecimal が java.math にある。",
+      "code": "BigInteger a = BigInteger.TWO.pow(200);\nBigDecimal d = new BigDecimal(\"0.1\");"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "Java の BigInteger/BigDecimal がそのまま使える。",
+      "code": "val a = BigInteger.TWO.pow(200)\nval d = BigDecimal(\"0.1\")"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "BigInt/BigDecimal がスムーズに使える (implicit で演算子も自然)。",
+      "code": "val a = BigInt(2).pow(200)\nval d = BigDecimal(\"0.1\")"
+    },
+    "moonbit": {
+      "status": "partial",
+      "note": "BigInt は標準にあるが、10進小数型はない。",
+      "code": "let a : BigInt = 1N << 100"
+    },
+    "php": {
+      "status": "partial",
+      "note": "GMP/BCMath 拡張で実現するが、演算子がそのまま使えない。",
+      "code": "$a = gmp_pow(2, 200);\n// $a + $b ではなく gmp_add($a,$b)"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "Integer が arbitrary precision。Rational (%) で正確な分数も書ける。",
+      "code": "a = 2^200 :: Integer\nr = 1 % 3 :: Rational -- 正確な 1/3"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "bigint (BigInteger の別名) と decimal が組み込み。",
+      "code": "let a = 2I ** 200\nlet d = 0.1M"
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "標準 int は 63bit。Zarith ライブラリで大整数。",
+      "code": "open Z\nlet a = Z.pow (Z.of_int 2) 200"
+    },
+    "python": {
+      "status": "yes",
+      "note": "int が arbitrary precision。decimal/fractions も標準。",
+      "code": "a = 2 ** 200\nfrom decimal import Decimal\nDecimal('0.1')"
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "Integer が自動で多倍長化。BigDecimal/Rational も標準。",
+      "code": "a = 2 ** 200\nr = Rational(1, 3)\nd = BigDecimal('0.1')"
+    },
+    "c": {
+      "status": "no",
+      "note": "任意精度は言語にない。GMP 等の外部ライブラリ。",
+      "code": "#include <gmp.h>\nmpz_t a; mpz_init(a);\nmpz_ui_pow_ui(a, 2, 200);"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "BigInt/BigFloat が組み込み。",
+      "code": "a = big(2)^200\nr = big(1)//big(3)"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "整数は arbitrary precision。Decimal はライブラリ。",
+      "code": "a = Integer.pow(2, 200)  # 任意精度\nDecimal.new(\"0.1\")  # 10進小数はライブラリ"
+    },
+    "clojure": {
+      "status": "yes",
+      "note": "BigInt/BigDecimal/Ratio が言語組み込みでリテラルも書ける。",
+      "code": "(def a (bigint (Math/pow 2 200)))\n(def r 1/3) ; Ratio リテラル"
+    },
+    "dart": {
+      "status": "partial",
+      "note": "int は64bit固定 (Web は JS number)。BigInt は dart:ffi 経由かライブラリ。",
+      "code": "// 標準の int は64bitのみ\n// BigInt はライブラリ頼み"
+    },
+    "zig": {
+      "status": "partial",
+      "note": "std.math.big.int はあるが、API が低レベルでリテラルや演算子はない。",
+      "code": "var a = try std.math.big.int.Managed.init(alloc);\ntry a.pow(2, 200);"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "Integer が arbitrary precision。",
+      "code": "a : Integer\na = 2 `power` 200"
+    },
+    "agda": {
+      "status": "yes",
+      "note": "Nat/Integer は arbitrary precision。",
+      "code": "a = 2 ^ 200"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "Nat/Int が arbitrary precision (GMP)。",
+      "code": "def a : Nat := 2^200"
+    }
+  }
+});
