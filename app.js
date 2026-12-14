@@ -385,13 +385,12 @@ function initColumnSortControl() {
     `( <span class="mark yes">○</span> 言語機能として素直に書ける = 2点 / ` +
     `<span class="mark partial">△</span> 工夫すれば近いことができる・制約付き = 1点 / ` +
     `<span class="mark no">✗</span> できない・代替手段で諦める = 0点 )`;
-  document.querySelector(".hint").before(legend);
-
   const popLegend = document.createElement("p");
   popLegend.className = "popularity-legend";
   popLegend.textContent =
     "( Stack Overflow Developer Survey・GitHub Octoverse・TIOBE 等を総合したおおよその人気順。厳密なランキングではなく、各調査で上位に来る言語から順に並べた目安です )";
-  document.querySelector(".hint").before(popLegend);
+  wrap.after(popLegend);
+  popLegend.after(legend);
   updateScoreLegend();
 
   initLangFilterControl();
