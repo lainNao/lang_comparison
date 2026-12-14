@@ -325,7 +325,7 @@ function initColumnSortControl() {
     btn.addEventListener("click", () => setColumnSortMode(mode));
     wrap.appendChild(btn);
   }
-  document.querySelector(".table-wrap").before(wrap);
+  document.querySelector(".hint").before(wrap);
 }
 
 initColumnSortControl();
