@@ -268,24 +268,33 @@ document.body.appendChild(exprTooltip);
 
 let pinnedTooltipCell = null; // ツールチップを開いているセル
 
-function showExprTooltip(expr, cell) {
+function showExprTooltip(expr, btn) {
   exprTooltip.innerHTML =
     `<div class="expr-tooltip-title">${escapeHtml(expr.title)}</div>` +
     `<p>${escapeHtml(expr.description)}</p>`;
   exprTooltip.hidden = false;
 
-  const rect = cell.getBoundingClientRect();
+  const icon = btn.getBoundingClientRect();
+  const iconCenterX = icon.left + icon.width / 2;
   const margin = 8;
+  const gap = 10; // トンガリ分の隙間
   const width = Math.min(480, window.innerWidth - margin * 2);
   exprTooltip.style.width = width + "px";
-  let left = Math.max(margin, Math.min(rect.left, window.innerWidth - width - margin));
+  // ツールチップはアイコンの真上を基点にしつつ、画面内にクランプ
+  const left = Math.max(margin, Math.min(iconCenterX - width / 2, window.innerWidth - width - margin));
   exprTooltip.style.left = left + "px";
-  // 下に収まらなければ上にフリップ
-  let top = rect.bottom + 6;
-  if (top + exprTooltip.offsetHeight > window.innerHeight - margin) {
-    top = rect.top - exprTooltip.offsetHeight - 6;
+  // 基本はアイコンの上に出す。上に収まらなければ下へ (トンガリの向きも反転)
+  const tipH = exprTooltip.offsetHeight;
+  if (icon.top - tipH - gap >= margin) {
+    exprTooltip.style.top = icon.top - tipH - gap + "px";
+    exprTooltip.className = "expr-tooltip above";
+  } else {
+    exprTooltip.style.top = icon.bottom + gap + "px";
+    exprTooltip.className = "expr-tooltip below";
   }
-  exprTooltip.style.top = Math.max(margin, top) + "px";
+  // トンガリをアイコンの中心に合わせる (ツールチップ端に寄りすぎないようクランプ)
+  const arrowX = Math.max(14, Math.min(iconCenterX - left, width - 14)) - 5;
+  exprTooltip.style.setProperty("--arrow-x", arrowX + "px");
 }
 
 function hideExprTooltip(force = false) {
@@ -303,7 +312,7 @@ function toggleExprTooltipPin(expr, cell, btn) {
     return;
   }
   pinnedTooltipCell = cell;
-  showExprTooltip(expr, cell);
+  showExprTooltip(expr, btn);
   document
     .querySelectorAll(".expr-info-btn.active")
     .forEach((b) => b.classList.remove("active"));

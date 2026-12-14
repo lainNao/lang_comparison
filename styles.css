@@ -167,7 +167,9 @@ main {
 }
 
 .expr-title {
+  display: block;
   font-weight: 600;
+  padding-right: 1.15rem;
 }
 
 .expr-sub {
@@ -317,16 +319,41 @@ td.status-cell.active {
 
 /* 表現説明ツールチップ (1列目ホバー) */
 .expr-tooltip {
+  --tt-border: color-mix(in srgb, var(--accent) 55%, var(--border));
   position: fixed;
   z-index: 50;
   background: var(--code-bg);
-  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border));
+  border: 1px solid var(--tt-border);
   border-radius: 8px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
   padding: 0.7rem 0.9rem;
   font-size: 0.85rem;
   max-width: 480px;
   pointer-events: none;
+}
+
+/* 吹き出しのトンガリ。正方形を45度回転させ、
+   ツールチップと同じ背景+2辺だけ枠線を持たせて継ぎ目を消す */
+.expr-tooltip::after {
+  content: "";
+  position: absolute;
+  left: var(--arrow-x, 20px);
+  width: 10px;
+  height: 10px;
+  background: var(--code-bg);
+  transform: rotate(45deg);
+}
+/* アイコンの上に出すとき: 下向きトンガリ */
+.expr-tooltip.above::after {
+  bottom: -6px;
+  border-right: 1px solid var(--tt-border);
+  border-bottom: 1px solid var(--tt-border);
+}
+/* 上に収まらず下に出したとき: 上向きトンガリ */
+.expr-tooltip.below::after {
+  top: -6px;
+  border-left: 1px solid var(--tt-border);
+  border-top: 1px solid var(--tt-border);
 }
 
 .expr-tooltip-title {
@@ -347,16 +374,16 @@ td.expr-cell {
 /* 1列目セル右上の「?」アイコン。クリックで表現説明を開閉する */
 .expr-info-btn {
   position: absolute;
-  top: 0.35rem;
-  right: 0.35rem;
-  width: 1.15rem;
-  height: 1.15rem;
+  top: 0.3rem;
+  right: 0.3rem;
+  width: 0.95rem;
+  height: 0.95rem;
   padding: 0;
   border: 1px solid var(--muted);
   border-radius: 50%;
   background: transparent;
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: 0.62rem;
   line-height: 1;
   cursor: pointer;
   opacity: 0.75;
