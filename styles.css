@@ -416,7 +416,8 @@ td.expr-cell {
 
 /* 「点数順」選択時だけソート行の下に出る凡例。
    点数の根拠がソートと同じ場所に見えるようにする */
-.score-legend {
+.score-legend,
+.popularity-legend {
   font-size: 0.8rem;
   color: var(--muted);
   margin: 0.3rem 0 0.5rem;

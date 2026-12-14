@@ -386,6 +386,12 @@ function initColumnSortControl() {
     `<span class="mark partial">△</span> 工夫すれば近いことができる・制約付き = 1点 / ` +
     `<span class="mark no">✗</span> できない・代替手段で諦める = 0点 )`;
   document.querySelector(".hint").before(legend);
+
+  const popLegend = document.createElement("p");
+  popLegend.className = "popularity-legend";
+  popLegend.textContent =
+    "( Stack Overflow Developer Survey や GitHub の利用状況などからの大まかな目安順位。厳密な統計ではなく、詳細な根拠は data.js の各言語の pop 値を参照 )";
+  document.querySelector(".hint").before(popLegend);
   updateScoreLegend();
 
   initLangFilterControl();
@@ -490,6 +496,8 @@ function applyLangFilter() {
 function updateScoreLegend() {
   const el = document.querySelector(".score-legend");
   if (el) el.style.display = columnSortMode === "score" ? "" : "none";
+  const pop = document.querySelector(".popularity-legend");
+  if (pop) pop.style.display = columnSortMode === "popularity" ? "" : "none";
 }
 
 // ヘッダ行を「ページ(ビューポート)」基準で張り付かせる。
