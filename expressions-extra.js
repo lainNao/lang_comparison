@@ -4557,3 +4557,941 @@ EXPRESSIONS.push({
     }
   }
 });
+
+EXPRESSIONS.push({
+  "id": "optional-chaining",
+  "title": "オプショナルチェーン・null合体",
+  "subtitle": "null/None かもしれない値への安全なアクセスを ?. と ?? で書く",
+  "description": "obj?.field?.method() のように、途中が null なら即座に null を返す短絡アクセスと、null/undefined の時だけ右辺にフォールバックする ?? 演算子。null 安全の型システムとは別に「書きやすさ」として普及が進んだ構文。",
+  "entries": {
+    "typescript": {
+      "status": "yes",
+      "note": "?. と ?? の両方がある。非 null アサート ! との併用も日常。",
+      "code": "user?.address?.city ?? \"unknown\"\nel?.addEventListener?.(\"click\", f)"
+    },
+    "rust": {
+      "status": "partial",
+      "note": "?. はないが Option の ? 演算子・map・and_then・unwrap_or で同等以上に書ける。",
+      "code": "user.and_then(|u| u.address)\n    .map(|a| a.city)\n    .unwrap_or(\"unknown\")"
+    },
+    "go": {
+      "status": "no",
+      "note": "?. も ?? もない。nil チェックを書く。",
+      "code": "if user != nil && user.Addr != nil {\n    city = user.Addr.City\n}"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "?. と ?? と ??= が言語機能。null 条件インデクサ ?[] もある。",
+      "code": "user?.Address?.City ?? \"unknown\"\nlist?[0]"
+    },
+    "cpp": {
+      "status": "no",
+      "note": "?. も ?? もない。optional には value_or がある。",
+      "code": "// ptr ? ptr->x : fallback を手で書く\nopt.value_or(fallback)"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "オプショナルチェーン ?. が Optional 型と一体化した中核機能。",
+      "code": "user?.address?.city ?? \"unknown\"\nuser?.scores?[0]"
+    },
+    "java": {
+      "status": "no",
+      "note": "?. も ?? もない。Optional.map/orElse で書くか null チェック。",
+      "code": "Optional.ofNullable(user)\n    .map(u -> u.address)\n    .map(a -> a.city)\n    .orElse(\"unknown\")"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "?. と ?: (エルビス演算子)。let との組み合わせがイディオム。",
+      "code": "user?.address?.city ?: \"unknown\"\nuser?.let { use(it) }"
+    },
+    "scala": {
+      "status": "partial",
+      "note": "?. はないが Option の map/flatMap/getOrElse で同じことを書く。",
+      "code": "user.flatMap(_.address)\n    .map(_.city)\n    .getOrElse(\"unknown\")"
+    },
+    "moonbit": {
+      "status": "partial",
+      "note": "Option 型の map/unwrap_or で処理する。",
+      "code": "user.bind(fn(u){u.address})\n    .map(fn(a){a.city})\n    .unwrap_or(\"unknown\")"
+    },
+    "php": {
+      "status": "yes",
+      "note": "?-> (PHP8) と ?? と ??= がある。",
+      "code": "$user?->address?->city ?? \"unknown\";"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "Maybe の >>= / <|> / fromMaybe で書く。専用演算子はない。",
+      "code": "city = address u >>= cityOf\n       <|> Nothing\nfromMaybe \"unknown\" city"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "Option.map/bind と defaultArg/defaultValue。null許容型にも ?. が部分的にある。",
+      "code": "user |> Option.bind (fun u -> u.Address)\n     |> Option.map (fun a -> a.City)\n     |> Option.defaultValue \"unknown\""
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "Option.map/bind と |? 系の自前演算子。専用構文はない。",
+      "code": "let city = Option.(user >>= fun u ->\n    u.address >>= fun a ->\n    Some a.city)"
+    },
+    "python": {
+      "status": "partial",
+      "note": "?. はない。getattr や三項演算子、or (falsy 判定) で書く。",
+      "code": "city = user and user.address and user.address.city\n# or は falsy 全般に効くので 0/\"\" でも右辺になる罠がある"
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "&. (ぼっち演算子) と || イディオム。nil 以外でも falsy 判定される点に注意。",
+      "code": "user&.address&.city || \"unknown\""
+    },
+    "c": {
+      "status": "no",
+      "note": "構文はない。if でチェック。",
+      "code": "if (user && user->addr)\n    city = user->addr->city;"
+    },
+    "julia": {
+      "status": "partial",
+      "note": "?. はないが isnothing チェックや @something マクロが使える。",
+      "code": "city = isnothing(user) ? nothing :\n       isnothing(user.address) ? nothing :\n       user.address.city"
+    },
+    "elixir": {
+      "status": "partial",
+      "note": "&& の短絡と || で書く。nil が falsy なので自然。",
+      "code": "user && user.address && user.address.city\ncity || \"unknown\""
+    },
+    "clojure": {
+      "status": "yes",
+      "note": "some-> / -> / get-in が組み込み。nil-punning が言語文化。",
+      "code": "(some-> user :address :city)\n(or city \"unknown\")"
+    },
+    "dart": {
+      "status": "yes",
+      "note": "?. と ?? と ??= が言語機能。",
+      "code": "user?.address?.city ?? \"unknown\""
+    },
+    "zig": {
+      "status": "partial",
+      "note": "orelse と if 式で Optional を剥がす。チェーンは .? あるいはネスト。",
+      "code": "const city = if (user) |u|\n    if (u.address) |a| a.city else \"unknown\"\nelse \"unknown\";\nconst v = opt orelse fallback;"
+    },
+    "idris": {
+      "status": "partial",
+      "note": "Maybe の >>= と fromMaybe。",
+      "code": "fromMaybe \"unknown\" $\n  user >>= address >>= city"
+    },
+    "agda": {
+      "status": "partial",
+      "note": "Maybe の _>>=_。",
+      "code": "fromMaybe \"unknown\"\n  (user >>= address >>= city)"
+    },
+    "lean": {
+      "status": "partial",
+      "note": "Option の bind/getD など。",
+      "code": "(user.bind (·.address)).getD \"unknown\""
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "range-slicing",
+  "title": "レンジ・スライス",
+  "subtitle": "a..b や arr[1..3] という区切り記法",
+  "description": "1..10 や arr[2..5] のように「範囲」をそのまま書く構文。for の範囲指定・配列の部分切り出し・パターンマッチでの範囲指定など、使える場面の広さが言語差になる。",
+  "entries": {
+    "typescript": {
+      "status": "partial",
+      "note": "範囲構文はない。Array.from や slice() で代用。",
+      "code": "arr.slice(2, 5)\nArray.from({length: 10}, (_, i) => i)"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "a..b, a..=b, a.., ..b が式として成立。配列スライス・パターン・for 全部に使える。",
+      "code": "for i in 0..10 {}\nlet s = &arr[2..5];\nmatch x { 1..=5 => ..., _ => ... }"
+    },
+    "go": {
+      "status": "partial",
+      "note": "for i := range 10 と arr[2:5] は書けるが範囲式はない。",
+      "code": "for i := range 10 {}\ns := arr[2:5]"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "a..b の Range 型と ^ 演算子があり、配列・文字列に使える。",
+      "code": "var s = arr[2..5];\nvar last = arr[^1];\nforeach (var i in Enumerable.Range(0, 10)) {}"
+    },
+    "cpp": {
+      "status": "partial",
+      "note": "範囲構文はないが ranges::views::iota / subrange がある。",
+      "code": "for (int i : std::views::iota(0, 10)) {}\nauto v = std::vector(arr.begin()+2, arr.begin()+5);"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "a..<b, a...b, arr[2...5] が言語構文。",
+      "code": "for i in 0..<10 {}\nlet s = arr[2...5]\nswitch x { case 1...5: ... }"
+    },
+    "java": {
+      "status": "no",
+      "note": "範囲構文はない。IntStream.range や Arrays.copyOfRange。",
+      "code": "IntStream.range(0, 10).forEach(...);\nArrays.copyOfRange(arr, 2, 5);"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "a..b, a until b, downTo, step が式としてある。",
+      "code": "for (i in 0 until 10) {}\nval s = arr.slice(2..4)\nwhen (x) { in 1..5 -> ... }"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "a to b / a until b / by step。",
+      "code": "for (i <- 0 until 10) yield i\nval s = arr.slice(2, 5)"
+    },
+    "moonbit": {
+      "status": "partial",
+      "note": "for i in 0..<10 形式はあるがスライス記法は薄い。",
+      "code": "for i in 0..<10 { }\nlet s = arr[2:5] // 限定的"
+    },
+    "php": {
+      "status": "partial",
+      "note": "range() 関数と array_slice()。構文ではない。",
+      "code": "foreach (range(0, 9) as $i) {}\n$s = array_slice($arr, 2, 3);"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "[a..b] [a,b..c] の等差列挙構文が式としてある。",
+      "code": "[1..10]\n[0,2..100]\ntake 3 (drop 2 arr)"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "a..b、arr.[2..5]、a..step..b が言語構文。",
+      "code": "for i in 0..9 do ()\nlet s = arr.[2..5]\nmatch x with | 1..5 -> ..."
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "標準に範囲構文はない。Array.sub や自分で回す。",
+      "code": "let s = Array.sub arr 2 3\nfor i = 0 to 9 do ... done"
+    },
+    "python": {
+      "status": "yes",
+      "note": "range() と arr[2:5] スライスが言語の中核。",
+      "code": "for i in range(10):\ns = arr[2:5]\ns = arr[::2]  # step 付き"
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "(a..b) と (a...b) が Range オブジェクト。配列にもそのまま使える。",
+      "code": "for i in 0..10\ns = arr[2..5]\ncase x when 1..5 then ... end"
+    },
+    "c": {
+      "status": "no",
+      "note": "範囲構文はない。インデックスを回す。",
+      "code": "for (int i = 0; i < 10; i++)\nmemcpy(out, arr+2, 3*sizeof(int));"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "a:b, a:s:b が第一級。配列添字にもそのまま使える。",
+      "code": "for i in 1:10\ns = arr[2:5]\ns = arr[1:2:end]"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "a..b//step の Range が第一級。",
+      "code": "for i <- 0..9, do: i\ns = Enum.slice(list, 2, 3)"
+    },
+    "clojure": {
+      "status": "yes",
+      "note": "(range a b) が遅延シーケンスを返す。スライスは subvec 等。",
+      "code": "(range 0 10)\n(subvec arr 2 5)"
+    },
+    "dart": {
+      "status": "partial",
+      "note": "arr.sublist(2, 5) はあるが a..b 構文はない。",
+      "code": "var s = arr.sublist(2, 5);\nfor (var i = 0; i < 10; i++) {}"
+    },
+    "zig": {
+      "status": "yes",
+      "note": "arr[2..5] のスライス構文が言語機能。範囲forはインデックスで回す。",
+      "code": "const s = arr[2..5];\nfor (0..10) |i| { }"
+    },
+    "idris": {
+      "status": "partial",
+      "note": "[a..b] の列挙構文はあるがスライス操作とは一体ではない。",
+      "code": "[1..10]"
+    },
+    "agda": {
+      "status": "no",
+      "note": "範囲構文はない。",
+      "code": "-- なし"
+    },
+    "lean": {
+      "status": "partial",
+      "note": "List.range 等の関数はあるが構文ではない。",
+      "code": "let s := List.range 10"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "generators",
+  "title": "ジェネレータ (yield)",
+  "subtitle": "途中で値を返して中断・再開できる関数",
+  "description": "yield で値を1つずつ吐き出し、呼び出し側のペースで再開する関数。遅延シーケンスやイテレータの自前実装、非同期処理の基盤になる。コルーチンの一種とみなせる。",
+  "entries": {
+    "typescript": {
+      "status": "yes",
+      "note": "function* / yield と for...of が言語機能。",
+      "code": "function* fib() {\n  let [a,b] = [0,1];\n  while (true) { yield a; [a,b]=[b,a+b]; }\n}"
+    },
+    "rust": {
+      "status": "partial",
+      "note": "nightly に gen 構文が入りつつあるが、stable では Iterator を impl するのが定石。",
+      "code": "struct Fib(u64, u64);\nimpl Iterator for Fib {\n    type Item = u64;\n    fn next(&mut self) -> Option<u64> { ... }\n}"
+    },
+    "go": {
+      "status": "partial",
+      "note": "iter.Seq (1.23) + yield 関数で range-over-func が書けるようになった。",
+      "code": "func fib(yield func(int) bool) {\n    a, b := 0, 1\n    for yield(a) { a, b = b, a+b }\n}\nfor v := range fib { }"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "yield return が言語機能。IEnumerable と LINQ に直結。",
+      "code": "IEnumerable<int> Fib() {\n    int a=0,b=1;\n    while(true){ yield return a; (a,b)=(b,a+b); }\n}"
+    },
+    "cpp": {
+      "status": "partial",
+      "note": "C++20 のコルーチン (co_yield) があるが、ジェネレータ型は自分で書くか std::generator (C++23)。",
+      "code": "std::generator<int> fib() {\n    int a=0,b=1;\n    while(true){ co_yield a; tie(a,b)=...; }\n}"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "AsyncSequence + yield 相当の構文。AsyncStream で作る。",
+      "code": "func fib() -> AsyncStream<Int> {\n    AsyncStream { c in ... c.yield(a) }\n}"
+    },
+    "java": {
+      "status": "no",
+      "note": "yield 構文はない。Stream.generate や独自 Iterator。",
+      "code": "Stream.iterate(new int[]{0,1},\n    p -> new int[]{p[1], p[0]+p[1]})\n  .map(p -> p[0]);"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "sequence { yield(x) } が言語機能に近い (コルーチン基盤)。",
+      "code": "fun fib() = sequence {\n    var (a,b) = 0 to 1\n    while(true){ yield(a); a=b.also{b=a+b} }\n}"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "for/yield 式と LazyList。#yield はジェネレータではなく内包表記。",
+      "code": "def fib: LazyList[Int] =\n  0 #:: 1 #:: fib.zip(fib.tail).map(_+_)"
+    },
+    "moonbit": {
+      "status": "no",
+      "note": "yield 構文はない。",
+      "code": "// Iter を自前で書く"
+    },
+    "php": {
+      "status": "yes",
+      "note": "yield が言語機能。",
+      "code": "function fib() {\n    [$a,$b]=[0,1];\n    while(true){ yield $a; [$a,$b]=[$b,$a+$b]; }\n}"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "遅延リストが事実上ジェネレータの役割。専用構文はない。",
+      "code": "fib = 0 : 1 : zipWith (+) fib (tail fib)"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "seq { yield x } が組み込み。",
+      "code": "let fib = seq {\n    let mutable (a,b) = (0,1)\n    while true do\n        yield a\n        (a,b) <- (b,a+b) }"
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "Seq.t と yield 相当の構文 (5.1+)。",
+      "code": "let rec fib a b () =\n    Seq.Cons(a, fib b (a+b))"
+    },
+    "python": {
+      "status": "yes",
+      "note": "yield が言語の中核。ジェネレータ・async ジェネレータ・send() による双方向通信まで。",
+      "code": "def fib():\n    a,b = 0,1\n    while True:\n        yield a; a,b = b,a+b"
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "Enumerator/Fiber で同じことができる。",
+      "code": "fib = Enumerator.new do |y|\n    a,b = 0,1\n    loop { y << a; a,b = b,a+b }\nend"
+    },
+    "c": {
+      "status": "no",
+      "note": "言語にない。状態をstructに持って自前実装。",
+      "code": "typedef struct { int a,b; } Fib;\nint fib_next(Fib* f){\n    int r=f->a; f->a=f->b; f->b=r+f->a; return r;\n}"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "Channel + @yield 相当、または Task で書ける。",
+      "code": "function fib()\n    Channel() do ch\n        a,b=0,1\n        while true; put!(ch,a); a,b=b,a+b; end\n    end\nend"
+    },
+    "elixir": {
+      "status": "partial",
+      "note": "Stream.unfold / Stream.iterate で遅延列を作るのがイディオム。",
+      "code": "Stream.unfold({0,1}, fn {a,b} ->\n    {a, {b, a+b}} end)"
+    },
+    "clojure": {
+      "status": "partial",
+      "note": "遅延シーケンス (lazy-seq) が同等の役割。",
+      "code": "(defn fib []\n  ((fn step [a b]\n     (lazy-seq (cons a (step b (+ a b)))))\n   0 1))"
+    },
+    "dart": {
+      "status": "yes",
+      "note": "sync*/async* と yield が言語機能。",
+      "code": "Stream<int> fib() async* {\n    var a=0,b=1;\n    while(true){ yield a; final t=a+b; a=b; b=t; }\n}"
+    },
+    "zig": {
+      "status": "no",
+      "note": "コルーチン構文は削除され再設計中。",
+      "code": "// 独自実装するしかない"
+    },
+    "idris": {
+      "status": "partial",
+      "note": "遅延リスト (Stream) で同等のことを書く。",
+      "code": "fibs : Stream Integer\nfibs = 0 :: 1 :: zipWith (+) fibs (tail fibs)"
+    },
+    "agda": {
+      "status": "partial",
+      "note": "余帰納型 (coinductive) で無限列を書く。",
+      "code": "fibs = ...  -- coinductive"
+    },
+    "lean": {
+      "status": "partial",
+      "note": "遅延ストリームは Std.Stream 等で書けるが、yield 構文はない。",
+      "code": "partial def fib : Stream Nat :=\n  Stream.cons 0 (Stream.cons 1 ...)"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "pipeline-operator",
+  "title": "パイプライン演算子",
+  "subtitle": "x |> f |> g で左から右へ処理を流す",
+  "description": "f(g(x)) を x |> f |> g と読み順に書く演算子。関数型言語の象徴的な構文で、データ変換の流れを自然に書ける。TC39 の pipe 演算子 proposal は長年議論されてきた。",
+  "entries": {
+    "typescript": {
+      "status": "no",
+      "note": "|> は TC39 proposal (Stage 2 前後を長年行き来) で、言語には入っていない。",
+      "code": "// x |> f |> g はまだ書けない\nconst r = g(f(x));"
+    },
+    "rust": {
+      "status": "no",
+      "note": "演算子はない。メソッドチェーンとトレイトで代替。",
+      "code": "x.f().g()\n// 関数なら let r = g(f(x));"
+    },
+    "go": {
+      "status": "no",
+      "note": "ない。",
+      "code": "r := g(f(x))"
+    },
+    "csharp": {
+      "status": "no",
+      "note": "ない。メソッドチェーンや拡張メソッドで代替。",
+      "code": "var r = x.F().G(); // 拡張メソッドで似た見た目に"
+    },
+    "cpp": {
+      "status": "partial",
+      "note": "ranges の view に限り | 演算子で繋げられる (C++20)。汎用ではない。",
+      "code": "auto r = xs | std::views::filter(f)\n           | std::views::transform(g);"
+    },
+    "swift": {
+      "status": "partial",
+      "note": "標準にはないが |> を自分で定義できる。",
+      "code": "infix operator |>\nfunc |><T,U>(x: T, f: (T)->U) -> U { f(x) }\nlet r = x |> f |> g"
+    },
+    "java": {
+      "status": "no",
+      "note": "ない。",
+      "code": "var r = g(f(x));"
+    },
+    "kotlin": {
+      "status": "no",
+      "note": "演算子は定義できない。let/run でチェーンする。",
+      "code": "val r = x.let(::f).let(::g)"
+    },
+    "scala": {
+      "status": "partial",
+      "note": "自分で |> を定義できる (標準にはない)。",
+      "code": "extension [T](x: T) def |>[U](f: T=>U) = f(x)\nval r = x |> f |> g"
+    },
+    "moonbit": {
+      "status": "yes",
+      "note": "|> が言語組み込み。",
+      "code": "let r = x |> f |> g"
+    },
+    "php": {
+      "status": "no",
+      "note": "ない。",
+      "code": "$r = g(f($x));"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "& (逆適用) や >>> がある。& が |> に相当。",
+      "code": "x & f & g\n-- Data.Function.&"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "|> が言語の象徴的演算子。<|, ||> など仲間も豊富。",
+      "code": "x |> f |> g\nlet r =\n    input\n    |> parse\n    |> validate"
+    },
+    "ocaml": {
+      "status": "yes",
+      "note": "|> が言語組み込み (Stdlib)。@@ もある。",
+      "code": "x |> f |> g\nlet r = input |> parse |> validate"
+    },
+    "python": {
+      "status": "no",
+      "note": "ない。",
+      "code": "r = g(f(x))"
+    },
+    "ruby": {
+      "status": "partial",
+      "note": "|> はないが then/yield_self で同じ流れが書ける。",
+      "code": "x.then { f(_1) }.then { g(_1) }"
+    },
+    "c": {
+      "status": "no",
+      "note": "ない。",
+      "code": "r = g(f(x));"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "|> が言語組み込み。",
+      "code": "x |> f |> g\n[1,2,3] |> sum |> sqrt"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "|> が言語の代名詞的構文。",
+      "code": "x |> f() |> g()\ninput |> parse() |> validate()"
+    },
+    "clojure": {
+      "status": "yes",
+      "note": "-> / ->> マクロがパイプライン。",
+      "code": "(-> x f g)\n(->> xs (map f) (filter p))"
+    },
+    "dart": {
+      "status": "partial",
+      "note": "演算子はない。cascade (..) があるが用途は別。",
+      "code": "x..f()..g() // cascade は別物\nvar r = g(f(x));"
+    },
+    "zig": {
+      "status": "no",
+      "note": "ない。",
+      "code": "const r = g(f(x));"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "|> が標準ライブラリにある。",
+      "code": "x |> f |> g"
+    },
+    "agda": {
+      "status": "partial",
+      "note": "|> はライブラリで定義するもの。",
+      "code": "_|>_ : A → (A → B) → B -- 自前定義"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "|> が言語組み込み。",
+      "code": "x |> f |> g"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "tuples-multiple-returns",
+  "title": "タプル・複数戻り値",
+  "subtitle": "まとまりのない複数値をひとかたまりで返す・受け取る",
+  "description": "(a, b) のような位置ベースの値のまとまり。レコードをわざわざ定義しなくても複数値を返せる手軽さが売り。関数の複数戻り値、エラー+値、座標などに使う。",
+  "entries": {
+    "typescript": {
+      "status": "yes",
+      "note": "タプル型 [A, B] が言語機能。分解代入と組み合わせられる。",
+      "code": "function f(): [number, string] {\n  return [1, \"ok\"];\n}\nconst [n, s] = f();"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "タプル (A, B) が言語機能。",
+      "code": "fn f() -> (i32, String) { (1, \"ok\".into()) }\nlet (n, s) = f();"
+    },
+    "go": {
+      "status": "yes",
+      "note": "複数戻り値が言語の中核。エラー慣例 (v, err) の基盤。",
+      "code": "func f() (int, error) {\n    return 1, nil\n}\nv, err := f()"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "ValueTuple が言語統合。要素名もつけられる。",
+      "code": "(int n, string s) f() => (1, \"ok\");\nvar (n, s) = f();"
+    },
+    "cpp": {
+      "status": "yes",
+      "note": "std::tuple/pair + structured bindings (C++17) で実用的。",
+      "code": "auto f() { return std::tuple{1, \"ok\"}; }\nauto [n, s] = f();"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "タプルが言語機能。ラベル付きも書ける。",
+      "code": "func f() -> (n: Int, s: String) { (1, \"ok\") }\nlet (n, s) = f()"
+    },
+    "java": {
+      "status": "partial",
+      "note": "record で代用するのが主流。タプル型自体はない。",
+      "code": "record Pair(int n, String s) {}\nPair f() { return new Pair(1, \"ok\"); }\n// 型を定義する必要がある"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "Pair/Triple と data class。n>=4 は data class を書く。",
+      "code": "fun f() = Pair(1, \"ok\")\nval (n, s) = f()"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "Tuple2〜Tuple22。要素名つきの named tuple も Scala 3.7 で登場。",
+      "code": "def f(): (Int, String) = (1, \"ok\")\nval (n, s) = f()"
+    },
+    "moonbit": {
+      "status": "yes",
+      "note": "(A, B) のタプル型がある。",
+      "code": "fn f() -> (Int, String) { (1, \"ok\") }\nlet (n, s) = f()"
+    },
+    "php": {
+      "status": "partial",
+      "note": "配列で返すか list() で受ける。型の区別はつかない。",
+      "code": "function f() { return [1, \"ok\"]; }\n[$n, $s] = f();"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "(a, b) のタプル型。ただしフィールド名がないのが弱点。",
+      "code": "f :: (Int, String)\nf = (1, \"ok\")\nlet (n, s) = f"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "タプルが言語の中核。",
+      "code": "let f() = (1, \"ok\")\nlet n, s = f()"
+    },
+    "ocaml": {
+      "status": "yes",
+      "note": "タプル型 * が言語機能。",
+      "code": "let f () = (1, \"ok\")\nlet n, s = f ()"
+    },
+    "python": {
+      "status": "yes",
+      "note": "タプルが中核機能。NamedTuple もある。",
+      "code": "def f():\n    return 1, \"ok\"\nn, s = f()"
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "配列で返すイディオムが定着。Data.define もある。",
+      "code": "def f = [1, \"ok\"]\nn, s = f"
+    },
+    "c": {
+      "status": "no",
+      "note": "複数戻り値はない。out 引数か構造体を返す。",
+      "code": "void f(int* n, char* s) {\n    *n = 1; strcpy(s, \"ok\");\n}"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "タプル (a, b) が第一級。named tuple もある。",
+      "code": "f() = (1, \"ok\")\nn, s = f()\ng() = (n=1, s=\"ok\")"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "{a, b} タプルが言語の中核。{:ok, v} イディオムの基盤。",
+      "code": "def f, do: {:ok, 1}\n{:ok, n} = f()"
+    },
+    "clojure": {
+      "status": "yes",
+      "note": "vector [a b] が事実上のタプル。",
+      "code": "(defn f [] [1 \"ok\"])\n(let [[n s] (f)] ...)"
+    },
+    "dart": {
+      "status": "yes",
+      "note": "Dart 3 で record 型 (a, b) が言語機能に。",
+      "code": "(int, String) f() => (1, \"ok\");\nvar (n, s) = f();"
+    },
+    "zig": {
+      "status": "partial",
+      "note": "タプル的な匿名構造体はあるが使い勝手は限定的。",
+      "code": "const t = .{ 1, \"ok\" };\n// 戻り値には struct を返すのが普通"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "(a, b) タプル。",
+      "code": "f : (Int, String)\nf = (1, \"ok\")"
+    },
+    "agda": {
+      "status": "yes",
+      "note": "A × B の直積型。",
+      "code": "f : ℕ × String\nf = 1 , \"ok\""
+    },
+    "lean": {
+      "status": "yes",
+      "note": "Prod 型 (α × β) とタプル記法。",
+      "code": "def f : Nat × String := (1, \"ok\")"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "design-by-contract",
+  "title": "契約プログラミング (DbC)",
+  "subtitle": "事前条件・事後条件・不変条件をコードに書く",
+  "description": "関数に「呼ぶ側が満たすべき事前条件」と「関数が保証する事後条件」、データ型に「常に成り立つ不変条件」をコードとして書き、違反を検出する手法。Eiffel が起源。assert とは違い、型/関数の仕様として構造化されているのが特徴。",
+  "entries": {
+    "typescript": {
+      "status": "no",
+      "note": "構文はない。assertion 関数と型述語で細工する。",
+      "code": "function assert(x: unknown): asserts x {\n  if (!x) throw new Error();\n}"
+    },
+    "rust": {
+      "status": "partial",
+      "note": "debug_assert! と型で表現する文化。DbC構文はないが契約プログラミングの実験言語はある。",
+      "code": "debug_assert!(x > 0);\n// 契約は型で表現するのが Rust 流"
+    },
+    "go": {
+      "status": "no",
+      "note": "assertすらない。if + panic か戻り値のerr。",
+      "code": "if x <= 0 { panic(\"precondition\") }"
+    },
+    "csharp": {
+      "status": "partial",
+      "note": "Code Contracts はかつてあったが廃止。Debug.Assert と nullable 注釈で部分的に。",
+      "code": "Debug.Assert(x > 0);\n// Contract.Requires は廃止された"
+    },
+    "cpp": {
+      "status": "partial",
+      "note": "contracts は C++26 で入る予定 (何度か延期)。現行は assert/expects。",
+      "code": "// C++26 の pre/post:\nint f(int x)\n    pre(x > 0) post(r: r > 0);"
+    },
+    "swift": {
+      "status": "partial",
+      "note": "precondition/assert が組み込みだが、事後条件や不変条件の構文はない。",
+      "code": "precondition(x > 0)\nassert(y > 0)"
+    },
+    "java": {
+      "status": "partial",
+      "note": "assert 文はあるが不変条件や契約フレームワークはない。",
+      "code": "assert x > 0 : \"precondition\";"
+    },
+    "kotlin": {
+      "status": "partial",
+      "note": "require/check/assert のイディオムがある。事後条件は手動。",
+      "code": "require(x > 0) { \"pre\" }\ncheck(y > 0) { \"invariant\" }"
+    },
+    "scala": {
+      "status": "partial",
+      "note": "require/ensuring/assert が Predef にある。",
+      "code": "def f(x: Int) = {\n  require(x > 0)\n  ...\n} ensuring(_ > 0)"
+    },
+    "moonbit": {
+      "status": "no",
+      "note": "契約構文はない。",
+      "code": "// debug_assert 程度"
+    },
+    "php": {
+      "status": "no",
+      "note": "assert 関数はあるが構文としては弱い。",
+      "code": "assert($x > 0);"
+    },
+    "haskell": {
+      "status": "no",
+      "note": "契約構文はない。型と QuickCheck で同じ目的を果たす文化。",
+      "code": "-- 契約は型と property test で書く"
+    },
+    "fsharp": {
+      "status": "partial",
+      "note": "assert と契約的なライブラリはあるが言語構文ではない。",
+      "code": "assert (x > 0)"
+    },
+    "ocaml": {
+      "status": "no",
+      "note": "契約構文はない。",
+      "code": "assert (x > 0)"
+    },
+    "python": {
+      "status": "partial",
+      "note": "assert とデコレータベースの icontract/deal ライブラリ。",
+      "code": "assert x > 0\n# icontract:\n# @pre(lambda x: x > 0)\n# @post(lambda r: r > 0)"
+    },
+    "ruby": {
+      "status": "no",
+      "note": "assert 的なものは外部 gem。",
+      "code": "raise \"pre\" unless x > 0"
+    },
+    "c": {
+      "status": "partial",
+      "note": "assert.h の assert だけ。契約体系はない。",
+      "code": "assert(x > 0);"
+    },
+    "julia": {
+      "status": "partial",
+      "note": "@assert マクロはあるが契約体系はない。",
+      "code": "@assert x > 0"
+    },
+    "elixir": {
+      "status": "no",
+      "note": "構文はない。",
+      "code": "# assert もない"
+    },
+    "clojure": {
+      "status": "partial",
+      "note": "{:pre :post} マップが関数定義に書ける。",
+      "code": "(defn f [x]\n  {:pre [(pos? x)]\n   :post [(pos? %)]}\n  ...)"
+    },
+    "dart": {
+      "status": "partial",
+      "note": "assert はあるが契約体系はない。",
+      "code": "assert(x > 0);"
+    },
+    "zig": {
+      "status": "partial",
+      "note": "std.debug.assert と unreachable だが契約体系ではない。",
+      "code": "std.debug.assert(x > 0);"
+    },
+    "idris": {
+      "status": "no",
+      "note": "型が全てを表現するので別途契約は要らない思想。",
+      "code": "-- 型が契約そのもの"
+    },
+    "agda": {
+      "status": "no",
+      "note": "型が契約。別の仕組みはない。",
+      "code": "-- 型が全て"
+    },
+    "lean": {
+      "status": "no",
+      "note": "型レベルで証明するので別の契約機構は要らない設計。",
+      "code": "-- 型が全て"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "mixin-traits",
+  "title": "mixin・トレイトの継承",
+  "subtitle": "実装を持つ部品を複数クラスに混ぜ込む",
+  "description": "継承は1つだけ、でも「比較可能」「シリアライズ可能」みたいな実装つき能力を複数組み合わせたい。mixin (Ruby)、trait (Scala/PHP/Rust)、protocol extension (Swift) など、言語ごとに形が違う同じ問題意識の解決策。",
+  "entries": {
+    "typescript": {
+      "status": "partial",
+      "note": "mixin は関数+型の複雑なパターンで書けるが言語機能ではない。",
+      "code": "function Drawable<TBase extends Ctor>(Base: TBase) {\n  return class extends Base {\n    draw() {}\n  };\n}\nclass C extends Drawable(Base) {}"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "trait にデフォルト実装を書き、impl で混ぜ込む。",
+      "code": "trait Drawable {\n    fn draw(&self) { /* デフォルト */ }\n}\nimpl Drawable for Circle {}"
+    },
+    "go": {
+      "status": "partial",
+      "note": "struct 埋め込みで似た効果。メソッドも昇格する。",
+      "code": "type Base struct{}\nfunc (Base) Draw() {}\ntype Circle struct { Base } // Draw() を継承"
+    },
+    "csharp": {
+      "status": "partial",
+      "note": "interface にデフォルト実装 (C# 8) はあるが状態は持てない。",
+      "code": "interface IDraw {\n    void Draw() => ...; // デフォルト\n    // 状態 (フィールド) は持てない\n}"
+    },
+    "cpp": {
+      "status": "yes",
+      "note": "多重継承がそのまま mixin。CRTP というテンプレート技法もある。",
+      "code": "template<class T>\nstruct Drawable {\n    void draw(){ static_cast<T*>(this)->drawImpl(); }\n};\nstruct Circle : Drawable<Circle> {};"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "protocol extension が実装つき mixin。",
+      "code": "protocol Drawable {}\nextension Drawable {\n    func draw() { /* デフォルト */ }\n}\nstruct Circle: Drawable {}"
+    },
+    "java": {
+      "status": "partial",
+      "note": "interface の default メソッド。状態は持てない。",
+      "code": "interface Drawable {\n    default void draw() { ... }\n}"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "interface のデフォルト実装 + 委譲 by が強い。",
+      "code": "interface Drawable {\n    fun draw() { /* default */ }\n}\nclass Circle : Drawable"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "trait が実装・状態を持てる mixin。",
+      "code": "trait Drawable {\n    def draw() = println(\"draw\")\n}\nclass Circle extends Drawable"
+    },
+    "moonbit": {
+      "status": "yes",
+      "note": "trait にデフォルト実装を書ける。",
+      "code": "trait Drawable {\n    draw(Self) -> Unit = _ // デフォルト\n}"
+    },
+    "php": {
+      "status": "yes",
+      "note": "trait が言語機能。",
+      "code": "trait Drawable {\n    public function draw() {}\n}\nclass Circle { use Drawable; }"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "型クラスのデフォルト実装が mixin に相当。",
+      "code": "class Drawable a where\n    draw :: a -> IO ()\n    draw _ = pure () -- デフォルト\ninstance Drawable Circle"
+    },
+    "fsharp": {
+      "status": "partial",
+      "note": "interface の default impl (F# 6 から) があるが多重 mixin の文化は薄い。",
+      "code": "type IDraw =\n    abstract Draw: unit -> unit\n    default _.Draw() = ()"
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "class の多重継承か module の include。型クラスではない。",
+      "code": "class drawable = object\n    method draw = ()\nend\nclass circle = object\n    inherit drawable\nend"
+    },
+    "python": {
+      "status": "yes",
+      "note": "多重継承が mixin として使われる文化。",
+      "code": "class Drawable:\n    def draw(self): ...\nclass Circle(Drawable, Base):\n    pass"
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "module include が mixin の代名詞的実装。",
+      "code": "module Drawable\n    def draw; end\nend\nclass Circle\n    include Drawable\nend"
+    },
+    "c": {
+      "status": "no",
+      "note": "ない。",
+      "code": "// 関数ポインタをstructに詰めて自前で"
+    },
+    "julia": {
+      "status": "partial",
+      "note": "多重ディスパッチで同じ問題を別のやり方で解決する。mixin という発想自体はない。",
+      "code": "# 型ではなく関数に多態性を持たせる\narea(s::Circle) = ...\narea(s::Rect) = ..."
+    },
+    "elixir": {
+      "status": "partial",
+      "note": "use/behaviour/protocol で類似のことをするが mixin という概念はない。",
+      "code": "defmodule Drawable do\n    @callback draw() :: :ok\nend\ndefmodule Circle do\n    @behaviour Drawable\nend"
+    },
+    "clojure": {
+      "status": "partial",
+      "note": "protocol/multimethod で解決。mixin という発想はない。",
+      "code": "(defprotocol Drawable (draw [_]))\n(extend-protocol Drawable Circle ...)"
+    },
+    "dart": {
+      "status": "yes",
+      "note": "mixin キーワードで mixin クラスが言語機能。",
+      "code": "mixin Drawable {\n    void draw() {}\n}\nclass Circle with Drawable {}"
+    },
+    "zig": {
+      "status": "partial",
+      "note": "混入ではなく anytype と構造体埋め込みで類似効果。",
+      "code": "// struct 埋め込み + @fieldParentPtr"
+    },
+    "idris": {
+      "status": "yes",
+      "note": "interface のデフォルト実装が mixin に相当。",
+      "code": "interface Drawable a where\n    draw : a -> IO ()\n    draw _ = pure ()"
+    },
+    "agda": {
+      "status": "no",
+      "note": "なし。",
+      "code": "-- instance arguments で部分的"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "typeclass のデフォルト実装が mixin に相当。",
+      "code": "class Drawable (α : Type) where\n    draw : α → IO Unit\n    draw _ := pure ()"
+    }
+  }
+});
