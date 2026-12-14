@@ -390,7 +390,7 @@ function initColumnSortControl() {
   const popLegend = document.createElement("p");
   popLegend.className = "popularity-legend";
   popLegend.textContent =
-    "( Stack Overflow Developer Survey や GitHub の利用状況などからの大まかな目安順位。厳密な統計ではなく、詳細な根拠は data.js の各言語の pop 値を参照 )";
+    "( Stack Overflow Developer Survey・GitHub Octoverse・TIOBE 等を総合したおおよその人気順。厳密なランキングではなく、各調査で上位に来る言語から順に並べた目安です )";
   document.querySelector(".hint").before(popLegend);
   updateScoreLegend();
 
