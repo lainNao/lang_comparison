@@ -24,9 +24,9 @@ function exprScore(expr) {
 
 const SORTED_EXPRESSIONS = [...EXPRESSIONS].sort((a, b) => exprScore(b) - exprScore(a));
 
-// 言語ごとの合計点 (全表現の ○=2 △=1 ✗=0 の合計)
+// 言語ごとの合計点 (表示中の表現について ○=2 △=1 ✗=0 の合計)
 function langScore(lang) {
-  return EXPRESSIONS.reduce((sum, expr) => {
+  return visibleExpressions().reduce((sum, expr) => {
     const entry = expr.entries[lang.id];
     return sum + (entry ? STATUS[entry.status].score : 0);
   }, 0);
