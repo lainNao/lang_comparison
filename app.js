@@ -195,7 +195,15 @@ function toggleDetail(expr, lang, row) {
   const cellIndex = LANG_ORDER.findIndex((l) => l.id === lang.id) + 1;
   row.children[cellIndex].classList.add("active");
 
-  row.after(createDetailRow(expr, lang));
+  // 詳細セルの中身でテーブル幅が広がるレイアウトシフトを防ぐため、
+  // 挿入前にテーブル/ラップの表示幅を採寸して detail-inner に固定する
+  const wrap = document.querySelector(".table-wrap");
+  const table = document.querySelector(".matrix");
+  const detail = createDetailRow(expr, lang);
+  const inner = detail.querySelector(".detail-inner");
+  inner.style.width = `${Math.min(table.offsetWidth, wrap.clientWidth) - 2}px`;
+
+  row.after(detail);
   history.replaceState(null, "", `#${expr.id}/${lang.id}`);
   updateHeaderStick();
 }
@@ -424,12 +432,8 @@ function initLangFilterControl() {
 
   const btn = document.createElement("button");
   btn.className = "lang-filter-btn";
-  const refreshBtnLabel = () => {
-    const n = LANGUAGES.length - hiddenLangs.size;
-    btn.textContent =
-      n === LANGUAGES.length ? `全言語 (${n}) ▾` : `${n} 言語を表示中 ▾`;
-  };
-  refreshBtnLabel();
+  refreshLangFilterBtnLabel();
+  function refreshBtnLabel() { refreshLangFilterBtnLabel(); }
   row.appendChild(btn);
 
   const panel = document.createElement("div");
@@ -560,8 +564,17 @@ function initRowFilterControl() {
   document.querySelector(".lang-filter").after(row);
 }
 
+function refreshLangFilterBtnLabel() {
+  const btn = document.querySelector(".lang-filter-btn");
+  if (!btn) return;
+  const n = LANGUAGES.length - hiddenLangs.size;
+  btn.textContent =
+    n === LANGUAGES.length ? `全言語 (${n}) ▾` : `${n} 言語を表示中 ▾`;
+}
+
 function applyLangFilter() {
   localStorage.setItem("hiddenLangs", JSON.stringify([...hiddenLangs]));
+  refreshLangFilterBtnLabel();
   const prev = openCell ? { ...openCell } : null;
   renderTable();
   if (prev && !hiddenLangs.has(prev.langId)) {
