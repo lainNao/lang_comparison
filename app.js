@@ -310,6 +310,7 @@ function renderTable() {
   LANG_ORDER = computeLangOrder();
   buildHeader();
   buildBody();
+  updateHeaderStick();
 }
 
 function setColumnSortMode(mode) {
@@ -346,8 +347,25 @@ function initColumnSortControl() {
   document.querySelector(".hint").before(wrap);
 }
 
+// ヘッダ行を「ページ(ビューポート)」基準で張り付かせる。
+// overflow-x 祖先の中では sticky top が wrap の scrollport 基準になり
+// ページ最下部で見切れるため、JS で translateY をかけて擬似 sticky にする
+function updateHeaderStick() {
+  const wrap = document.querySelector(".table-wrap");
+  const headRow = document.querySelector("#matrix thead tr");
+  if (!wrap || !headRow) return;
+  const rect = wrap.getBoundingClientRect();
+  const off = Math.max(0, Math.min(-rect.top, rect.height - headRow.offsetHeight));
+  document.querySelectorAll("#matrix thead th").forEach((th) => {
+    th.style.transform = off ? `translateY(${off}px)` : "";
+  });
+}
+
 initColumnSortControl();
 renderTable();
 initFeedbackLink();
 expandFromHash();
+updateHeaderStick();
+window.addEventListener("scroll", updateHeaderStick, { passive: true });
+window.addEventListener("resize", updateHeaderStick);
 window.addEventListener("hashchange", expandFromHash);

@@ -73,9 +73,6 @@ main {
 
 .table-wrap {
   overflow-x: auto;
-  /* 縦も wrap 内でスクロールさせる。これで thead th の
-     sticky top:0 が効く (ページではなく wrap の scrollport に張り付く) */
-  max-height: calc(100dvh - 1.5rem);
   border: 1px solid var(--border);
 }
 
@@ -130,8 +127,10 @@ main {
 }
 
 .matrix thead th {
-  position: sticky;
-  top: 0;
+  /* ページ基準の見出し張り付きは JS の translateY で行う。
+     (overflow-x 祖先があると sticky top は wrap 基準になり、
+      ページ最下部で wrap 上端が画面外に出るとヘッダも見切れるため) */
+  position: relative;
   background: var(--header-bg) padding-box;
   z-index: 2;
   font-size: 0.85rem;
