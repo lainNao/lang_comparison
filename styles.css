@@ -144,6 +144,15 @@ main {
   background: color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
+/* ホバー/展開時も固定1列目は不透明を維持 (透過だと横スクロールで下のセルが透けて見える) */
+.matrix tr.expr-row:hover td:first-child {
+  background: color-mix(in srgb, var(--accent) 6%, var(--header-bg));
+}
+
+.matrix tr.expr-row.expanded td:first-child {
+  background: color-mix(in srgb, var(--accent) 10%, var(--header-bg));
+}
+
 .expr-title {
   font-weight: 600;
 }
