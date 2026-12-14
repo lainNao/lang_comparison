@@ -37,27 +37,30 @@ body {
 }
 
 .site-header {
-  padding: 2rem 1.5rem 1rem;
+  padding: 1.75rem 1.5rem 1rem;
   max-width: 1400px;
   margin: 0 auto;
+  border-bottom: 1px solid var(--border);
 }
 
 .site-header h1 {
-  margin: 0 0 0.25rem;
-  font-size: 1.6rem;
+  margin: 0 0 0.15rem;
+  font-size: 1.5rem;
+  letter-spacing: 0.01em;
+}
+
+.title-marks {
+  font-size: 0.6em;
+  vertical-align: middle;
+  letter-spacing: 0.15em;
+  margin-left: 0.4em;
+  opacity: 0.9;
 }
 
 .tagline {
-  margin: 0 0 0.75rem;
+  margin: 0;
   color: var(--muted);
-}
-
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  font-size: 0.85rem;
-  color: var(--muted);
+  font-size: 0.9rem;
 }
 
 .mark { font-weight: 700; }
@@ -361,4 +364,12 @@ td.expr-cell {
     animation: headerStick linear both;
     animation-timeline: --stick;
   }
+}
+
+/* 「点数順」選択時だけソート行の下に出る凡例。
+   点数の根拠がソートと同じ場所に見えるようにする */
+.score-legend {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin: 0.3rem 0 0.5rem;
 }

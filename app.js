@@ -321,6 +321,7 @@ function setColumnSortMode(mode) {
   document.querySelectorAll(".col-sort-btn").forEach((b) => {
     b.classList.toggle("selected", b.dataset.mode === mode);
   });
+  updateScoreLegend();
   const prev = openCell ? { ...openCell } : null;
   renderTable();
   if (prev) {
@@ -347,6 +348,20 @@ function initColumnSortControl() {
     wrap.appendChild(btn);
   }
   document.querySelector(".hint").before(wrap);
+
+  const legend = document.createElement("p");
+  legend.className = "score-legend";
+  legend.innerHTML =
+    `( <span class="mark yes">○</span> 言語機能として素直に書ける = 2点 / ` +
+    `<span class="mark partial">△</span> 工夫すれば近いことができる・制約付き = 1点 / ` +
+    `<span class="mark no">✗</span> できない・代替手段で諦める = 0点 )`;
+  document.querySelector(".hint").before(legend);
+  updateScoreLegend();
+}
+
+function updateScoreLegend() {
+  const el = document.querySelector(".score-legend");
+  if (el) el.style.display = columnSortMode === "score" ? "" : "none";
 }
 
 // ヘッダ行を「ページ(ビューポート)」基準で張り付かせる。
