@@ -110,6 +110,9 @@ main {
   left: 0;
   /* collapse 境界の隙間からスクロール中のセルが透けるのを防ぐ */
   background: var(--header-bg) padding-box;
+  /* sticky セルの罫線がコンポジタで描画落ちする対策:
+     自前レイヤに昇格させて再ペイントを安定させる */
+  will-change: transform;
   z-index: 1;
   min-width: 12rem;
   border-left: 1px solid var(--border);
