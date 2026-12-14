@@ -41,7 +41,7 @@ const EXPRESSIONS = [
   {
     id: "union-types",
     title: "ユニオン型 (直和型)",
-    subtitle: "「A または B のどちらか」を1つの型で表す",
+    subtitle: "「A または B のどちらか」を1つの型で表す (discriminated union / 判別可能な共用体)",
     description:
       "値がいくつかの決まったパターンの「どれか1つ」であることを型で表現する機能。代数的データ型の「和」にあたり、列挙するケースが閉じている (コンパイラが全ケースを把握している) のが本質で、これがあると switch / match の網羅性チェックが効く。TypeScript の `A | B`、Rust の enum、Swift の associated values つき enum が代表例。クラス継承で代用する言語では「誰でも新しい派生を足せてしまう (= ケースが閉じない)」ことが問題になりがち。",
     entries: {
