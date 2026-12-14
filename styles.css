@@ -437,6 +437,16 @@ td.expr-cell {
   font-size: 0.85rem;
   margin-bottom: 0.5rem;
 }
+.row-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+.row-filter-count {
+  color: var(--muted);
+}
 .lang-filter-btn {
   font: inherit;
   color: var(--fg);

@@ -58,6 +58,23 @@ let hiddenLangs = new Set(
   JSON.parse(localStorage.getItem("hiddenLangs") || "[]").filter((id) =>
     LANGUAGES.some((l) => l.id === id)));
 
+// 行の絞り込み: 特定の言語が「持つ」表現だけを表示する
+// rowFilterLang = 言語 id (空文字 = 全行表示)
+// rowFilterStatus = "yes" (○のみ) | "partial" (○と△)
+let rowFilterLang = localStorage.getItem("rowFilterLang") || "";
+if (rowFilterLang && !LANGUAGES.some((l) => l.id === rowFilterLang)) rowFilterLang = "";
+let rowFilterStatus = localStorage.getItem("rowFilterStatus") || "yes";
+if (!["yes", "partial"].includes(rowFilterStatus)) rowFilterStatus = "yes";
+
+function visibleExpressions() {
+  if (!rowFilterLang) return SORTED_EXPRESSIONS;
+  const ok = rowFilterStatus === "yes" ? ["yes"] : ["yes", "partial"];
+  return SORTED_EXPRESSIONS.filter((expr) => {
+    const entry = expr.entries[rowFilterLang];
+    return entry && ok.includes(entry.status);
+  });
+}
+
 let LANG_ORDER = computeLangOrder();
 
 // 現在開いている詳細: { exprId, langId } or null
@@ -121,7 +138,7 @@ function buildHeader() {
 
 function buildBody() {
   const tbody = document.querySelector("#matrix tbody");
-  for (const expr of SORTED_EXPRESSIONS) {
+  for (const expr of visibleExpressions()) {
     const row = document.createElement("tr");
     row.className = "expr-row";
     row.dataset.exprId = expr.id;
@@ -478,6 +495,69 @@ function initLangFilterControl() {
   });
 
   document.querySelector(".score-legend").after(row);
+
+  initRowFilterControl();
+}
+
+// 「行の絞り込み」。指定言語が持つ (○、または○と△) 表現だけを表示する
+function initRowFilterControl() {
+  const row = document.createElement("div");
+  row.className = "row-filter";
+  const label = document.createElement("span");
+  label.className = "col-sort-label";
+  label.textContent = "行の絞り込み:";
+  row.appendChild(label);
+
+  const langSelect = document.createElement("select");
+  langSelect.className = "col-sort-select";
+  const allOpt = document.createElement("option");
+  allOpt.value = "";
+  allOpt.textContent = "すべての表現を表示";
+  langSelect.appendChild(allOpt);
+  for (const lang of LANGUAGES) {
+    const opt = document.createElement("option");
+    opt.value = lang.id;
+    opt.textContent = `${lang.name} が持つ機能`;
+    opt.selected = lang.id === rowFilterLang;
+    langSelect.appendChild(opt);
+  }
+  row.appendChild(langSelect);
+
+  const statusSelect = document.createElement("select");
+  statusSelect.className = "col-sort-select";
+  for (const [value, text] of [["yes", "○ のみ"], ["partial", "○ と △"]]) {
+    const opt = document.createElement("option");
+    opt.value = value;
+    opt.textContent = text;
+    opt.selected = value === rowFilterStatus;
+    statusSelect.appendChild(opt);
+  }
+  statusSelect.hidden = !rowFilterLang;
+  row.appendChild(statusSelect);
+
+  const count = document.createElement("span");
+  count.className = "row-filter-count";
+  const refreshCount = () => {
+    count.textContent = rowFilterLang ? `${visibleExpressions().length} 行を表示中` : "";
+    statusSelect.hidden = !rowFilterLang;
+  };
+  refreshCount();
+  row.appendChild(count);
+
+  langSelect.addEventListener("change", () => {
+    rowFilterLang = langSelect.value;
+    localStorage.setItem("rowFilterLang", rowFilterLang);
+    refreshCount();
+    renderTable();
+  });
+  statusSelect.addEventListener("change", () => {
+    rowFilterStatus = statusSelect.value;
+    localStorage.setItem("rowFilterStatus", rowFilterStatus);
+    refreshCount();
+    renderTable();
+  });
+
+  document.querySelector(".lang-filter").after(row);
 }
 
 function applyLangFilter() {
