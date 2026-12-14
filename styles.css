@@ -308,3 +308,29 @@ td.status-cell.active {
 }
 
 .site-footer a { color: var(--accent); }
+
+/* 列ソート切替コントロール */
+.col-sort-control {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.col-sort-btn {
+  font: inherit;
+  color: var(--fg);
+  background: var(--header-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.2rem 0.7rem;
+  cursor: pointer;
+}
+
+.col-sort-btn.selected {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
