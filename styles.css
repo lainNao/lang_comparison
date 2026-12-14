@@ -348,3 +348,17 @@ td.status-cell.active {
 td.expr-cell {
   cursor: help;
 }
+
+/* スクロール連動アニメーション (scroll-driven animations) 対応ブラウザでは、
+   ヘッダの張り付きを view() タイムライン駆動の keyframes で行う。
+   コンポジタで動くため JS の scroll ハンドラ方式よりカクつかない。
+   @keyframes は寸法依存のため app.js が動的生成する */
+@supports (animation-timeline: view()) {
+  .table-wrap {
+    view-timeline: --stick block;
+  }
+  .matrix thead th {
+    animation: headerStick linear both;
+    animation-timeline: --stick;
+  }
+}

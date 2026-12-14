@@ -160,6 +160,7 @@ function closeDetail() {
   document.querySelectorAll("td.status-cell.active").forEach((c) => c.classList.remove("active"));
   openCell = null;
   history.replaceState(null, "", location.pathname + location.search);
+  updateHeaderStick();
 }
 
 function toggleDetail(expr, lang, row) {
@@ -175,6 +176,7 @@ function toggleDetail(expr, lang, row) {
 
   row.after(createDetailRow(expr, lang));
   history.replaceState(null, "", `#${expr.id}/${lang.id}`);
+  updateHeaderStick();
 }
 
 function createDetailRow(expr, lang) {
@@ -349,11 +351,37 @@ function initColumnSortControl() {
 
 // ヘッダ行を「ページ(ビューポート)」基準で張り付かせる。
 // overflow-x 祖先の中では sticky top が wrap の scrollport 基準になり
-// ページ最下部で見切れるため、JS で translateY をかけて擬似 sticky にする
+// ページ最下部で見切れるため、擬似 sticky にする。
+// 対応ブラウザでは view() タイムラインのスクロール連動アニメーションで
+// コンポジタ駆動にし、非対応では scroll ハンドラの translateY にフォールバック
+const headerStickAnimated = CSS.supports("animation-timeline: view()");
+const headerStickStyle = document.createElement("style");
+document.head.appendChild(headerStickStyle);
+
 function updateHeaderStick() {
   const wrap = document.querySelector(".table-wrap");
   const headRow = document.querySelector("#matrix thead tr");
   if (!wrap || !headRow) return;
+  if (headerStickAnimated) {
+    // wrap の表示領域通過 (view timeline) を 0%→100% として、
+    // 「wrap 上端が画面上端に達するまで固定、その後下端で打ち止め」の
+    // カーブを寸法から keyframes 生成する
+    const vpH = window.innerHeight;
+    const wrapH = wrap.offsetHeight;
+    const headH = headRow.offsetHeight;
+    const total = vpH + wrapH;
+    const p0 = Math.min(100, (vpH / total) * 100);
+    const p1 = Math.max(p0, ((vpH + wrapH - headH) / total) * 100);
+    const maxY = Math.max(0, wrapH - headH);
+    headerStickStyle.textContent =
+      `@keyframes headerStick{` +
+      `0%,${p0.toFixed(4)}%{transform:translateY(0)}` +
+      `${p1.toFixed(4)}%,100%{transform:translateY(${maxY}px)}}`;
+    document
+      .querySelectorAll("#matrix thead th")
+      .forEach((th) => (th.style.transform = ""));
+    return;
+  }
   const rect = wrap.getBoundingClientRect();
   const off = Math.max(0, Math.min(-rect.top, rect.height - headRow.offsetHeight));
   document.querySelectorAll("#matrix thead th").forEach((th) => {
@@ -366,6 +394,8 @@ renderTable();
 initFeedbackLink();
 expandFromHash();
 updateHeaderStick();
-window.addEventListener("scroll", updateHeaderStick, { passive: true });
+if (!headerStickAnimated) {
+  window.addEventListener("scroll", updateHeaderStick, { passive: true });
+}
 window.addEventListener("resize", updateHeaderStick);
 window.addEventListener("hashchange", expandFromHash);
