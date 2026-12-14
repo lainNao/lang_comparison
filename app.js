@@ -164,20 +164,35 @@ function createDetailRow(expr, lang) {
   const inner = document.createElement("div");
   inner.className = "detail-inner";
 
-  const heading = document.createElement("h2");
-  heading.className = "detail-heading";
-  heading.innerHTML =
-    `${escapeHtml(expr.title)} × ${escapeHtml(lang.name)} ` +
-    `<span class="badge ${entry.status}">${st.mark} ${st.label}</span>`;
-  inner.appendChild(heading);
+  // 表現の説明はどのセルを開いても同じ固定コンテンツ。
+  // 言語別の部分と視覚的に分離し「共通の参照情報」であることを表す
+  const fixed = document.createElement("div");
+  fixed.className = "expr-fixed";
+
+  const fixedTitle = document.createElement("div");
+  fixedTitle.className = "expr-fixed-title";
+  fixedTitle.innerHTML =
+    `<span class="fixed-tag">全言語共通</span>` +
+    `<span class="expr-fixed-name">${escapeHtml(expr.title)}</span>`;
+  fixed.appendChild(fixedTitle);
 
   const desc = document.createElement("p");
   desc.className = "detail-desc";
   desc.textContent = expr.description;
-  inner.appendChild(desc);
+  fixed.appendChild(desc);
+  inner.appendChild(fixed);
 
+  // ここから下は言語ごとに変わる可変部分。
+  // 言語名とステータスはコード例のすぐ上 (カードのヘッダ) に置く
   const card = document.createElement("div");
   card.className = "lang-card single";
+
+  const cardHeader = document.createElement("div");
+  cardHeader.className = "lang-card-header";
+  cardHeader.innerHTML =
+    `<span class="lang-card-name">${escapeHtml(lang.name)}</span>` +
+    `<span class="badge ${entry.status}">${st.mark} ${st.label}</span>`;
+  card.appendChild(cardHeader);
 
   const note = document.createElement("p");
   note.className = "note";
