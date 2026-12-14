@@ -72,7 +72,8 @@ main {
 }
 
 .matrix {
-  width: 100%;
+  /* width は付けず自然幅に任せる。
+     100% だと列が少ない時に余白が最も広い列 (=1列目) に吸われる */
   /* collapse だと隣セルと境界線を共有し、sticky 列の右線が
      通過するセルと一緒に消えたり隙間から中身が透ける。
      separate + 「各セルが右と下だけ描く」で全て自分の線にする */
@@ -80,7 +81,8 @@ main {
   border-spacing: 0;
   background: var(--header-bg);
   table-layout: auto;
-  min-width: 100%;
+  /* 自然幅に任せる (min-width:100% だと列が少ない時に
+     余白が1列目に吸われて横に伸びすぎる) */
 }
 
 .matrix th, .matrix td {
@@ -112,6 +114,7 @@ main {
   background: var(--header-bg) padding-box;
   z-index: 1;
   min-width: 12rem;
+  max-width: 16rem;
   border-left: 1px solid var(--border);
   border-right: 2px solid var(--border);
   /* sticky セルの border-bottom がコンポジタで描画落ちする不具合対策。
