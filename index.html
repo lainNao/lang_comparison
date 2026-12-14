@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lang Comparison — この表現、この言語だとどう書く?</title>
+  <meta name="description" content="プログラミング言語ごとの表現力を比較する静的サイト。ユニオン型・リテラル型などの表現が各言語でどう書けるか(あるいは書けないか)を一覧できる。" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <h1>Lang Comparison</h1>
+    <p class="tagline">「この表現をしたい時、この言語ではどう書くのか? 書けないのか?」を表現ごとに見る比較表</p>
+    <div class="legend">
+      <span class="legend-item"><span class="mark yes">○</span> 言語機能として素直に書ける</span>
+      <span class="legend-item"><span class="mark partial">△</span> 工夫すれば近いことができる / 制約付き</span>
+      <span class="legend-item"><span class="mark no">✗</span> できない (代替手段で諦める)</span>
+    </div>
+  </header>
+
+  <main>
+    <table id="matrix" class="matrix">
+      <thead></thead>
+      <tbody></tbody>
+    </table>
+    <p class="hint">行をクリック (またはタップ) すると、言語ごとのコード例つき詳細が開きます。</p>
+  </main>
+
+  <footer class="site-footer">
+    <p>
+      内容の誤り・追記してほしい表現の提案は
+      <a id="feedback-link" href="#" target="_blank" rel="noopener">GitHub Issues</a>
+      まで。コード例は読みやすさ優先のミニマルなものです。
+    </p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
