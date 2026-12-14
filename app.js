@@ -432,8 +432,12 @@ function initLangFilterControl() {
 
   const btn = document.createElement("button");
   btn.className = "lang-filter-btn";
-  refreshLangFilterBtnLabel();
-  function refreshBtnLabel() { refreshLangFilterBtnLabel(); }
+  const refreshBtnLabel = () => {
+    const n = LANGUAGES.length - hiddenLangs.size;
+    btn.textContent =
+      n === LANGUAGES.length ? `全言語 (${n}) ▾` : `${n} 言語を表示中 ▾`;
+  };
+  refreshBtnLabel();
   row.appendChild(btn);
 
   const panel = document.createElement("div");
