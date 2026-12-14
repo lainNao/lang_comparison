@@ -179,6 +179,12 @@ tr.detail-row > td {
 .detail-inner {
   padding: 1.25rem 1.5rem 1.75rem;
   border-left: 3px solid var(--accent);
+  /* 横スクロールしても表示領域の左端に張り付く。
+     sticky が効くには td より狭い必要があるので幅も制限する */
+  position: sticky;
+  left: 0;
+  width: fit-content;
+  max-width: calc(100vw - 3rem);
 }
 
 /* 言語ごとの詳細は囲いのカードではなくフラットに:
