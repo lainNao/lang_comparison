@@ -158,6 +158,7 @@ function buildBody() {
     for (const lang of LANG_ORDER) {
       const td = document.createElement("td");
       td.className = "status-cell";
+      td.tabIndex = -1;
       const entry = expr.entries[lang.id];
       if (entry) {
         const st = STATUS[entry.status];
@@ -172,6 +173,61 @@ function buildBody() {
 
     tbody.appendChild(row);
   }
+
+  const firstCell = tbody.querySelector("td.status-cell");
+  if (firstCell) firstCell.tabIndex = 0;
+}
+
+function moveCellFocus(from, to) {
+  from.tabIndex = -1;
+  to.tabIndex = 0;
+  to.focus();
+  to.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+function initMatrixKeyboard() {
+  const table = document.getElementById("matrix");
+  table.addEventListener("keydown", (ev) => {
+    const td = ev.target.closest("td.status-cell");
+    if (!td || !table.contains(td)) return;
+    const row = td.closest("tr.expr-row");
+    if (!row) return;
+
+    const rows = [...table.querySelectorAll("tbody tr.expr-row")];
+    const cells = [...row.children].filter((c) => c.matches("td.status-cell"));
+    const ri = rows.indexOf(row);
+    const ci = cells.indexOf(td);
+
+    let target = null;
+    switch (ev.key) {
+      case "ArrowUp":    target = rows[ri - 1]?.children[ci + 1]; break;
+      case "ArrowDown":  target = rows[ri + 1]?.children[ci + 1]; break;
+      case "ArrowLeft":  target = cells[ci - 1]; break;
+      case "ArrowRight": target = cells[ci + 1]; break;
+      case "Home":
+        target = (ev.ctrlKey || ev.metaKey) ? rows[0]?.children[1] : cells[0];
+        break;
+      case "End":
+        target = (ev.ctrlKey || ev.metaKey)
+          ? rows[rows.length - 1]?.children[cells.length]
+          : cells[cells.length - 1];
+        break;
+      case "Enter":
+      case " ":
+        ev.preventDefault();
+        td.click();
+        return;
+      case "Escape":
+        closeDetail();
+        return;
+      default:
+        return;
+    }
+    if (target?.matches?.("td.status-cell")) {
+      ev.preventDefault();
+      moveCellFocus(td, target);
+    }
+  });
 }
 
 function closeDetail() {
@@ -637,6 +693,7 @@ function updateHeaderStick() {
 }
 
 initColumnSortControl();
+initMatrixKeyboard();
 renderTable();
 initFeedbackLink();
 expandFromHash();
