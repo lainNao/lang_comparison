@@ -34,6 +34,7 @@ const LANGUAGES = [
   { id: "idris", name: "Idris 2", version: "v0.8", year: 2009, pop: 24 },
   { id: "agda", name: "Agda", version: "v2.9", year: 2007, pop: 23 },
   { id: "lean", name: "Lean 4", version: "v4.36", year: 2013, pop: 22 },
+  { id: "blood", name: "Blood", version: "pre-alpha", year: 2026, pop: 26 },
 ];
 
 
