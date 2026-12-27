@@ -71,6 +71,38 @@ main {
   border: 1px solid var(--border);
 }
 
+/* スクロールヒント: 左右にまだスクロールできる領域がある時だけ
+   端に影を落とす。scrollable-left/right は app.js が scroll 量から付け外しする。
+   .table-wrap 自身は横スクロールするので擬似要素が中身と一緒に流れてしまう。
+   そのためスクロールしない外側 .scroll-frame に影を乗せる */
+.scroll-frame {
+  position: relative;
+}
+.scroll-frame::before,
+.scroll-frame::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 28px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+  z-index: 5;
+}
+.scroll-frame::before {
+  left: 0;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.55), transparent);
+}
+.scroll-frame::after {
+  right: 0;
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.55), transparent);
+}
+.scroll-frame.scrollable-left::before,
+.scroll-frame.scrollable-right::after {
+  opacity: 1;
+}
+
 .matrix {
   /* width は付けず自然幅に任せる。
      100% だと列が少ない時に余白が最も広い列 (=1列目) に吸われる */

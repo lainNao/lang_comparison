@@ -425,6 +425,20 @@ function renderTable() {
   buildHeader();
   buildBody();
   updateHeaderStick();
+  updateScrollHints();
+}
+
+/* 左右どちらかに未スクロール領域があれば .scroll-frame にクラスを付け、
+   CSS が端の影を出す。scrollLeft 基準なので初期状態 (左端) では右だけ出る */
+function updateScrollHints() {
+  const wrap = document.querySelector(".table-wrap");
+  const frame = wrap && wrap.parentElement;
+  if (!wrap || !frame || !frame.classList.contains("scroll-frame")) return;
+  frame.classList.toggle("scrollable-left", wrap.scrollLeft > 1);
+  frame.classList.toggle(
+    "scrollable-right",
+    wrap.scrollLeft + wrap.clientWidth < wrap.scrollWidth - 1
+  );
 }
 
 function setColumnSortMode(mode) {
@@ -705,4 +719,12 @@ if (!headerStickAnimated) {
   window.addEventListener("scroll", updateHeaderStick, { passive: true });
 }
 window.addEventListener("resize", updateHeaderStick);
+window.addEventListener("resize", updateScrollHints);
+{
+  const wrap = document.querySelector(".table-wrap");
+  if (wrap) wrap.addEventListener("scroll", updateScrollHints, { passive: true });
+}
+updateScrollHints();
+// webfont 適用等で列幅が後から変わると scrollWidth が変わるため遅延で再評価
+window.addEventListener("load", updateScrollHints);
 window.addEventListener("hashchange", expandFromHash);
