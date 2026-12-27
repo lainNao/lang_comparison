@@ -109,6 +109,8 @@ const HLJS_LANG = {
   agda: "haskell",     // 近似
   lean: "haskell",     // 近似
   blood: "rust",       // 近似 (所有権+struct/enum 系の構文が近い)
+  dlang: "d",
+  nim: "nim",
 };
 
 function buildHeader() {
