@@ -91,7 +91,10 @@ main {
   z-index: 5;
 }
 .scroll-frame::before {
-  left: 0;
+  /* 1列目は sticky で常に見えているため、コンテンツが隠れるのは
+     テーブル左端ではなく 1列目の右端。--first-col-w は app.js が
+     1列目の実幅から設定する */
+  left: var(--first-col-w, 0px);
   background: linear-gradient(to right, rgba(0, 0, 0, 0.55), transparent);
 }
 .scroll-frame::after {

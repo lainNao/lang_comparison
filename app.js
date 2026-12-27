@@ -434,6 +434,10 @@ function updateScrollHints() {
   const wrap = document.querySelector(".table-wrap");
   const frame = wrap && wrap.parentElement;
   if (!wrap || !frame || !frame.classList.contains("scroll-frame")) return;
+  const firstCol = document.querySelector("#matrix thead th:first-child");
+  if (firstCol) {
+    frame.style.setProperty("--first-col-w", firstCol.offsetWidth + "px");
+  }
   frame.classList.toggle("scrollable-left", wrap.scrollLeft > 1);
   frame.classList.toggle(
     "scrollable-right",
