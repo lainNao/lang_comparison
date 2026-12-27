@@ -164,7 +164,12 @@ main {
 
 /* detail 行の1列目は全幅セルなので固定と太い区切り線を解除 */
 .matrix tr.detail-row td:first-child {
-  position: static;
+  /* sticky は解除するが static にはしない。
+     スクロールヒントの影 (z-index: 5) より手前に出す必要があり、
+     詳細度ではこのルールが最も強い (tr.detail-row > td に書いても負ける)
+     ので relative + z-index はここに置く */
+  position: relative;
+  z-index: 6;
   max-width: none;
   border-right: 1px solid var(--border);
   /* 全幅セルは sticky ではないので通常の border で下線を描く */
@@ -244,12 +249,8 @@ tr.detail-row > td {
   text-align: left;
   padding: 0;
   background: var(--bg);
-  /* スクロールヒントの影 (z-index: 5) より手前に出す。
-     詳細パネルは横スクロールしない全幅表示なので、
-     「先に隠れたコンテンツがある」という影の意味が当てはまらず、
-     被さると本文が暗く汚れて見えるだけだった */
-  position: relative;
-  z-index: 6;
+  /* スクロールヒントの影より手前に出す position/z-index は
+     詳細度が勝る .matrix tr.detail-row td:first-child 側に置く */
 }
 
 .detail-inner {
