@@ -159,7 +159,7 @@ main {
 }
 
 .matrix thead th:first-child {
-  z-index: 3;
+  z-index: 8;
 }
 
 /* detail 行の1列目は全幅セルなので固定と太い区切り線を解除 */
@@ -179,7 +179,9 @@ main {
   position: relative;
   background: var(--header-bg) padding-box;
   border-top: 1px solid var(--border);
-  z-index: 2;
+  /* 詳細行 (z-index: 6) より上。縦スクロールで行がヘッダの下を
+     通り抜ける時、開いた詳細パネルがヘッダを覆わないようにする */
+  z-index: 7;
   font-size: 0.85rem;
 }
 
@@ -242,6 +244,12 @@ tr.detail-row > td {
   text-align: left;
   padding: 0;
   background: var(--bg);
+  /* スクロールヒントの影 (z-index: 5) より手前に出す。
+     詳細パネルは横スクロールしない全幅表示なので、
+     「先に隠れたコンテンツがある」という影の意味が当てはまらず、
+     被さると本文が暗く汚れて見えるだけだった */
+  position: relative;
+  z-index: 6;
 }
 
 .detail-inner {
