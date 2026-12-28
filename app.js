@@ -732,3 +732,41 @@ updateScrollHints();
 // webfont 適用等で列幅が後から変わると scrollWidth が変わるため遅延で再評価
 window.addEventListener("load", updateScrollHints);
 window.addEventListener("hashchange", expandFromHash);
+
+// ---- タブ切り替え ----
+// ハッシュ: #selection / #migration はタブ指定。#exprId/langId 形式はセル詳細用で、
+// "/" を含まないので expandFromHash とは衝突しない
+(function initTabs() {
+  const tabs = document.querySelectorAll(".tab");
+  const panels = {
+    matrix: document.getElementById("tab-matrix"),
+    selection: document.getElementById("tab-selection"),
+    migration: document.getElementById("tab-migration"),
+  };
+
+  function activate(name, updateHash) {
+    for (const t of tabs) {
+      const on = t.dataset.tab === name;
+      t.classList.toggle("active", on);
+      t.setAttribute("aria-selected", on ? "true" : "false");
+    }
+    for (const [key, panel] of Object.entries(panels)) {
+      panel.hidden = key !== name;
+    }
+    if (updateHash) {
+      const hash = name === "matrix" ? "" : "#" + name;
+      history.replaceState(null, "", location.pathname + location.search + hash);
+    }
+    if (name === "matrix") updateScrollHints();
+    window.scrollTo({ top: 0 });
+  }
+
+  tabs.forEach((t) => t.addEventListener("click", () => activate(t.dataset.tab, true)));
+
+  function fromHash() {
+    const h = location.hash.slice(1);
+    if (h === "selection" || h === "migration") activate(h, false);
+  }
+  fromHash();
+  window.addEventListener("hashchange", fromHash);
+})();
