@@ -2230,3 +2230,897 @@ EXPRESSIONS.push({
     }
   }
 });
+
+// 実務上のメリット系の行 (言語機能ではなく運用・開発体験の違い)
+EXPRESSIONS.push({
+  "id": "single-binary",
+  "title": "単一バイナリでデプロイ",
+  "subtitle": "ランタイム不要の静的リンク1ファイルにまとめて配布できるか",
+  "description": "ビルド結果が依存のない単一の実行ファイルになり、サーバやユーザのマシンにファイル1個を置くだけで動くかという運用上の違い。Go がこの体験を広めた代表で、Rust や Zig も同様。JVM 系はランタイム (JRE) が必要で、スクリプト言語はインタプリタと依存ライブラリの環境構築が要る。「動く環境を持ち込む」か「環境を前提にする」かはデプロイの難易度に直結する。",
+  "entries": {
+    "go": {
+      "status": "yes",
+      "note": "この体験を広めた代表。デフォルトで静的リンクの単一バイナリ。コンテナイメージを scratch (空) から作れる。",
+      "code": "go build -o app\n# => 依存ゼロの1ファイル。\n# scp で置くだけで動く"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "静的リンクの単一バイナリがデフォルト (glibc だけ動的なので完全静的には musl ターゲットを使う)。",
+      "code": "cargo build --release\n# target/release/app が単一バイナリ。\n# musl なら完全静的"
+    },
+    "zig": {
+      "status": "yes",
+      "note": "静的リンクがデフォルトで、musl への静的リンクも公式サポート。依存ゼロの小さいバイナリが作りやすい。",
+      "code": "zig build-exe main.zig -static\n# 完全な静的単一バイナリ"
+    },
+    "c": {
+      "status": "yes",
+      "note": "コンパイルすればほぼ単一バイナリ。ただしライブラリの依存管理は自前。",
+      "code": "gcc -static -o app main.c\n# 静的リンクで単一ファイル"
+    },
+    "cpp": {
+      "status": "yes",
+      "note": "C と同じく静的リンクで単一バイナリにできる。依存ライブラリが増えると管理は大変。",
+      "code": "g++ -static -o app main.cc"
+    },
+    "dlang": {
+      "status": "yes",
+      "note": "ネイティブコンパイルで単一バイナリ。",
+      "code": "dmd -of=app main.d\n# 単一の実行ファイル"
+    },
+    "nim": {
+      "status": "yes",
+      "note": "C 経由でネイティブにコンパイルされ、単一バイナリ。",
+      "code": "nim c -d:release main.nim\n# 依存のない1ファイル"
+    },
+    "moonbit": {
+      "status": "partial",
+      "note": "ネイティブコンパイルもあるが wasm 中心のエコシステムで、デプロイ体験の整備はこれから。",
+      "code": "// wasm 出力が中心"
+    },
+    "csharp": {
+      "status": "partial",
+      "note": ".NET 8 以降の Native AOT や単一ファイル公開で可能になったが、制約 (リフレクションのトリミング問題) があり従来はランタイム前提。",
+      "code": "dotnet publish -p:PublishAot=true\n# Native AOT で単一バイナリ (近年の機能)"
+    },
+    "fsharp": {
+      "status": "partial",
+      "note": "C# と同じく Native AOT が使えるが同じ制約がある。",
+      "code": "// C# と同じ"
+    },
+    "java": {
+      "status": "partial",
+      "note": "GraalVM native-image で単一バイナリ化できるが、リフレクション等に制約があり標準的ではない。jlink でランタイム同梱が従来の答え。",
+      "code": "# GraalVM native-image (別ツール・制約あり)\n# 通常は jar + JRE が前提"
+    },
+    "kotlin": {
+      "status": "partial",
+      "note": "JVM なので Java と同じ。Kotlin/Native なら単一バイナリだがエコシステムは別物。",
+      "code": "// Kotlin/Native なら可能だが別世界"
+    },
+    "scala": {
+      "status": "partial",
+      "note": "JVM なので Java と同じ。",
+      "code": "// Java と同じ"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "静的リンクした実行ファイルを作れる。サーバサイド Swift でも使われる。",
+      "code": "swift build -c release\n# 単一バイナリ (静的な依存は要調整)"
+    },
+    "ocaml": {
+      "status": "yes",
+      "note": "ネイティブコンパイルで依存の少ない単一バイナリが出力される。",
+      "code": "ocamlfind ocamlopt -o app main.ml\n# ネイティブの単一バイナリ"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "C 経由でネイティブコンパイルされ単一バイナリ。",
+      "code": "lake build\n# ネイティブバイナリ"
+    },
+    "julia": {
+      "status": "no",
+      "note": "JIT と巨大なランタイムが前提。PackageCompiler でアプリ化はできるが大掛かりで単一ファイルとは程遠い。",
+      "code": "# ランタイムごと必要"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "GHC は静的リンクの実行ファイルを出力できるが、 Haskell ランタイム込みでサイズは大きめ。",
+      "code": "ghc -static main.hs\n# 単一バイナリだがランタイム込みで大きい"
+    },
+    "typescript": {
+      "status": "no",
+      "note": "Node.js ランタイムと node_modules が必要。Bun/deno compile や pkg で単一ファイル化はできるが標準ではない。",
+      "code": "# Node ランタイム前提\n# (bun build --compile 等はある)"
+    },
+    "python": {
+      "status": "no",
+      "note": "インタプリタと依存ライブラリの環境が必要。PyInstaller 等はあるがトラブルも多い。",
+      "code": "# インタプリタ環境が前提"
+    },
+    "ruby": {
+      "status": "no",
+      "note": "インタプリタ環境が前提。",
+      "code": "# なし"
+    },
+    "php": {
+      "status": "no",
+      "note": "PHP ランタイムが前提。",
+      "code": "// なし"
+    },
+    "elixir": {
+      "status": "no",
+      "note": "BEAM VM が必要。リリースでランタイムごと固められるが単一ファイルではない。",
+      "code": "# ランタイムごとのリリース"
+    },
+    "clojure": {
+      "status": "no",
+      "note": "JVM 前提。",
+      "code": ";; なし"
+    },
+    "dart": {
+      "status": "yes",
+      "note": "dart compile exe で単一のネイティブ実行ファイルを出力できる。",
+      "code": "dart compile exe main.dart\n# 単一バイナリ"
+    },
+    "idris": {
+      "status": "partial",
+      "note": "Chez Scheme 経由でコンパイルされ、ランタイムが必要。単一バイナリではない。",
+      "code": "-- Scheme ランタイム前提"
+    },
+    "agda": {
+      "status": "no",
+      "note": "Haskell 経由でコンパイル。実用のデプロイ想定は薄い。",
+      "code": "-- なし"
+    },
+    "blood": {
+      "status": "partial",
+      "note": "ネイティブコンパイルの言語なので単一バイナリになると思われるが、pre-alpha でデプロイ体験のドキュメントは未整備。",
+      "code": "// pre-alpha で未保証"
+    }
+  }
+});
+EXPRESSIONS.push({
+  "id": "compile-speed",
+  "title": "コンパイル・ビルドの速さ",
+  "subtitle": "変更してから試せるまでのサイクルが短いか",
+  "description": "コードを変更してから実行結果を確認できるまでの速さ。大規模開発では生産性を左右する実用上の大きな差で、Go は「速いコンパイル」を設計目標に掲げた代表例。インタプリタ言語はそもそもコンパイルが不要 (ただし型エラー等の検出も実行時になる) で、C++ や Rust の大規模ビルドの遅さは有名な悩み。ここでは静的言語のフルビルドの体感速度を見る。",
+  "entries": {
+    "go": {
+      "status": "yes",
+      "note": "設計目標そのもの。依存関係を単純化する言語仕様で、大規模コードベースでも数秒級のビルドが普通。",
+      "code": "go build ./...\n# 大きなプロジェクトでも体感は速い。\n# 「コンパイル待ち」がほぼ存在しない"
+    },
+    "zig": {
+      "status": "partial",
+      "note": "コンパイル速度は設計目標の1つだが、現状は最適化ビルドや大規模コードでは速くはない面もある。改善中。",
+      "code": "# インクリメンタルコンパイル改善中"
+    },
+    "typescript": {
+      "status": "partial",
+      "note": "tsc は遅めで大規模になると数十秒かかることも。ただし esbuild/swc 等の代替ツールで体感は大幅改善できる。",
+      "code": "# tsc は大規模で重い。\n# esbuild 等で速くするのが実務"
+    },
+    "dlang": {
+      "status": "yes",
+      "note": "コンパイルが速いことで知られる (dmd は特に高速)。",
+      "code": "dmd main.d\n# 高速なコンパイルが売りの1つ"
+    },
+    "c": {
+      "status": "yes",
+      "note": "言語が小さいのでコンパイルは速い。大規模プロジェクトではヘッダ管理次第。",
+      "code": "# 単純な言語なので速い"
+    },
+    "moonbit": {
+      "status": "yes",
+      "note": "コンパイル速度を売りにしている。",
+      "code": "// 高速コンパイルを謳う"
+    },
+    "nim": {
+      "status": "partial",
+      "note": "C 経由なので C コンパイラの時間が加わり、大規模では遅くなりがち。",
+      "code": "# C 経由のため二段階"
+    },
+    "rust": {
+      "status": "no",
+      "note": "コンパイルの遅さは最大の不満点として常連。モノモーフィゼーションと borrow checker の解析で大規模になると重い。",
+      "code": "# 大規模プロジェクトではフルビルドに\n# 分数オーダーかかることも"
+    },
+    "cpp": {
+      "status": "no",
+      "note": "ヘッダインクルードとテンプレート展開で大規模ビルドは遅いことで有名。モジュールで改善途上。",
+      "code": "# 大規模ではビルド時間が課題"
+    },
+    "scala": {
+      "status": "no",
+      "note": "Scala コンパイラの遅さは有名。Scala 3 で改善したが大規模では依然課題。",
+      "code": "// 遅いことで有名だった"
+    },
+    "csharp": {
+      "status": "partial",
+      "note": "Roslyn は比較的速く、インクリメンタルも効くが大規模では時間がかかる。",
+      "code": "// 中程度"
+    },
+    "fsharp": {
+      "status": "partial",
+      "note": "C# よりやや遅いとされる。",
+      "code": "// 中程度"
+    },
+    "java": {
+      "status": "partial",
+      "note": "javac は比較的速い部類。",
+      "code": "// 比較的速い"
+    },
+    "kotlin": {
+      "status": "no",
+      "note": "Kotlin コンパイラは javac より遅いことで知られる。",
+      "code": "// 遅め"
+    },
+    "swift": {
+      "status": "no",
+      "note": "型推論が複雑な式で極端に遅くなる問題が有名。",
+      "code": "// 遅いことで知られる"
+    },
+    "haskell": {
+      "status": "no",
+      "note": "GHC は遅い部類。",
+      "code": "-- 遅め"
+    },
+    "ocaml": {
+      "status": "yes",
+      "note": "コンパイルは速い部類。",
+      "code": "(* 速い *)"
+    },
+    "julia": {
+      "status": "no",
+      "note": "JIT なので「time to first plot」問題として有名だった。改善されたが初回実行の重さは残る。",
+      "code": "# 初回のコンパイル待ちが課題"
+    },
+    "python": {
+      "status": "yes",
+      "note": "コンパイル自体は不要で即実行できる (ただしエラー検出は実行時)。",
+      "code": "# 即実行"
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "即実行。",
+      "code": "# 即実行"
+    },
+    "php": {
+      "status": "yes",
+      "note": "即実行。",
+      "code": "// 即実行"
+    },
+    "elixir": {
+      "status": "partial",
+      "note": "コンパイルはそこそこ速いが大規模では遅くなる。",
+      "code": "# 中程度"
+    },
+    "clojure": {
+      "status": "partial",
+      "note": "起動時のコンパイルが遅いのが悩み。",
+      "code": ";; 遅め"
+    },
+    "dart": {
+      "status": "partial",
+      "note": "JIT 開発時は速く、AOT ビルドはそこそこ。",
+      "code": "// 中程度"
+    },
+    "blood": {
+      "status": "partial",
+      "note": "pre-alpha でコンパイル速度の実測情報はない。",
+      "code": "// 未検証"
+    },
+    "idris": {
+      "status": "no",
+      "note": "遅い部類。",
+      "code": "-- 遅め"
+    },
+    "agda": {
+      "status": "no",
+      "note": "遅い。",
+      "code": "-- 遅い"
+    },
+    "lean": {
+      "status": "partial",
+      "note": "証明込みなので重いが、インクリメンタルは整備されている。",
+      "code": "-- 中程度"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "startup-time",
+  "title": "起動の速さ",
+  "subtitle": "プロセスを起動してから仕事を始めるまでの時間",
+  "description": "プログラムが起動してから実際の処理を始めるまでの時間。CLI ツールやサーバレス (Lambda のコールドスタート)、コンテナのオートスケールで効いてくる実用指標。ネイティブバイナリはほぼ即座に立ち上がるが、JVM 系は VM 起動とクラスロード、Julia や BEAM はランタイムの初期化で待たされる。",
+  "entries": {
+    "go": {
+      "status": "yes",
+      "note": "ネイティブ単一バイナリで起動はほぼ瞬時。CLI やサーバレスに適する。",
+      "code": "# ミリ秒級の起動"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "ネイティブで即起動。",
+      "code": "# ほぼ瞬時"
+    },
+    "c": {
+      "status": "yes",
+      "note": "即起動。",
+      "code": "/* ほぼ瞬時 */"
+    },
+    "cpp": {
+      "status": "yes",
+      "note": "即起動。",
+      "code": "// ほぼ瞬時"
+    },
+    "zig": {
+      "status": "yes",
+      "note": "即起動。",
+      "code": "// ほぼ瞬時"
+    },
+    "dlang": {
+      "status": "yes",
+      "note": "即起動。",
+      "code": "// ほぼ瞬時"
+    },
+    "nim": {
+      "status": "yes",
+      "note": "即起動。",
+      "code": "# ほぼ瞬時"
+    },
+    "ocaml": {
+      "status": "yes",
+      "note": "ネイティブで速い。",
+      "code": "(* 速い *)"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "ネイティブで速い。",
+      "code": "-- 速い"
+    },
+    "moonbit": {
+      "status": "yes",
+      "note": "ネイティブ/wasm で起動は速い部類。",
+      "code": "// 速い"
+    },
+    "haskell": {
+      "status": "yes",
+      "note": "ネイティブコンパイルで起動は速い。",
+      "code": "-- 速い"
+    },
+    "dart": {
+      "status": "partial",
+      "note": "AOT ネイティブなら速いが、JIT 開発時は遅い。",
+      "code": "// AOT なら速い"
+    },
+    "python": {
+      "status": "partial",
+      "note": "インタプリタ起動は数十ms。import が重いと顕著になる。",
+      "code": "# インタプリタ起動の分だけ遅い"
+    },
+    "ruby": {
+      "status": "partial",
+      "note": "Python と同程度。",
+      "code": "# 同程度"
+    },
+    "php": {
+      "status": "partial",
+      "note": "リクエストごと起動モデルで、起動は軽い部類。",
+      "code": "// 軽め"
+    },
+    "typescript": {
+      "status": "partial",
+      "note": "Node の起動は数十〜数百ms。",
+      "code": "// Node 起動の分"
+    },
+    "java": {
+      "status": "no",
+      "note": "JVM 起動とクラスロードで数百ms〜秒級。ウォームアップで本来の性能が出るのもさらに後。",
+      "code": "// JVM 起動が重い"
+    },
+    "kotlin": {
+      "status": "no",
+      "note": "Java と同じ。",
+      "code": "// JVM"
+    },
+    "scala": {
+      "status": "no",
+      "note": "Java と同じ。",
+      "code": "// JVM"
+    },
+    "csharp": {
+      "status": "partial",
+      "note": ".NET は JVM よりは速いが Native AOT でない限りランタイム起動がある。",
+      "code": "// 中程度"
+    },
+    "fsharp": {
+      "status": "partial",
+      "note": "C# と同じ。",
+      "code": "// 同じ"
+    },
+    "clojure": {
+      "status": "no",
+      "note": "JVM + Clojure ランタイムの初期化で特に遅いことで有名。",
+      "code": ";; 遅いことで有名"
+    },
+    "julia": {
+      "status": "no",
+      "note": "ランタイム初期化と JIT で起動が重い。",
+      "code": "# 重い"
+    },
+    "elixir": {
+      "status": "no",
+      "note": "BEAM VM の起動が必要。",
+      "code": "# VM 起動が必要"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "ネイティブで速い。",
+      "code": "// 速い"
+    },
+    "blood": {
+      "status": "partial",
+      "note": "ネイティブなら速いはずだが pre-alpha で未検証。",
+      "code": "// 未検証"
+    },
+    "idris": {
+      "status": "partial",
+      "note": "Scheme ランタイム経由でやや重い。",
+      "code": "-- 中程度"
+    },
+    "agda": {
+      "status": "partial",
+      "note": "Haskell 経由。",
+      "code": "-- 中程度"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "cross-compile",
+  "title": "クロスコンパイル",
+  "subtitle": "手元のマシンで別OS・別CPU向けのバイナリを作れるか",
+  "description": "開発機 (例: Mac) 上で Linux サーバや組み込みターゲット向けのバイナリをビルドできるかという違い。Go は GOOS/GOARCH を指定するだけで有名で、Zig はクロスコンパイルを第一級の設計目標にしている。C/C++ は理論上可能だがツール链の構築が難しいことで有名。",
+  "entries": {
+    "go": {
+      "status": "yes",
+      "note": "環境変数だけで完了する定番。ツール链の用意は不要。",
+      "code": "GOOS=linux GOARCH=arm64 go build\n# Mac 上で Linux/arm64 バイナリができる"
+    },
+    "zig": {
+      "status": "yes",
+      "note": "クロスコンパイルは設計の中核。ターゲット指定だけでmusl等も含めてビルドでき、zig cc は C のクロスコンパイラとしても使える。",
+      "code": "zig build-exe main.zig -target aarch64-linux-musl\n# これが売りの1つ"
+    },
+    "rust": {
+      "status": "yes",
+      "note": "rustup でターゲットを追加して --target するだけ。リンカの調整が要る場合はあるが実用的。",
+      "code": "rustup target add aarch64-unknown-linux-musl\ncargo build --target aarch64-unknown-linux-musl"
+    },
+    "moonbit": {
+      "status": "yes",
+      "note": "wasm 出力が中核なのでクロス性は高い。",
+      "code": "// wasm 中心"
+    },
+    "nim": {
+      "status": "partial",
+      "note": "C 経由なのでターゲット用の C ツール链が必要。",
+      "code": "# C ツール链の用意が必要"
+    },
+    "dlang": {
+      "status": "partial",
+      "note": "クロスコンパイルは可能だがツール链の構築が必要。",
+      "code": "// 要ツール链"
+    },
+    "c": {
+      "status": "partial",
+      "note": "原理的には可能だが、クロスツール链 (ターゲット用 gcc) の構築が難しいことで有名。",
+      "code": "/* ツール链構築が課題 */"
+    },
+    "cpp": {
+      "status": "partial",
+      "note": "C と同じ。",
+      "code": "// 同じ"
+    },
+    "swift": {
+      "status": "partial",
+      "note": "Apple プラットフォーム間は良いが、Linux/Windows 向けクロスは容易ではない。",
+      "code": "// 限定的"
+    },
+    "java": {
+      "status": "yes",
+      "note": "バイトコードはプラットフォーム非依存なので、そもそもクロスコンパイルという概念が不要 (JVM が吸収)。",
+      "code": "// write once run anywhere の思想"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "JVM なので Java と同じ。",
+      "code": "// 同じ"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "同じ。",
+      "code": "// 同じ"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": ".NET は IL なのでプラットフォーム非依存。",
+      "code": "// 同じ思想"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "同上。",
+      "code": "// 同じ思想"
+    },
+    "clojure": {
+      "status": "yes",
+      "note": "JVM なので同じ。",
+      "code": ";; 同じ"
+    },
+    "typescript": {
+      "status": "yes",
+      "note": "JS にコンパイルするのでプラットフォーム非依存。",
+      "code": "// ランタイムが吸収"
+    },
+    "python": {
+      "status": "yes",
+      "note": "インタプリタが動けばどこでも同じコードが動く。",
+      "code": "# インタプリタが吸収"
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "同じ。",
+      "code": "# 同じ"
+    },
+    "php": {
+      "status": "yes",
+      "note": "同じ。",
+      "code": "// 同じ"
+    },
+    "julia": {
+      "status": "partial",
+      "note": "実行はクロスだが、バイナリ配布はプラットフォームごと。",
+      "code": "# 中程度"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "BEAM VM が動けば同じビームファイルが動く。",
+      "code": "# VM が吸収"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "クロスコンパイルはできるが簡単ではない。",
+      "code": "-- 容易ではない"
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "限定的。",
+      "code": "(* 限定的 *)"
+    },
+    "dart": {
+      "status": "partial",
+      "note": "対応プラットフォームはあるが柔軟ではない。",
+      "code": "// 限定的"
+    },
+    "lean": {
+      "status": "partial",
+      "note": "限定的。",
+      "code": "-- 限定的"
+    },
+    "idris": {
+      "status": "partial",
+      "note": "Scheme 経由で環境次第。",
+      "code": "-- 環境次第"
+    },
+    "agda": {
+      "status": "partial",
+      "note": "Haskell 経由で環境次第。",
+      "code": "-- 環境次第"
+    },
+    "blood": {
+      "status": "partial",
+      "note": "pre-alpha で情報なし。",
+      "code": "// 未検証"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "stdlib-batteries",
+  "title": "標準ライブラリの充実 (batteries included)",
+  "subtitle": "外部ライブラリなしで実用アプリがどこまで書けるか",
+  "description": "HTTP サーバ・JSON・正規表現・暗号・日時・圧縮など、実用アプリに必要な機能が外部ライブラリなしでどこまで標準に入っているか。「batteries included (電池付き)」は Python の標語。Go もサーバ系に必要なものがほぼ標準にあり、Rust や Zig は意図的に小さい標準でエコシステムに任せる設計。",
+  "entries": {
+    "python": {
+      "status": "yes",
+      "note": "「batteries included」の元祖。HTTP・JSON・DB・暗号・並行まで標準が広い。",
+      "code": "import http.server, json, sqlite3, hashlib\n# 全部標準。外部ライブラリなしで\n# かなりのアプリが書ける"
+    },
+    "go": {
+      "status": "yes",
+      "note": "サーバ系に必要なものがほぼ標準に。net/http のサーバは実用レベル。",
+      "code": "import (\"net/http\"; \"encoding/json\")\n# HTTPサーバ・JSON・暗号・圧縮まで標準"
+    },
+    "java": {
+      "status": "yes",
+      "note": "JDK は巨大でほぼ全てある。",
+      "code": "// java.* は広大"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": ".NET の標準は非常に広い。",
+      "code": "// ほぼ全てある"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": ".NET の標準をそのまま使える。",
+      "code": "// 同じ"
+    },
+    "kotlin": {
+      "status": "yes",
+      "note": "JDK + kotlin stdlib。",
+      "code": "// 広い"
+    },
+    "scala": {
+      "status": "yes",
+      "note": "JDK + Scala コレクション。",
+      "code": "// 広い"
+    },
+    "php": {
+      "status": "yes",
+      "note": "Web 用途に特化した関数が大量にビルトイン。",
+      "code": "// 関数が非常に多い"
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "標準が広い。",
+      "code": "# 広い"
+    },
+    "swift": {
+      "status": "partial",
+      "note": "Foundation はあるが Apple 中心。サーバサイドでは外部ライブラリ頼みの部分が多い。",
+      "code": "// 中程度"
+    },
+    "dlang": {
+      "status": "yes",
+      "note": "std は広く実用的。",
+      "code": "// 広い"
+    },
+    "nim": {
+      "status": "yes",
+      "note": "標準が比較的充実している。",
+      "code": "# 比較的広い"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "数値計算系は充実。",
+      "code": "# 数値系は強い"
+    },
+    "dart": {
+      "status": "partial",
+      "note": "コアはあるが HTTP サーバ等はパッケージ頼みが多い。",
+      "code": "// 中程度"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "base は最小限で、実用はパッケージ頼み。",
+      "code": "-- 小さい"
+    },
+    "typescript": {
+      "status": "no",
+      "note": "JS の標準は小さい (Node の API は別物扱い)。",
+      "code": "// 言語標準は小さい"
+    },
+    "rust": {
+      "status": "partial",
+      "note": "std は意図的に小さい。HTTP も非同期も外部クレート (tokio 等) 頼み。ただしコレクションや基本機能は強い。",
+      "code": "// std は小さい設計。\n// HTTPサーバすら外部クレート"
+    },
+    "zig": {
+      "status": "partial",
+      "note": "std は成長中だが意図的に小さい。",
+      "code": "// 小さい"
+    },
+    "c": {
+      "status": "no",
+      "note": "標準は最小限。HTTP や JSON は全て外部。",
+      "code": "/* 最小限 */"
+    },
+    "cpp": {
+      "status": "partial",
+      "note": "C よりは広いがネットワークすら標準にない。",
+      "code": "// ネットワークすらない"
+    },
+    "clojure": {
+      "status": "partial",
+      "note": "コア + Java interop で実用上は広いが Clojure 標準自体は小さい。",
+      "code": ";; Java を使えるので実用は広い"
+    },
+    "elixir": {
+      "status": "partial",
+      "note": "OTP は強力だが、JSON など意外と外部頼み。",
+      "code": "# OTP は強いが一般機能は中程度"
+    },
+    "ocaml": {
+      "status": "no",
+      "note": "標準が小さいことで知られる。",
+      "code": "(* 小さい *)"
+    },
+    "moonbit": {
+      "status": "partial",
+      "note": "成長中。",
+      "code": "// 成長中"
+    },
+    "blood": {
+      "status": "partial",
+      "note": "pre-alpha。正規表現すら公式パッケージ。",
+      "code": "// まだ小さい"
+    },
+    "idris": {
+      "status": "no",
+      "note": "小さい。",
+      "code": "-- 小さい"
+    },
+    "agda": {
+      "status": "no",
+      "note": "小さい。",
+      "code": "-- 小さい"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "mathlib を含むエコシステムは巨大で、言語の標準も充実してきている。",
+      "code": "-- mathlib が巨大"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "official-tooling",
+  "title": "公式ツール链の統合",
+  "subtitle": "ビルド・パッケージ管理・フォーマッタ・LSP が公式で一本化されているか",
+  "description": "ビルドツール・パッケージマネージャ・テストランナー・フォーマッタ・LSP などが、公式の1つのツールに統合されているかという開発体験の違い。Rust の cargo はビルド・依存管理・テスト・ドキュメント生成が一本化された理想例とされ、Go も go コマンドに統合されている。C++ はビルドシステムが乱立し、パッケージ管理は未だに標準がない。",
+  "entries": {
+    "rust": {
+      "status": "yes",
+      "note": "cargo に全てが統合された理想例。build/test/doc/依存管理/publish が1コマンド。rustfmt/clippy も公式。",
+      "code": "cargo build   # ビルド\ncargo test    # テスト\ncargo add serde  # 依存追加\n# フォーマッタ・リンターも公式"
+    },
+    "go": {
+      "status": "yes",
+      "note": "go コマンドに統合。gofmt は「公式フォーマットがある」文化を作った先駆け。",
+      "code": "go build / go test / go mod tidy\n# gofmt は公式"
+    },
+    "csharp": {
+      "status": "yes",
+      "note": "dotnet CLI に統合。NuGet も公式。",
+      "code": "// dotnet CLI"
+    },
+    "fsharp": {
+      "status": "yes",
+      "note": "dotnet CLI。",
+      "code": "// 同じ"
+    },
+    "swift": {
+      "status": "yes",
+      "note": "SwiftPM が公式。",
+      "code": "// SwiftPM"
+    },
+    "dart": {
+      "status": "yes",
+      "note": "dart/pub が公式。",
+      "code": "// dart CLI"
+    },
+    "python": {
+      "status": "partial",
+      "note": "pip や venv は公式だが、ビルド・依存管理の統一ツールはなく乱立気味 (poetry/uv/pipenv…)。近年 uv が実用標準化しつつある。",
+      "code": "# pip/poetry/uv 等が乱立"
+    },
+    "typescript": {
+      "status": "partial",
+      "note": "npm エコシステムは巨大だが、ツールはコミュニティ任せで組み合わせを自分で選ぶ必要がある。",
+      "code": "// ツール選定は自分で"
+    },
+    "nim": {
+      "status": "yes",
+      "note": "nimble が公式。",
+      "code": "# nimble"
+    },
+    "ruby": {
+      "status": "yes",
+      "note": "bundler + gem が事実上の公式。",
+      "code": "# gem/bundler"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "mix がビルド・テスト・依存を統合し品質が高い。",
+      "code": "# mix が優秀"
+    },
+    "php": {
+      "status": "yes",
+      "note": "composer が事実上の標準で完成度が高い。",
+      "code": "// composer"
+    },
+    "java": {
+      "status": "partial",
+      "note": "Maven/Gradle の二大勢力で公式統一ではない。",
+      "code": "// 二大勢力"
+    },
+    "kotlin": {
+      "status": "partial",
+      "note": "Gradle が中心だが公式一意ではない。",
+      "code": "// Gradle 中心"
+    },
+    "scala": {
+      "status": "partial",
+      "note": "sbt が強力だが独特で、公式統一感は薄い。",
+      "code": "// sbt"
+    },
+    "cpp": {
+      "status": "no",
+      "note": "ビルドシステム乱立 (CMake/Make/Bazel…) で、パッケージ管理の標準は未だにない。",
+      "code": "// 標準がない"
+    },
+    "c": {
+      "status": "no",
+      "note": "同じく。",
+      "code": "/* なし */"
+    },
+    "julia": {
+      "status": "yes",
+      "note": "Pkg が公式で再現性のある環境管理ができる。",
+      "code": "# Pkg が優秀"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "cabal/stack の二系統ある。",
+      "code": "-- 二系統"
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "opam/dune があるが習熟が必要。",
+      "code": "(* opam/dune *)"
+    },
+    "moonbit": {
+      "status": "yes",
+      "note": "moon コマンドに統合。",
+      "code": "// moon CLI"
+    },
+    "clojure": {
+      "status": "partial",
+      "note": "deps.edn/Leiningen の二系統。",
+      "code": ";; 二系統"
+    },
+    "zig": {
+      "status": "yes",
+      "note": "zig コマンドに統合 (ビルド・テスト・パッケージ)。",
+      "code": "// zig コマンドに統合"
+    },
+    "dlang": {
+      "status": "yes",
+      "note": "dub が公式。",
+      "code": "// dub"
+    },
+    "lean": {
+      "status": "yes",
+      "note": "lake が公式。",
+      "code": "-- lake"
+    },
+    "blood": {
+      "status": "partial",
+      "note": "pre-alpha でツール链は未整備と思われる。",
+      "code": "// 未整備"
+    },
+    "idris": {
+      "status": "partial",
+      "note": "pack 等はあるが小規模。",
+      "code": "-- 小規模"
+    },
+    "agda": {
+      "status": "partial",
+      "note": "小規模。",
+      "code": "-- 小規模"
+    }
+  }
+});
