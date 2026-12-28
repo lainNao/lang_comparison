@@ -3124,3 +3124,301 @@ EXPRESSIONS.push({
     }
   }
 });
+EXPRESSIONS.push({
+  "id": "memory-efficiency",
+  "title": "メモリ使用量の少なさ",
+  "subtitle": "同じ処理をさせた時にどれだけメモリを食わないか",
+  "desc": "言語機能ではなく運用コストの軸。GC 言語はヒープがライブデータより大きく育つ設計 (Go のデフォルトでは最大2倍) で、参照カウント言語はオブジェクトヘッダのオーバーヘッドがある。マイクロサービスを大量に立てる環境ではインスタンス代に直結する。",
+  "entries": {
+    "rust": {
+      "status": "yes",
+      "note": "GC なしで必要な分だけ。embedded でも通用するレベル。",
+      "code": "// ヒープは必要な分だけ"
+    },
+    "c": {
+      "status": "yes",
+      "note": "完全制御。メモリ使用量の下限。",
+      "code": "// malloc/free で完全制御"
+    },
+    "cpp": {
+      "status": "yes",
+      "note": "完全制御。RAII で確定的解放。",
+      "code": "// RAII"
+    },
+    "zig": {
+      "status": "yes",
+      "note": "完全制御。アロケータを明示的に選ぶ。",
+      "code": "// allocator を明示"
+    },
+    "nim": {
+      "status": "yes",
+      "note": "ARC/ORC (参照カウント) で確定的解放。GC ヒープが育たない。",
+      "code": "--refgc 時代と違い軽い"
+    },
+    "go": {
+      "status": "partial",
+      "note": "GC ヒープはライブデータの最大2倍まで育つ (GOGC=100)。goroutine スタックも積算される。JVM よりは軽い。",
+      "code": "// GOGC=100 がデフォルト"
+    },
+    "csharp": {
+      "status": "partial",
+      "note": "GC だが struct/Span でアロケーションを抑えられる。Native AOT ならかなり軽い。",
+      "code": "// struct で削減可能"
+    },
+    "swift": {
+      "status": "partial",
+      "note": "ARC で確定的だが、オブジェクトごとに参照カウントヘッダのコストがある。",
+      "code": "// ARC のヘッダコスト"
+    },
+    "java": {
+      "status": "partial",
+      "note": "ヒープ+メタスペース+JIT で小さいサービスでは重い。大規模では効率化できる。",
+      "code": "// -Xmx で管理"
+    },
+    "kotlin": {
+      "status": "partial",
+      "note": "JVM 同上。",
+      "code": "// JVM 準拠"
+    },
+    "scala": {
+      "status": "partial",
+      "note": "JVM 同上。immutable オブジェクト多用でやや重い。",
+      "code": "// JVM 準拠"
+    },
+    "fsharp": {
+      "status": "partial",
+      "note": ".NET 同上。",
+      "code": "// .NET 準拠"
+    },
+    "clojure": {
+      "status": "partial",
+      "note": "JVM + 永続データ構造は構造共有で効率的だが boxing で食う。",
+      "code": "// 構造共有は効率的"
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "GC だが比較的軽量。",
+      "code": "// 軽めの GC"
+    },
+    "elixir": {
+      "status": "partial",
+      "note": "プロセスごとの小さいヒープ。immutable でコピーが増える分、総量はそれなり。",
+      "code": "# プロセス単位のヒープ"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "遅延評価のサンク (未評価の式の塊) がメモリを食うスペースリークが有名。",
+      "code": "-- スペースリーク注意"
+    },
+    "julia": {
+      "status": "partial",
+      "note": "配列は効率的だが GC で全体的には食う方。",
+      "code": "# 配列は効率的"
+    },
+    "dart": {
+      "status": "partial",
+      "note": "GC。Flutter アプリとしては標準的。",
+      "code": "// 標準的な GC"
+    },
+    "php": {
+      "status": "partial",
+      "note": "リクエストごとに全破棄されるモデルなので常駐メモリは少ない。リクエスト中は結構食う。",
+      "code": "// リクエスト単位で破棄"
+    },
+    "lean": {
+      "status": "partial",
+      "note": "参照カウントベースで比較的効率的だが実績は少ない。",
+      "code": "-- RC ベース"
+    },
+    "blood": {
+      "status": "partial",
+      "note": "所有権+線形型で設計上は効率的とされるが pre-alpha で未検証。",
+      "code": "// 未検証"
+    },
+    "dlang": {
+      "status": "partial",
+      "note": "GC がデフォルト。@nogc で回避できるが標準ライブラリの利用に制約。",
+      "code": "// @nogc で回避可能"
+    },
+    "moonbit": {
+      "status": "partial",
+      "note": "wasm GC 等を利用。情報が少なく未検証。",
+      "code": "// 未検証"
+    },
+    "typescript": {
+      "status": "no",
+      "note": "V8 の GC + JIT。Node は JVM より軽いが省メモリ言語ではない。",
+      "code": "// V8 のヒープ"
+    },
+    "python": {
+      "status": "no",
+      "note": "全オブジェクトがヒープ+参照カウント。int1つでもオブジェクト。メモリ食いで有名。",
+      "code": "# 全てがオブジェクト"
+    },
+    "ruby": {
+      "status": "no",
+      "note": "Python 同様オブジェクト中心で重い。",
+      "code": "# 全てがオブジェクト"
+    },
+    "idris": {
+      "status": "no",
+      "note": "効率は設計の主眼外。",
+      "code": "-- 効率は二の次"
+    },
+    "agda": {
+      "status": "no",
+      "note": "研究言語で効率は二の次。",
+      "code": "-- 効率は二の次"
+    }
+  }
+});
+
+EXPRESSIONS.push({
+  "id": "gc-pause-latency",
+  "title": "レイテンシの予測可能性",
+  "subtitle": "GC 停止などで応答が遅れることがないか",
+  "desc": "低レイテンシが必要なサービス (金融・ゲーム・リアルタイム通信) では、平均より p99/p999 (1000回に1回の遅い応答) が問題になる。GC の完全停止 (STW) や解放の連鎖がテールレイテンシに出る。Discord が Go から Rust に移行した事例は GC 由来のスパイクが原因だった。",
+  "entries": {
+    "rust": {
+      "status": "yes",
+      "note": "GC がないので完全に予測可能。低レイテンシ領域で Rust が選ばれる本質的理由。",
+      "code": "// GC なし"
+    },
+    "c": {
+      "status": "yes",
+      "note": "GC なし。",
+      "code": "// GC なし"
+    },
+    "cpp": {
+      "status": "yes",
+      "note": "GC なし。",
+      "code": "// GC なし"
+    },
+    "zig": {
+      "status": "yes",
+      "note": "GC なし。",
+      "code": "// GC なし"
+    },
+    "elixir": {
+      "status": "yes",
+      "note": "プロセスごとに独立したヒープで GC が局所的に走るため全体停止が構造的に存在しない。Erlang が通信システムで使われてきた理由。",
+      "code": "# soft real-time の売り"
+    },
+    "go": {
+      "status": "partial",
+      "note": "STW は通常数十µs〜1ms 未満と短いが、大ヒープ+高アロケーションで p99 に出る。CPU も最大25%程度 GC に取られうる。",
+      "code": "// STW は短いがゼロではない"
+    },
+    "java": {
+      "status": "partial",
+      "note": "ZGC/Shenandoah なら大ヒープでも 1ms 未満を実現する最先端。ただしデフォルトの G1 では数ms出る。",
+      "code": "// ZGC なら sub-ms"
+    },
+    "csharp": {
+      "status": "partial",
+      "note": "世代別 GC は優秀だが STW はある。Server GC で分散可能。",
+      "code": "// 世代別 GC"
+    },
+    "kotlin": {
+      "status": "partial",
+      "note": "JVM 準拠。",
+      "code": "// JVM 準拠"
+    },
+    "scala": {
+      "status": "partial",
+      "note": "JVM 準拠。",
+      "code": "// JVM 準拠"
+    },
+    "fsharp": {
+      "status": "partial",
+      "note": ".NET 準拠。",
+      "code": "// .NET 準拠"
+    },
+    "clojure": {
+      "status": "partial",
+      "note": "JVM 準拠。",
+      "code": "// JVM 準拠"
+    },
+    "swift": {
+      "status": "partial",
+      "note": "ARC なので GC 停止はないが、参照カウントの連鎖解放 (dealloc cascade) でまれに hitch が起きうる。",
+      "code": "// dealloc cascade に注意"
+    },
+    "nim": {
+      "status": "partial",
+      "note": "ARC/ORC で確定的解放。ただし解放の連鎖は起きうる。",
+      "code": "-- 連鎖解放はありうる"
+    },
+    "lean": {
+      "status": "partial",
+      "note": "参照カウントベース。連鎖解放の可能性は同様にある。",
+      "code": "-- RC ベース"
+    },
+    "ocaml": {
+      "status": "partial",
+      "note": "minor GC は高速で major は漸進的。比較的良い部類。",
+      "code": "// 漸進的 GC"
+    },
+    "typescript": {
+      "status": "partial",
+      "note": "V8 は優秀だが STW はある。大ヒープだと数ms出うる。",
+      "code": "// V8 の GC"
+    },
+    "python": {
+      "status": "partial",
+      "note": "参照カウント+cyclic GC。GIL もあり予測性は低い。低レイテンシ用途では通常選ばれない。",
+      "code": "# 低レイテンシ用途では非推奨"
+    },
+    "ruby": {
+      "status": "partial",
+      "note": "Python 同様。",
+      "code": "# 低レイテンシ用途では非推奨"
+    },
+    "php": {
+      "status": "partial",
+      "note": "リクエストごとに全破棄されるモデルなので GC 問題はほぼ出ない。モデル上は予測可能。",
+      "code": "// リクエスト単位破棄"
+    },
+    "julia": {
+      "status": "partial",
+      "note": "GC は non-moving で並行 marking が改善されたが、数値計算以外の低レイテンシ用途の実績は少ない。",
+      "code": "# 改善中"
+    },
+    "dart": {
+      "status": "partial",
+      "note": "GC だが Flutter のフレーム描画に間に合うよう調整されている。",
+      "code": "// 並行 GC"
+    },
+    "haskell": {
+      "status": "partial",
+      "note": "デフォルトのコピー GC は大ヒープで大きい停止がありうる。concurrent GC もあるが制約あり。",
+      "code": "-- 大ヒープで停止しうる"
+    },
+    "dlang": {
+      "status": "partial",
+      "note": "GC あり。@nogc で回避できるが言語全体の設計としては GC 前提の部分が多い。",
+      "code": "// @nogc で回避可能"
+    },
+    "blood": {
+      "status": "partial",
+      "note": "所有権ベースで予測可能性を設計目標にしているとされるが pre-alpha で未検証。",
+      "code": "// 未検証"
+    },
+    "moonbit": {
+      "status": "partial",
+      "note": "情報が少なく未検証。",
+      "code": "// 未検証"
+    },
+    "idris": {
+      "status": "partial",
+      "note": "実績情報が少ない。",
+      "code": "-- 未検証"
+    },
+    "agda": {
+      "status": "no",
+      "note": "研究言語で低レイテンシ用途は想定外。",
+      "code": "-- 想定外"
+    }
+  }
+});
+
