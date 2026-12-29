@@ -84,15 +84,15 @@
         <tr><td class="lang-cell">Rust</td><td>一休レストラン</td><td>予約バックエンド</td><td>社内標準 Go ではなく意図的に Rust。CPU 効率と技術多様性が公式理由</td></tr>
         <tr><td class="lang-cell">Rust</td><td>1Password</td><td>全プラットフォーム共通コア</td><td>暗号処理コアを Rust 共通化し各 OS に展開</td></tr>
         <tr><td class="lang-cell">Rust</td><td>Meta (Mononoke)</td><td>社内モノリポジトリの VCS バックエンド</td><td>Mercurial 系ソース管理の中核を Rust で実装と公開</td></tr>
-        <tr><td class="lang-cell">Rust</td><td>npm</td><td>レジストリサービス群</td><td>CPU バウンドなサービスで Node を Rust に置き換えた公式事例 (2019)</td></tr>
+        <tr><td class="lang-cell">Rust</td><td>npm</td><td>レジストリサービス群</td><td>CPU バウンドな認可サービスを Node から Rust に置き換えた公式事例 (2016〜)</td></tr>
         <tr><td class="lang-cell">Rust</td><td>Neon</td><td>サーバレス Postgres</td><td>ストレージ基盤を Rust で実装。DB 系新興の Rust 採用例</td></tr>
         <tr><td class="lang-cell">Rust</td><td>TiKV (PingCAP)</td><td>分散 KV データベース</td><td>CNCF 卒業プロジェクト。Rust 製 DB の代表例</td></tr>
         <tr><td class="lang-cell">Rust</td><td>Materialize</td><td>ストリーミング DB</td><td>Rust 製データベース製品群の一角</td></tr>
-        <tr><td class="lang-cell">Rust</td><td>Vercel (SWC/Turbopack)</td><td>JS ビルドツール链</td><td>Next.js のトランスパイラ。webpack 代替の高速化を Rust で実現</td></tr>
+        <tr><td class="lang-cell">Rust</td><td>Vercel (SWC/Turbopack)</td><td>JS ビルドツールチェーン</td><td>Next.js のトランスパイラ。webpack 代替の高速化を Rust で実現</td></tr>
         <tr><td class="lang-cell">Rust</td><td>Astral (ruff/uv)</td><td>Python ツールチェーン</td><td>linter/パッケージ管理を Rust で10〜100倍高速化。急速に普及</td></tr>
         <tr><td class="lang-cell">Rust</td><td>Deno</td><td>JS/TS ランタイム</td><td>ランタイム本体が Rust 製。V8 バインディング層</td></tr>
         <tr><td class="lang-cell">Rust</td><td>Zed</td><td>コードエディタ</td><td>GPU 加速エディタを Rust で実装。性能を全面の売りに</td></tr>
-        <tr><td class="lang-cell">Rust</td><td>Fly.io</td><td>ホスティング基盤</td><td>Firecracker ベースの基盤と Rust ツール链</td></tr>
+        <tr><td class="lang-cell">Rust</td><td>Fly.io</td><td>ホスティング基盤</td><td>Firecracker ベースの基盤と Rust ツールチェーン</td></tr>
         <tr><td class="lang-cell">Rust</td><td>Supabase (一部)</td><td>BaaS 基盤</td><td>一部の高性能コンポーネントに Rust 採用</td></tr>
         <tr><td class="lang-cell">TypeScript</td><td>Microsoft (VS Code)</td><td>エディタ本体</td><td>TS 最大規模のドッグフーディング。VS Code 自体が TS 製</td></tr>
         <tr><td class="lang-cell">TypeScript</td><td>Slack</td><td>デスクトップ/Web クライアント</td><td>大規模 JS→TS 移行の代表企業。大人数開発の型安全が目的</td></tr>
@@ -145,7 +145,7 @@
         <tr><td class="lang-cell">Ruby</td><td>Stripe</td><td>決済基盤の大部分</td><td>1500万行超の Ruby。Sorbet 型チェッカを自社開発して補強</td></tr>
         <tr><td class="lang-cell">Ruby</td><td>Basecamp (37signals)</td><td>SaaS 本体</td><td>Rails 作者の会社。Rails 生態系そのものの母港</td></tr>
         <tr><td class="lang-cell">Ruby</td><td>Airbnb (初期〜)</td><td>予約プラットフォーム</td><td>Rails で構築し、後にサービス分割で他言語も併用</td></tr>
-        <tr><td class="lang-cell">Ruby</td><td>DoorDash</td><td>配送基盤の初期</td><td>Rails モノリスで立ち上げ、後に Kotlin サービスへ分割 (移植タブ参照)</td></tr>
+        <tr><td class="lang-cell">Python</td><td>DoorDash</td><td>配送基盤の初期</td><td>Django モノリスで立ち上げ、後に Kotlin サービスへ分割 (移植タブ参照)</td></tr>
         <tr><td class="lang-cell">Ruby</td><td>Hulu</td><td>動画配信 (初期)</td><td>Rails で構築された公開事例</td></tr>
         <tr><td class="lang-cell">Ruby</td><td>Zendesk</td><td>カスタマーサポート SaaS</td><td>Rails の大規模採用例</td></tr>
         <tr><td class="lang-cell">Ruby</td><td>Cookpad</td><td>レシピサービス</td><td>日本の Rails 大規模運用の代表例</td></tr>
@@ -230,7 +230,7 @@
         <tr><td class="lang-cell">C++</td><td>MongoDB/MySQL 等</td><td>データベース</td><td>DB エンジンの標準的な実装言語</td></tr>
         <tr><td class="lang-cell">Nim</td><td>Status (Nimbus)</td><td>Ethereum クライアント</td><td>リソース制約環境向けのクライアントを Nim で実装</td></tr>
         <tr><td class="lang-cell">Nim</td><td>(その他)</td><td>-</td><td>実務の大規模公開事例はほぼないのが現状</td></tr>
-        <tr><td class="lang-cell">D</td><td>Sociomantic (消滅)</td><td>広告配信</td><td>大規模採用していたが会社ごと消滅 (2017)。技術は優れるが普及せず</td></tr>
+        <tr><td class="lang-cell">D</td><td>Sociomantic (消滅)</td><td>広告配信</td><td>大規模採用していたが会社ごと消滅 (2020頃)。技術は優れるが普及せず</td></tr>
         <tr><td class="lang-cell">D</td><td>eBay (一部ツール)</td><td>社内ツール</td><td>一部で採用が報告された例。規模は小さい</td></tr>
         <tr><td class="lang-cell">MoonBit</td><td>(なし)</td><td>-</td><td>2023年生まれの新言語。実務採用の公開事例はほぼない</td></tr>
         <tr><td class="lang-cell">Blood</td><td>(なし)</td><td>-</td><td>pre-alpha (2026)。本番採用事例は存在しない</td></tr>
@@ -270,12 +270,12 @@
       <tbody>
         <tr data-tag="perf"><td class="direction-cell">Go → Rust</td><td>Discord</td><td>2020</td><td><span class="tag perf">性能/スケール</span> 巨大インメモリキャッシュの GC スキャンで数分ごとにレイテンシスパイク</td><td>スパイク解消。「Go 実装は正しかったが性能の天井」の典型例</td></tr>
         <tr data-tag="perf"><td class="direction-cell">Go → Rust</td><td>Deno</td><td>2018頃</td><td><span class="tag perf">性能/スケール</span> V8 の GC と Go の GC が二重に存在する設計を問題視</td><td>作者 Ryan Dahl 自ら Rust に切り替え</td></tr>
-        <tr data-tag="perf"><td class="direction-cell">Go → Rust</td><td>Grab</td><td>2021頃</td><td><span class="tag perf">性能/スケール</span> 高 QPS カウンターサービスのインフラコスト</td><td>コスト 70% 削減。移行対象の選び方も公開</td></tr>
+        <tr data-tag="perf"><td class="direction-cell">Go → Rust</td><td>Grab</td><td>2024〜25</td><td><span class="tag perf">性能/スケール</span> 高 QPS カウンターサービスのインフラコスト</td><td>コスト 70% 削減。移行対象の選び方も公開</td></tr>
         <tr data-tag="perf"><td class="direction-cell">Go → Rust</td><td>InfluxDB</td><td>2023頃</td><td><span class="tag perf">性能/スケール</span> マイクロサービスの複雑さとリソース効率</td><td>中核 API を Rust モノリスへ段階移行</td></tr>
         <tr data-tag="perf"><td class="direction-cell">Java/Node → Rust</td><td>PayPay</td><td>2023〜</td><td><span class="tag perf">性能/スケール</span> 数百ポッド規模の CPU/メモリコスト。JVM チューニングの運用負荷</td><td>API ゲートウェイから PoC 開始。日本の大規模 Rust 移行事例</td></tr>
         <tr data-tag="perf"><td class="direction-cell">TypeScript → Rust</td><td>Figma</td><td>2018</td><td><span class="tag perf">性能/スケール</span> multiplayer サーバが単一スレッド + GC スパイクで限界</td><td>Rust 書き直しで大幅改善</td></tr>
-        <tr data-tag="perf"><td class="direction-cell">Node.js → Rust</td><td>npm</td><td>2019</td><td><span class="tag perf">性能/スケール</span> CPU バウンドな認証系サービスで Node の性能が限界</td><td>「Rust か C++ か」で安全性から Rust を選択と公式公開</td></tr>
-        <tr data-tag="perf"><td class="direction-cell">TypeScript → Rust</td><td>Rome (現 Biome)</td><td>2022</td><td><span class="tag perf">性能/スケール</span> JS 製ツールでは大規模コードベースで遅すぎた</td><td>linter/formatter を Rust で全面書き直し。ツール链の Rust 化潮流の例</td></tr>
+        <tr data-tag="perf"><td class="direction-cell">Node.js → Rust</td><td>npm</td><td>2016頃〜</td><td><span class="tag perf">性能/スケール</span> CPU バウンドな認証系サービスで Node の性能が限界</td><td>「Rust か C++ か」で安全性から Rust を選択と公式公開</td></tr>
+        <tr data-tag="perf"><td class="direction-cell">TypeScript → Rust</td><td>Rome (現 Biome)</td><td>2022</td><td><span class="tag perf">性能/スケール</span> JS 製ツールでは大規模コードベースで遅すぎた</td><td>linter/formatter を Rust で全面書き直し。ツールチェーンの Rust 化潮流の例</td></tr>
         <tr data-tag="perf"><td class="direction-cell">JS ツール → Rust</td><td>SWC / Turbopack (Vercel)</td><td>2021〜</td><td><span class="tag perf">性能/スケール</span> webpack/babel の速度限界</td><td>Next.js 生態系のビルド基盤を Rust で再実装し数十倍高速化</td></tr>
         <tr data-tag="perf"><td class="direction-cell">JS ツール → Go</td><td>esbuild</td><td>2020</td><td><span class="tag perf">性能/スケール</span> webpack 系の速度限界</td><td>Go 製バンドラで10〜100倍速。言語速度自体が製品価値の例</td></tr>
         <tr data-tag="perf"><td class="direction-cell">Python ツール → Rust</td><td>ruff / uv (Astral)</td><td>2023〜</td><td><span class="tag perf">性能/スケール</span> flake8/pip 系の速度限界</td><td>Python 生態系のツールが Rust に置き換わる潮流の代表</td></tr>
@@ -289,7 +289,7 @@
         <tr data-tag="safety"><td class="direction-cell">PHP → Scala</td><td>Chatwork</td><td>2014〜</td><td><span class="tag safety">安全性/型</span> 独自フレームの保守限界。静的言語での大規模開発を目指す</td><td>Scala 経験者ゼロから宣言採用で専門家獲得。段階移行が継続中</td></tr>
         <tr data-tag="eco"><td class="direction-cell">多言語乱立 → JVM 統合</td><td>SoundCloud</td><td>2012頃</td><td><span class="tag eco">生態系/組織</span> 「好きな言語で書け」ルールが保守不能に (Perl〜Julia まで乱立)</td><td>JVM 言語 (Scala/Clojure) に標準化。bus factor の教訓的事例</td></tr>
         <tr data-tag="perf"><td class="direction-cell">Ruby → Elixir</td><td>Bleacher Report</td><td>2015頃</td><td><span class="tag perf">性能/スケール</span> 高トラフィックに対するサーバコストとスケール</td><td>サーバ台数を大幅削減と報告。Ruby 系から Elixir への代表例</td></tr>
-        <tr data-tag="eco"><td class="direction-cell">Ruby (Rails) → Kotlin</td><td>DoorDash</td><td>2020</td><td><span class="tag eco">生態系/組織</span> モノリスの大規模化による開発速度低下</td><td>段階的に Kotlin マイクロサービスへ分割。公式に詳細を公開</td></tr>
+        <tr data-tag="eco"><td class="direction-cell">Python (Django) → Kotlin</td><td>DoorDash</td><td>2020</td><td><span class="tag eco">生態系/組織</span> モノリスの大規模化による開発速度低下</td><td>段階的に Kotlin マイクロサービスへ分割。公式に詳細を公開</td></tr>
         <tr data-tag="eco"><td class="direction-cell">Kotlin → TypeScript</td><td>Ubie</td><td>2023〜</td><td><span class="tag eco">生態系/組織</span> TS 経験者の採用市場・フロントとの言語統一・JVM 運用知見の不足</td><td>「Go と Node.js の会社になる」と公式宣言。導入者本人が経緯を公開</td></tr>
         <tr data-tag="speed"><td class="direction-cell">Java/JSP → Node.js</td><td>PayPal</td><td>2013</td><td><span class="tag speed">開発速度</span> フロント/バックエンドの人材分断を解消し開発速度を上げる</td><td>Node.js エンタープライズ採用の先駆的事例</td></tr>
         <tr data-tag="speed"><td class="direction-cell">Java → Node.js</td><td>Walmart</td><td>2013頃</td><td><span class="tag speed">開発速度</span> モバイル向け API 層の開発速度と性能</td><td>Black Friday 級のトラフィックを Node で捌いた初期の著名事例</td></tr>
@@ -319,9 +319,9 @@
       </ul>
     </div>
     <div class="note-box">
-      <p><strong>ツール链の Rust/Go 化という新しい流れ</strong></p>
+      <p><strong>ツールチェーンの Rust/Go 化という新しい流れ</strong></p>
       <ul>
-        <li>サービス本体だけでなく、ビルドツール・linter などのツール链が JS/Python 製から Rust/Go 製に置き換わる流れが加速している (SWC/Turbopack/esbuild/ruff/uv)</li>
+        <li>サービス本体だけでなく、ビルドツール・linter などのツールチェーンが JS/Python 製から Rust/Go 製に置き換わる流れが加速している (SWC/Turbopack/esbuild/ruff/uv)</li>
         <li>「100倍速い」が製品価値になる領域では、言語の実行速度がそのまま採用理由になる</li>
       </ul>
     </div>
