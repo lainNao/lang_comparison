@@ -723,3 +723,60 @@ td.expr-cell {
 }
 
 .case-table .tag { margin-bottom: 0.2rem; }
+
+/* ---- 事例テーブルのフィルタ・ソート ---- */
+.case-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.75rem 0 0;
+}
+
+.case-search {
+  flex: 1 1 240px;
+  max-width: 420px;
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.case-lang-filter,
+.case-tag-filter {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.case-count {
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin-left: auto;
+}
+
+.case-table th[data-col] {
+  cursor: pointer;
+  user-select: none;
+}
+
+.case-table th[data-col]:hover {
+  color: var(--accent);
+}
+
+.case-table th[data-col]::after {
+  content: "";
+  font-size: 0.7rem;
+  margin-left: 0.3rem;
+  color: var(--muted);
+}
+
+.case-table th.sort-asc::after { content: "▲"; color: var(--accent); }
+.case-table th.sort-desc::after { content: "▼"; color: var(--accent); }

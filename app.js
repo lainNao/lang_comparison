@@ -770,3 +770,71 @@ window.addEventListener("hashchange", expandFromHash);
   fromHash();
   window.addEventListener("hashchange", fromHash);
 })();
+
+// ---- 事例テーブルのソート・フィルタ ----
+(function initCaseTables() {
+  // ソート: th[data-col] クリックで asc→desc→解除
+  document.querySelectorAll(".case-table[data-sortable] th[data-col]").forEach((th) => {
+    th.addEventListener("click", () => {
+      const table = th.closest("table");
+      const col = Number(th.dataset.col);
+      const tbody = table.tBodies[0];
+      const prev = th.dataset.sortDir || "";
+      const dir = prev === "asc" ? "desc" : prev === "desc" ? "" : "asc";
+      table.querySelectorAll("th[data-col]").forEach((o) => {
+        delete o.dataset.sortDir;
+        o.classList.remove("sort-asc", "sort-desc");
+      });
+      const rows = [...tbody.rows];
+      // ソート解除時は元の順序 (DOM の現順を維持するため data-idx で復元)
+      rows.forEach((r, i) => { if (!r.dataset.idx) r.dataset.idx = i; });
+      if (dir) {
+        th.dataset.sortDir = dir;
+        th.classList.add(dir === "asc" ? "sort-asc" : "sort-desc");
+        rows.sort((a, b) => {
+          const av = a.cells[col].textContent.trim();
+          const bv = b.cells[col].textContent.trim();
+          const cmp = av.localeCompare(bv, "ja");
+          return dir === "asc" ? cmp : -cmp;
+        });
+      } else {
+        rows.sort((a, b) => Number(a.dataset.idx) - Number(b.dataset.idx));
+      }
+      rows.forEach((r) => tbody.appendChild(r));
+    });
+  });
+
+  // フィルタ: テキスト検索 + 言語/理由セレクト
+  function applyFilters(targetId) {
+    const table = document.getElementById(targetId);
+    if (!table) return;
+    const search = document.querySelector(`.case-search[data-target="${targetId}"]`);
+    const langSel = document.querySelector(`.case-lang-filter[data-target="${targetId}"]`);
+    const tagSel = document.querySelector(`.case-tag-filter[data-target="${targetId}"]`);
+    const q = (search ? search.value : "").trim().toLowerCase();
+    const lang = langSel ? langSel.value : "";
+    const tag = tagSel ? tagSel.value : "";
+    let visible = 0;
+    for (const row of table.tBodies[0].rows) {
+      let show = true;
+      if (q) show = row.textContent.toLowerCase().includes(q);
+      if (show && lang) show = row.cells[0].textContent.trim() === lang;
+      if (show && tag) show = row.dataset.tag === tag;
+      row.hidden = !show;
+      if (show) visible++;
+    }
+    const counter = document.querySelector(`.case-count[data-for="${targetId}"]`);
+    if (counter) {
+      const total = table.tBodies[0].rows.length;
+      counter.textContent = visible === total ? `${total} 件` : `${visible} / ${total} 件`;
+    }
+  }
+
+  ["selection-table", "migration-table"].forEach((id) => {
+    document.querySelectorAll(`.case-search[data-target="${id}"]`).forEach((el) =>
+      el.addEventListener("input", () => applyFilters(id)));
+    document.querySelectorAll(`.case-lang-filter[data-target="${id}"], .case-tag-filter[data-target="${id}"]`).forEach((el) =>
+      el.addEventListener("change", () => applyFilters(id)));
+    applyFilters(id);
+  });
+})();

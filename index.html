@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="styles.css?v=22" />
+  <link rel="stylesheet" href="styles.css?v=23" />
 </head>
 <body>
   <header class="site-header">
@@ -36,71 +36,207 @@
     </section>
 
     <section id="tab-selection" role="tabpanel" class="prose-tab" hidden>
-    <p class="hint" style="margin-top:0">※ 言語は「機能の良し悪し」ではなく、生態系・運用・採用の事情で選ばれるのが実態です。公開情報で確認できる実際の採用事例です。</p>
+    <p class="hint" style="margin-top:0">※ 言語は「機能の良し悪し」ではなく、生態系・運用・採用の事情で選ばれるのが実態です。公開情報で確認できる採用事例を列挙しています。列ヘッダクリックでソートできます。</p>
+    <div class="case-filter">
+      <input type="search" class="case-search" data-target="selection-table" placeholder="キーワードで絞り込み (例: 銀行, GC, 移行…)" aria-label="事例の絞り込み">
+      <select class="case-lang-filter" data-target="selection-table" aria-label="言語で絞り込み">
+        <option value="">すべての言語</option>
+        <option value="Go">Go</option><option value="Rust">Rust</option><option value="TypeScript">TypeScript</option><option value="Python">Python</option><option value="Kotlin">Kotlin</option><option value="Scala">Scala</option><option value="Ruby">Ruby</option><option value="Java">Java</option><option value="C#">C#</option><option value="PHP">PHP</option><option value="Elixir">Elixir</option><option value="Haskell">Haskell</option><option value="F#">F#</option><option value="OCaml">OCaml</option><option value="Clojure">Clojure</option><option value="Julia">Julia</option><option value="Dart">Dart</option><option value="Swift">Swift</option><option value="Zig">Zig</option><option value="C">C</option><option value="C++">C++</option><option value="Nim">Nim</option><option value="D">D</option><option value="MoonBit">MoonBit</option><option value="Blood">Blood</option><option value="Lean">Lean</option><option value="Idris">Idris</option><option value="Agda">Agda</option>
+      </select>
+      <span class="case-count" data-for="selection-table"></span>
+    </div>
     <div class="case-table-wrap">
-    <table class="case-table">
-      <thead><tr><th>言語</th><th>企業・製品</th><th>用途・領域</th><th>選定理由</th></tr></thead>
+    <table class="case-table" id="selection-table" data-sortable>
+      <thead><tr><th data-col="0">言語</th><th data-col="1">企業・製品</th><th data-col="2">用途・領域</th><th data-col="3">選定理由</th></tr></thead>
       <tbody>
-        <tr><td class="lang-cell">Go</td><td>Docker / Kubernetes / Prometheus / Terraform</td><td>クラウドインフラ</td><td>CNCF の中核がほぼ Go。単一バイナリでの配布・高速コンパイル・goroutine がインフラツールに適合</td></tr>
-        <tr><td class="lang-cell">Go</td><td>Monzo (英銀行)</td><td>銀行バックエンド約1600マイクロサービス</td><td>言語がシンプルで静的型。採用したエンジニアのオンボーディングが速く、Go 1 後方互換性でバージョンアップの恩恵 (GC 改善等) を無料で受けられると公式に説明</td></tr>
-        <tr><td class="lang-cell">Go</td><td>メルカリ</td><td>API マイクロサービス群</td><td>PHP モノリスからの移行先として選定。「マイクロサービス化を1つの言語に寄せて効率化」という方針を公式ブログで説明</td></tr>
-        <tr><td class="lang-cell">Go</td><td>サイバーエージェント (ABEMA広告)</td><td>高負荷な広告配信システム</td><td>日本最大級の同時接続を捌く配信基盤。数万RPS 級のトラフィック要件</td></tr>
-        <tr><td class="lang-cell">Go</td><td>Khan Academy</td><td>バックエンド全面 (50万行超)</td><td>Python 2 サポート終了を機に全面的に書き直し。静的型で大規模でも保守可能・パフォーマンス向上が理由</td></tr>
-        <tr><td class="lang-cell">Go</td><td>Twitch</td><td>Rails モノリス → Go マイクロサービス化</td><td>「Wexit」プロジェクト (2015〜)。組織拡大で Ruby の柔軟さが逆に欠点になり、統制の取れた言語へ</td></tr>
-        <tr><td class="lang-cell">Go</td><td>SoundCloud</td><td>インフラ・ツール群</td><td>「Go はデフォルトで安全に並行処理が書ける」と公式ブログで評価。Rails 主体の中でインフラ用途に採用</td></tr>
-        <tr><td class="lang-cell">Go</td><td>Ubie</td><td>認証等の共通基盤</td><td>性能面で有利なため基盤系は Go、アプリは Node.js という使い分けを技術戦略として明文化</td></tr>
-        <tr><td class="lang-cell">TypeScript</td><td>Microsoft (VS Code)</td><td>エディタ本体</td><td>TS 最大規模のドッグフーディング。VS Code 自体が TypeScript 製</td></tr>
-        <tr><td class="lang-cell">TypeScript</td><td>PayPal</td><td>Web アプリ全般</td><td>Java/JSP から Node.js へ移行 (2013)。フロントとバックエンドの分断を解消し「UI エンジニアが全層書ける」開発速度が決め手</td></tr>
-        <tr><td class="lang-cell">TypeScript</td><td>Ubie</td><td>アプリケーションサーバ</td><td>Kotlin から移行。理由は (1) TS 経験者が多く採用に有利 (2) フロントと言語統一 (3) JVM 運用の知見が社内に不足していた、と公式に説明</td></tr>
-        <tr><td class="lang-cell">TypeScript</td><td>サイボウズ (kintone)</td><td>フロントエンド全面</td><td>Closure Tools 製50万行超を React+TS へ段階移行。「採用していないチームは存在しない」必須技術の位置づけ</td></tr>
-        <tr><td class="lang-cell">TypeScript</td><td>Cloudflare Workers / Vercel Edge</td><td>サーバレス・エッジ基盤</td><td>プラットフォームのファーストクラス言語。Go はこの領域に乗れず、サーバレス化で TS の地盤が拡大中</td></tr>
-        <tr><td class="lang-cell">TypeScript</td><td>Slack / Airbnb / Asana</td><td>大規模フロントエンド</td><td>JS→TS 移行の代表企業群。大人数での型安全な開発が目的</td></tr>
-        <tr><td class="lang-cell">Rust</td><td>AWS (Firecracker)</td><td>Lambda/Fargate の土台となるマイクロVM</td><td>メモリ安全かつ GC なしの予測可能な性能。AWS の中核インフラ</td></tr>
-        <tr><td class="lang-cell">Rust</td><td>Google (Android)</td><td>OS のネイティブコード</td><td>新規コードを Rust に寄せ、メモリ安全由来の脆弱性割合が大幅低下と公式報告</td></tr>
-        <tr><td class="lang-cell">Rust</td><td>Cloudflare (Pingora)</td><td>自社プロキシ基盤</td><td>NGINX (C) を置き換え。世界トップクラスのトラフィックで運用後 OSS 化</td></tr>
-        <tr><td class="lang-cell">Rust</td><td>Figma</td><td>multiplayer サーバ</td><td>TypeScript 版が単一スレッドと GC スパイクで限界に達し Rust で書き直し (2018)。公式ブログの著名事例</td></tr>
-        <tr><td class="lang-cell">Rust</td><td>PayPay</td><td>API ゲートウェイ等</td><td>6700万ユーザー。Java/Node から段階移行中。理由は性能・JVM チューニングの運用負荷解消・型安全性と公式説明</td></tr>
-        <tr><td class="lang-cell">Rust</td><td>一休レストラン</td><td>予約システムのバックエンド</td><td>社内標準の Go ではなく Rust を意図的に選択。CPU 効率・メモリ/型安全に加え「技術ポートフォリオの多様性」が理由と公式ブログ</td></tr>
-        <tr><td class="lang-cell">Rust</td><td>1Password</td><td>全プラットフォーム共通コア</td><td>暗号処理等のコアを Rust で共通化し各 OS に展開</td></tr>
-        <tr><td class="lang-cell">Rust</td><td>Astral (ruff / uv)</td><td>Python ツールチェーン</td><td>Python 生態系の linter/パッケージマネージャを Rust で書き10〜100倍高速化。急速に普及</td></tr>
-        <tr><td class="lang-cell">Kotlin</td><td>Google (Android)</td><td>モバイル開発の公式言語</td><td>2017年に公式言語化、2019年 Kotlin-first。プラットフォーム所有者の推薦が決定打</td></tr>
-        <tr><td class="lang-cell">Kotlin</td><td>LINE</td><td>サーバサイド</td><td>マイクロサービスフレームワーク Armeria の主開発元。JVM 基盤の大規模運用</td></tr>
-        <tr><td class="lang-cell">Kotlin</td><td>Ubie (創業期)</td><td>サーバサイド</td><td>「開発速度が出る」「尖ったエンジニアの採用に刺さる」が理由だったと導入者本人が公開。後に組織フェーズ変化で Go/Node に転換 (移植事例タブ参照)</td></tr>
+        <tr><td class="lang-cell">Go</td><td>Docker</td><td>コンテナランタイム</td><td>Go の最初期かつ最大の成功事例。単一バイナリ配布がコンテナツールに適合</td></tr>
+        <tr><td class="lang-cell">Go</td><td>Kubernetes</td><td>コンテナオーケストレーション</td><td>クラウドインフラの中核。Go が「クラウドの言語」になるきっかけを作った</td></tr>
+        <tr><td class="lang-cell">Go</td><td>HashiCorp (Terraform/Vault/Consul)</td><td>インフラツール群</td><td>クロスコンパイルで多OS配布が容易。CLI ツールの配布に最適</td></tr>
+        <tr><td class="lang-cell">Go</td><td>Prometheus</td><td>監視システム</td><td>CNCF プロジェクト。高並行なメトリクス収集に goroutine が適合</td></tr>
+        <tr><td class="lang-cell">Go</td><td>etcd</td><td>分散 KVS</td><td>Kubernetes のバックエンド。Go の Raft 生態系の中核</td></tr>
+        <tr><td class="lang-cell">Go</td><td>Cloudflare</td><td>インフラツール群</td><td>多数の内部サービスと公開ツール (cfssl 等) を Go で運用</td></tr>
+        <tr><td class="lang-cell">Go</td><td>Uber</td><td>高 QPS マイクロサービス</td><td>社内最高 QPS のジオフェンスサービス等を Python から移行 (2016頃公開)</td></tr>
+        <tr><td class="lang-cell">Go</td><td>Twitch</td><td>動画配信バックエンド</td><td>Rails モノリスから「Wexit」プロジェクトで全面移行</td></tr>
+        <tr><td class="lang-cell">Go</td><td>Monzo (英銀行)</td><td>銀行バックエンド約1600マイクロサービス</td><td>言語がシンプルで採用したエンジニアのオンボーディングが速い。Go 1 後方互換性で GC 改善を無料で享受と公式説明</td></tr>
+        <tr><td class="lang-cell">Go</td><td>Khan Academy</td><td>バックエンド全面 (50万行超)</td><td>Python 2 終了を機に Go+GraphQL で全面書き直し。静的型で大規模でも保守可能</td></tr>
+        <tr><td class="lang-cell">Go</td><td>Dropbox</td><td>性能が要るサービス群</td><td>Python から性能要因で段階移行した公開事例</td></tr>
+        <tr><td class="lang-cell">Go</td><td>SoundCloud</td><td>インフラ・ツール群</td><td>「Go はデフォルトで安全に並行処理が書ける」と公式評価</td></tr>
+        <tr><td class="lang-cell">Go</td><td>GitLab (Gitaly)</td><td>Git アクセス層</td><td>Ruby では性能が出ない Git 操作の中核を Go で実装</td></tr>
+        <tr><td class="lang-cell">Go</td><td>CockroachDB</td><td>分散 SQL データベース</td><td>Go で書かれた代表的な大規模 DB 製品</td></tr>
+        <tr><td class="lang-cell">Go</td><td>InfluxDB (旧版)</td><td>時系列 DB</td><td>初期は全て Go。後に Rust へ再実装 (移植タブ参照)</td></tr>
+        <tr><td class="lang-cell">Go</td><td>Tailscale</td><td>VPN 製品</td><td>Go を全面的に推す企業として有名。クロスプラットフォーム CLI/デーモンに適合</td></tr>
+        <tr><td class="lang-cell">Go</td><td>メルカリ</td><td>API マイクロサービス群</td><td>PHP モノリスからの移行先。「1言語に寄せて効率化」方針を公式公開</td></tr>
+        <tr><td class="lang-cell">Go</td><td>サイバーエージェント (ABEMA広告)</td><td>高負荷広告配信</td><td>日本最大級の同時接続を捌く配信基盤。数万RPS 要件</td></tr>
+        <tr><td class="lang-cell">Go</td><td>Ubie</td><td>認証等の共通基盤</td><td>性能面で有利なため基盤系は Go、アプリは Node.js と使い分けを明文化</td></tr>
+        <tr><td class="lang-cell">Go</td><td>freee</td><td>会計 SaaS の一部サービス</td><td>Rails 主体の中で性能が要る部分に採用</td></tr>
+        <tr><td class="lang-cell">Go</td><td>はてな (Mackerel)</td><td>サーバ監視エージェント</td><td>全サーバに配るエージェントソフト。単一バイナリ・低フットプリントが決め手</td></tr>
+        <tr><td class="lang-cell">Go</td><td>一休</td><td>宿泊予約等のバックエンド標準</td><td>社内の標準スタックとして採用 (レストラン部門は Rust を選択)</td></tr>
+        <tr><td class="lang-cell">Go</td><td>Wantedly</td><td>バックエンドサービス</td><td>採用サービスのバックエンドで公開されている Go 採用例</td></tr>
+        <tr><td class="lang-cell">Go</td><td>esbuild</td><td>JS バンドラ</td><td>Go 製で webpack の10〜100倍速。速さ自体が売りのツール</td></tr>
+        <tr><td class="lang-cell">Rust</td><td>AWS (Firecracker)</td><td>Lambda/Fargate の土台マイクロVM</td><td>メモリ安全かつ GC なし。AWS の中核インフラ</td></tr>
+        <tr><td class="lang-cell">Rust</td><td>Google (Android)</td><td>OS ネイティブコード</td><td>メモリ安全由来の脆弱性割合が大幅低下と公式報告</td></tr>
+        <tr><td class="lang-cell">Rust</td><td>Microsoft (Windows)</td><td>カーネル・Win32 基盤の一部</td><td>メモリ安全のためカーネルの一部を Rust 化と公表</td></tr>
+        <tr><td class="lang-cell">Rust</td><td>Linux カーネル</td><td>ドライバ等</td><td>Rust for Linux が正式マージ。カーネル内 2 番目の言語</td></tr>
+        <tr><td class="lang-cell">Rust</td><td>Cloudflare (Pingora)</td><td>プロキシ基盤</td><td>NGINX 置き換え。世界最大級のトラフィックで運用</td></tr>
+        <tr><td class="lang-cell">Rust</td><td>Figma</td><td>multiplayer サーバ</td><td>TS 版の GC スパイクと単一スレッド限界を解消 (2018)</td></tr>
+        <tr><td class="lang-cell">Rust</td><td>Discord</td><td>read states 等のサービス</td><td>Go の GC スパイクを解消した著名移行事例 (2020)</td></tr>
+        <tr><td class="lang-cell">Rust</td><td>PayPay</td><td>API ゲートウェイ等</td><td>6700万ユーザー。性能・JVM 運用負荷解消・型安全性が公式理由</td></tr>
+        <tr><td class="lang-cell">Rust</td><td>一休レストラン</td><td>予約バックエンド</td><td>社内標準 Go ではなく意図的に Rust。CPU 効率と技術多様性が公式理由</td></tr>
+        <tr><td class="lang-cell">Rust</td><td>1Password</td><td>全プラットフォーム共通コア</td><td>暗号処理コアを Rust 共通化し各 OS に展開</td></tr>
+        <tr><td class="lang-cell">Rust</td><td>Meta (Mononoke)</td><td>社内モノリポジトリの VCS バックエンド</td><td>Mercurial 系ソース管理の中核を Rust で実装と公開</td></tr>
+        <tr><td class="lang-cell">Rust</td><td>npm</td><td>レジストリサービス群</td><td>CPU バウンドなサービスで Node を Rust に置き換えた公式事例 (2019)</td></tr>
+        <tr><td class="lang-cell">Rust</td><td>Neon</td><td>サーバレス Postgres</td><td>ストレージ基盤を Rust で実装。DB 系新興の Rust 採用例</td></tr>
+        <tr><td class="lang-cell">Rust</td><td>TiKV (PingCAP)</td><td>分散 KV データベース</td><td>CNCF 卒業プロジェクト。Rust 製 DB の代表例</td></tr>
+        <tr><td class="lang-cell">Rust</td><td>Materialize</td><td>ストリーミング DB</td><td>Rust 製データベース製品群の一角</td></tr>
+        <tr><td class="lang-cell">Rust</td><td>Vercel (SWC/Turbopack)</td><td>JS ビルドツール链</td><td>Next.js のトランスパイラ。webpack 代替の高速化を Rust で実現</td></tr>
+        <tr><td class="lang-cell">Rust</td><td>Astral (ruff/uv)</td><td>Python ツールチェーン</td><td>linter/パッケージ管理を Rust で10〜100倍高速化。急速に普及</td></tr>
+        <tr><td class="lang-cell">Rust</td><td>Deno</td><td>JS/TS ランタイム</td><td>ランタイム本体が Rust 製。V8 バインディング層</td></tr>
+        <tr><td class="lang-cell">Rust</td><td>Zed</td><td>コードエディタ</td><td>GPU 加速エディタを Rust で実装。性能を全面の売りに</td></tr>
+        <tr><td class="lang-cell">Rust</td><td>Fly.io</td><td>ホスティング基盤</td><td>Firecracker ベースの基盤と Rust ツール链</td></tr>
+        <tr><td class="lang-cell">Rust</td><td>Supabase (一部)</td><td>BaaS 基盤</td><td>一部の高性能コンポーネントに Rust 採用</td></tr>
+        <tr><td class="lang-cell">TypeScript</td><td>Microsoft (VS Code)</td><td>エディタ本体</td><td>TS 最大規模のドッグフーディング。VS Code 自体が TS 製</td></tr>
+        <tr><td class="lang-cell">TypeScript</td><td>Slack</td><td>デスクトップ/Web クライアント</td><td>大規模 JS→TS 移行の代表企業。大人数開発の型安全が目的</td></tr>
+        <tr><td class="lang-cell">TypeScript</td><td>Airbnb</td><td>フロントエンド全般</td><td>大規模 TS 移行の公式レポートを公開している代表例</td></tr>
+        <tr><td class="lang-cell">TypeScript</td><td>PayPal</td><td>Web アプリ全般</td><td>Java/JSP から Node.js へ移行した先駆け (2013)。UI エンジニアが全層書けることが決め手</td></tr>
+        <tr><td class="lang-cell">TypeScript</td><td>Ubie</td><td>アプリケーションサーバ</td><td>Kotlin から移行。TS 経験者の採用市場・フロント統一・JVM 運用知見不足が公式理由</td></tr>
+        <tr><td class="lang-cell">TypeScript</td><td>サイボウズ (kintone)</td><td>フロントエンド全面</td><td>Closure Tools 製50万行超を React+TS へ段階移行。社内で実質必須技術</td></tr>
+        <tr><td class="lang-cell">TypeScript</td><td>Cloudflare Workers</td><td>エッジ・サーバレス基盤</td><td>プラットフォームのファーストクラス言語</td></tr>
+        <tr><td class="lang-cell">TypeScript</td><td>Vercel (Next.js 生態系)</td><td>フルスタック Web</td><td>フロントとサーバを1言語で揃えるスタイルの中心</td></tr>
+        <tr><td class="lang-cell">TypeScript</td><td>Notion</td><td>プロダクティビティアプリ</td><td>フロント・サーバともに TS 主体と公開</td></tr>
+        <tr><td class="lang-cell">TypeScript</td><td>Figma</td><td>Web クライアント</td><td>TS で書かれ、重い演算部は wasm、リアルタイムサーバは Rust という分担</td></tr>
+        <tr><td class="lang-cell">TypeScript</td><td>Stripe</td><td>ダッシュボード</td><td>大規模フロントエンドで TS 採用</td></tr>
+        <tr><td class="lang-cell">TypeScript</td><td>GitHub</td><td>Web フロントエンド</td><td>Rails+TS の構成。大規模モノリスの UI 層</td></tr>
+        <tr><td class="lang-cell">TypeScript</td><td>Shopify</td><td>ストアフロント/管理画面</td><td>React+TS。世界最大級の EC 基盤</td></tr>
+        <tr><td class="lang-cell">TypeScript</td><td>LINEヤフー</td><td>Web フロントエンド</td><td>日本の大規模サービスでの標準的採用</td></tr>
+        <tr><td class="lang-cell">TypeScript</td><td>LayerX</td><td>SaaS バックエンド/フロント</td><td>フルスタック TS 採用を公開している日本の SaaS</td></tr>
+        <tr><td class="lang-cell">TypeScript</td><td>Hono 生態系</td><td>エッジ向け API サーバ</td><td>日本発フレームワーク。Cloudflare Workers 上での TS サーバの標準的存在</td></tr>
+        <tr><td class="lang-cell">Python</td><td>OpenAI / Anthropic</td><td>AI モデル開発全般</td><td>PyTorch 生態系の重力。AI 業界の事実上唯一の選択肢</td></tr>
+        <tr><td class="lang-cell">Python</td><td>Instagram</td><td>Web バックエンド</td><td>Django の大規模運用で著名</td></tr>
+        <tr><td class="lang-cell">Python</td><td>Dropbox</td><td>デスクトップクライアント等</td><td>創業期からの Python ユーザー (性能部は後に Go 化)</td></tr>
+        <tr><td class="lang-cell">Python</td><td>Spotify</td><td>バックエンドサービス/データ</td><td>サービスとデータ分析の両方で Python を主力と公開</td></tr>
+        <tr><td class="lang-cell">Python</td><td>Reddit</td><td>SNS 本体</td><td>Python (Pylons 系) で書かれた大規模サイト</td></tr>
+        <tr><td class="lang-cell">Python</td><td>Pinterest</td><td>Web バックエンド</td><td>Django ベースで構築された大規模サービス</td></tr>
+        <tr><td class="lang-cell">Python</td><td>YouTube</td><td>動画基盤の一部</td><td>初期から Python を使用している公開情報あり</td></tr>
+        <tr><td class="lang-cell">Python</td><td>Netflix</td><td>データ/ML/ツール群</td><td>配信本体は Java だがデータ系は Python を多用</td></tr>
+        <tr><td class="lang-cell">Python</td><td>Uber (創業期)</td><td>バックエンド</td><td>初期は Python。高負荷化で一部 Go に移行</td></tr>
+        <tr><td class="lang-cell">Python</td><td>Lyft</td><td>バックエンドサービス</td><td>Python 主体の公開事例</td></tr>
+        <tr><td class="lang-cell">Python</td><td>Yelp</td><td>レビューサイト基盤</td><td>Python を主力とする公開事例</td></tr>
+        <tr><td class="lang-cell">Python</td><td>Jupyter 生態系</td><td>データ分析・研究</td><td>ノートブック文化の中心。研究用途の標準</td></tr>
+        <tr><td class="lang-cell">Kotlin</td><td>Google (Android)</td><td>モバイル開発</td><td>2017 公式言語化、2019 Kotlin-first。プラットフォーム推薦が決定打</td></tr>
+        <tr><td class="lang-cell">Kotlin</td><td>LINE</td><td>サーバサイド</td><td>マイクロサービス基盤 Armeria の主開発元。JVM の大規模運用</td></tr>
+        <tr><td class="lang-cell">Kotlin</td><td>PayPay</td><td>サーバサイドの主力</td><td>Java/Kotlin (Spring) が中心。後に高負荷部は Rust も併用</td></tr>
+        <tr><td class="lang-cell">Kotlin</td><td>Block (Square/Cash App)</td><td>金融バックエンド</td><td>Kotlin をサーバサイドの主力にする著名企業</td></tr>
+        <tr><td class="lang-cell">Kotlin</td><td>Ubie (創業期)</td><td>サーバサイド</td><td>「開発速度」「尖った人材の採用」が理由と本人公開。後に Go/Node へ転換</td></tr>
         <tr><td class="lang-cell">Kotlin</td><td>SmartHR</td><td>サーバサイド</td><td>日本の SaaS での採用例。Rails と併用</td></tr>
-        <tr><td class="lang-cell">Scala</td><td>X (旧Twitter)</td><td>バックエンド基盤</td><td>Rails のスケール限界から JVM へ移行した著名事例 (2011頃)。Finagle 等の基盤も公開</td></tr>
-        <tr><td class="lang-cell">Scala</td><td>Chatwork</td><td>PHP 独自フレームからの全面刷新</td><td>選定理由を公式公開: 静的言語の保守性・Twitter/ドワンゴの移行実績・AWS Java SDK の充実・Akka とチャットの相性。Scala 経験者ゼロから採用ブランディングで専門家を採用</td></tr>
-        <tr><td class="lang-cell">Scala</td><td>ドワンゴ (ニコニコ)</td><td>バックエンド</td><td>日本の Scala ブームの牽引役の一つ</td></tr>
-        <tr><td class="lang-cell">Scala</td><td>SoundCloud</td><td>マイクロサービス</td><td>多言語乱立 (Perl〜Julia まで) を JVM 系に統合する過程で Scala/Clojure を標準化</td></tr>
-        <tr><td class="lang-cell">Ruby</td><td>Shopify / GitHub</td><td>世界最大級の Rails モノリス</td><td>Rails のまま巨大化に成功した例。「Ruby はスケールしない」への反証</td></tr>
-        <tr><td class="lang-cell">Ruby</td><td>Stripe</td><td>決済基盤の大部分</td><td>1500万行超の Ruby。生産性は維持しつつ、自社で型チェッカ Sorbet を開発して大規模化の弊害に対処</td></tr>
-        <tr><td class="lang-cell">Ruby</td><td>freee / SmartHR / クックパッド</td><td>SaaS・メディア</td><td>日本の Rails 採用企業。立ち上げ速度重視</td></tr>
-        <tr><td class="lang-cell">Python</td><td>OpenAI 等 AI 業界全般</td><td>AI/ML</td><td>PyTorch 生態系の重力。AI 分野の事実上の唯一の選択肢</td></tr>
-        <tr><td class="lang-cell">Python</td><td>Instagram</td><td>Web バックエンド</td><td>Django の大規模運用で著名。シンプルさと生態系</td></tr>
-        <tr><td class="lang-cell">Java</td><td>Netflix</td><td>バックエンド基盤</td><td>大規模 Java ショップの代表。JVM 生態系の成熟を活用</td></tr>
-        <tr><td class="lang-cell">Java</td><td>金融・基幹系全般</td><td>エンタープライズ</td><td>人材の豊富さ・枯れた生態系・長期保守性。新規では Kotlin に食われつつある</td></tr>
+        <tr><td class="lang-cell">Kotlin</td><td>Money Forward</td><td>一部サービス</td><td>Rails 主体から段階的に Kotlin 採用を広げた公開例</td></tr>
+        <tr><td class="lang-cell">Kotlin</td><td>Gradle</td><td>ビルドツール DSL</td><td>Gradle Kotlin DSL として生態系に組み込まれている</td></tr>
+        <tr><td class="lang-cell">Scala</td><td>X (旧Twitter)</td><td>バックエンド基盤</td><td>Rails からの移行の著名事例 (2011頃)。Finagle 基盤を構築</td></tr>
+        <tr><td class="lang-cell">Scala</td><td>Chatwork</td><td>PHP からの全面刷新</td><td>静的保守性・Akka・AWS Java SDK・採用ブランディングが公式理由</td></tr>
+        <tr><td class="lang-cell">Scala</td><td>ドワンゴ (ニコニコ)</td><td>バックエンド</td><td>日本の Scala ブームの牽引役</td></tr>
+        <tr><td class="lang-cell">Scala</td><td>ビズリーチ (Visional)</td><td>SaaS バックエンド</td><td>日本で早期から Scala を標準採用した企業</td></tr>
+        <tr><td class="lang-cell">Scala</td><td>SoundCloud</td><td>マイクロサービス群</td><td>多言語乱立を JVM 系に統合する中で Scala を標準化</td></tr>
+        <tr><td class="lang-cell">Scala</td><td>Spotify (Scio)</td><td>データ処理基盤</td><td>Apache Beam 上の Scala ライブラリ Scio を開発・公開</td></tr>
+        <tr><td class="lang-cell">Scala</td><td>The Guardian</td><td>ニュース配信基盤</td><td>英国メディアの大規模 Scala 採用例</td></tr>
+        <tr><td class="lang-cell">Scala</td><td>Zalando</td><td>EC バックエンド</td><td>欧州 EC の Scala 採用例</td></tr>
+        <tr><td class="lang-cell">Scala</td><td>LinkedIn</td><td>一部サービス</td><td>Play framework 等 JVM 系の活用 (のちに縮小)</td></tr>
+        <tr><td class="lang-cell">Ruby</td><td>Shopify</td><td>世界最大級の EC モノリス</td><td>Rails のまま巨大化に成功した例。「Ruby はスケールしない」への反証</td></tr>
+        <tr><td class="lang-cell">Ruby</td><td>GitHub</td><td>コードホスティング本体</td><td>世界最大級の Rails モノリスのもう一つの例</td></tr>
+        <tr><td class="lang-cell">Ruby</td><td>GitLab</td><td>コードホスティング</td><td>Rails 製の大規模 OSS/製品</td></tr>
+        <tr><td class="lang-cell">Ruby</td><td>Stripe</td><td>決済基盤の大部分</td><td>1500万行超の Ruby。Sorbet 型チェッカを自社開発して補強</td></tr>
+        <tr><td class="lang-cell">Ruby</td><td>Basecamp (37signals)</td><td>SaaS 本体</td><td>Rails 作者の会社。Rails 生態系そのものの母港</td></tr>
+        <tr><td class="lang-cell">Ruby</td><td>Airbnb (初期〜)</td><td>予約プラットフォーム</td><td>Rails で構築し、後にサービス分割で他言語も併用</td></tr>
+        <tr><td class="lang-cell">Ruby</td><td>DoorDash</td><td>配送基盤の初期</td><td>Rails モノリスで立ち上げ、後に Kotlin サービスへ分割 (移植タブ参照)</td></tr>
+        <tr><td class="lang-cell">Ruby</td><td>Hulu</td><td>動画配信 (初期)</td><td>Rails で構築された公開事例</td></tr>
+        <tr><td class="lang-cell">Ruby</td><td>Zendesk</td><td>カスタマーサポート SaaS</td><td>Rails の大規模採用例</td></tr>
+        <tr><td class="lang-cell">Ruby</td><td>Cookpad</td><td>レシピサービス</td><td>日本の Rails 大規模運用の代表例</td></tr>
+        <tr><td class="lang-cell">Ruby</td><td>freee</td><td>会計 SaaS</td><td>Rails 主体で立ち上げた日本の SaaS</td></tr>
+        <tr><td class="lang-cell">Ruby</td><td>note</td><td>コンテンツプラットフォーム</td><td>Rails 採用の日本のサービス</td></tr>
+        <tr><td class="lang-cell">Java</td><td>Netflix</td><td>バックエンド基盤</td><td>大規模 Java ショップの代表。JVM 生態系の成熟を最大活用</td></tr>
+        <tr><td class="lang-cell">Java</td><td>Amazon</td><td>EC/サービス群の中核</td><td>社内の主要言語の一つとして大規模運用</td></tr>
+        <tr><td class="lang-cell">Java</td><td>LinkedIn</td><td>SNS 基盤</td><td>JVM 系 (Java/Scala) で構築された大規模サービス</td></tr>
+        <tr><td class="lang-cell">Java</td><td>Alibaba</td><td>EC 基盤</td><td>中国巨大 EC は Java 中心の構成で有名</td></tr>
+        <tr><td class="lang-cell">Java</td><td>金融・基幹系全般</td><td>エンタープライズ</td><td>人材の豊富さ・枯れた生態系・長期保守性</td></tr>
+        <tr><td class="lang-cell">Java</td><td>LINEヤフー (Yahoo 側)</td><td>ポータル/広告等</td><td>日本の大規模 Java ショップ</td></tr>
+        <tr><td class="lang-cell">Java</td><td>楽天</td><td>EC 基盤の多く</td><td>大規模 Java 採用</td></tr>
+        <tr><td class="lang-cell">Java</td><td>Minecraft (Java 版)</td><td>ゲーム</td><td>世界で最も売れたゲームが Java で書かれた例</td></tr>
+        <tr><td class="lang-cell">Java</td><td>Android (初期〜)</td><td>モバイル</td><td>Kotlin 移行前の公式言語。既存資産は膨大</td></tr>
+        <tr><td class="lang-cell">Java</td><td>Elasticsearch</td><td>検索エンジン</td><td>JVM 製の代表的なインフラ製品</td></tr>
         <tr><td class="lang-cell">C#</td><td>Unity 採用ゲーム全般</td><td>ゲーム開発</td><td>Unity のスクリプト言語として事実上標準。モバイルゲームの大きなシェア</td></tr>
         <tr><td class="lang-cell">C#</td><td>Stack Overflow</td><td>Q&amp;A サイト本体</td><td>.NET の著名な大規模運用事例</td></tr>
         <tr><td class="lang-cell">C#</td><td>ZOZO</td><td>EC 基盤</td><td>日本で珍しい大規模 .NET ショップ</td></tr>
-        <tr><td class="lang-cell">PHP</td><td>Slack</td><td>サーバサイドの大部分</td><td>「PHP の言語欠点はあるが環境の美徳が勝る」と公式に説明。リクエスト単位でメモリ破棄されるモデルと編集-再読込の開発速度。後に Hack (型つき PHP) へ発展</td></tr>
-        <tr><td class="lang-cell">PHP</td><td>Facebook</td><td>SNS 本体 (初期〜)</td><td>PHP で書かれ、自社で HHVM/Hack を開発してスケール。言語自体を改良する選択を取った稀有な例</td></tr>
-        <tr><td class="lang-cell">PHP</td><td>WordPress / Wikipedia</td><td>CMS・メディア</td><td>Web の巨大な既存資産。ホスティングの安さと人材の多さ</td></tr>
-        <tr><td class="lang-cell">Elixir</td><td>Discord</td><td>メッセージング基盤</td><td>数百万同時接続のリアルタイム基盤。プロセス単位 GC で全体停止しない構造が決め手</td></tr>
+        <tr><td class="lang-cell">C#</td><td>Microsoft 内部</td><td>Office/Azure 各部</td><td>C# 母体のドッグフーディング</td></tr>
+        <tr><td class="lang-cell">C#</td><td>Unity エンジン利用タイトル</td><td>ゲーム全般</td><td>ポケモン GO 等の大ヒット作が Unity/C# 製</td></tr>
+        <tr><td class="lang-cell">PHP</td><td>Slack</td><td>サーバサイドの大部分</td><td>「言語の欠点はあるが環境の美徳が勝る」と公式説明。後に Hack へ発展</td></tr>
+        <tr><td class="lang-cell">PHP</td><td>Meta (Facebook)</td><td>SNS 本体</td><td>PHP で書かれ自社で HHVM/Hack を開発してスケール</td></tr>
+        <tr><td class="lang-cell">PHP</td><td>Wikipedia (MediaWiki)</td><td>百科事典</td><td>PHP の大規模運用事例</td></tr>
+        <tr><td class="lang-cell">PHP</td><td>WordPress</td><td>CMS</td><td>Web の約4割を占めるとされる巨大資産。ホスティングの安さと人材の多さ</td></tr>
+        <tr><td class="lang-cell">PHP</td><td>Etsy</td><td>EC サイト</td><td>PHP で大規模運用している公開事例</td></tr>
+        <tr><td class="lang-cell">PHP</td><td>メルカリ (初期〜移行前)</td><td>API/ツール群</td><td>創業期の主力。のち Go マイクロサービスへ移行</td></tr>
+        <tr><td class="lang-cell">PHP</td><td>Chatwork (初期)</td><td>チャット基盤</td><td>独自フレームで構築。後に Scala へ段階刷新</td></tr>
+        <tr><td class="lang-cell">PHP</td><td>Yahoo (レガシー)</td><td>ポータル各部</td><td>PHP の大規模運用の歴史的例</td></tr>
+        <tr><td class="lang-cell">Elixir</td><td>Discord</td><td>メッセージング基盤</td><td>数百万同時接続。プロセス単位 GC で全体停止しない構造が決め手</td></tr>
         <tr><td class="lang-cell">Elixir</td><td>Pinterest</td><td>通知基盤</td><td>配信基盤のスループット要件に採用</td></tr>
-        <tr><td class="lang-cell">Elixir</td><td>Bleacher Report</td><td>ニュース配信</td><td>Ruby からの移行で大幅なサーバ削減を報告した事例</td></tr>
-        <tr><td class="lang-cell">Elixir</td><td>WhatsApp (Erlang)</td><td>メッセージング</td><td>BEAM 系の祖先言語での伝説的事例。数十人で数億ユーザーを運用</td></tr>
+        <tr><td class="lang-cell">Elixir</td><td>Bleacher Report</td><td>スポーツメディア</td><td>Ruby から移行しサーバ台数を大幅削減と報告</td></tr>
+        <tr><td class="lang-cell">Elixir</td><td>Brex</td><td>フィンテック</td><td>カード決済基盤に採用している公開例</td></tr>
+        <tr><td class="lang-cell">Elixir</td><td>Supabase</td><td>リアルタイム基盤</td><td>BaaS の realtime コンポーネントが Elixir 製</td></tr>
+        <tr><td class="lang-cell">Elixir</td><td>Financial Times</td><td>ニュース配信の一部</td><td>Elixir 採用を公開しているメディア企業</td></tr>
+        <tr><td class="lang-cell">Elixir</td><td>WhatsApp (Erlang)</td><td>メッセージング</td><td>BEAM 系祖先言語での伝説的事例。数十人で数億ユーザー</td></tr>
+        <tr><td class="lang-cell">Elixir</td><td>Klarna (Erlang)</td><td>決済基盤</td><td>Erlang の大規模採用で有名な金融企業</td></tr>
+        <tr><td class="lang-cell">Elixir</td><td>Ericsson (Erlang)</td><td>通信機器</td><td>Erlang の生みの親。電話交換機の耐障害性要件から生まれた</td></tr>
         <tr><td class="lang-cell">Haskell</td><td>Facebook (Sigma)</td><td>スパム対策エンジン</td><td>ルール記述の正しさと並行性能で採用</td></tr>
         <tr><td class="lang-cell">Haskell</td><td>Standard Chartered</td><td>金融システム</td><td>正しさ最優先の金融領域での採用</td></tr>
-        <tr><td class="lang-cell">F#</td><td>Jet.com</td><td>EC バックエンド全面</td><td>コアを F# で構築し Walmart に約33億ドルで買収 (2016)。F# 最大の成功事例</td></tr>
-        <tr><td class="lang-cell">OCaml</td><td>Jane Street</td><td>金融トレーディング全般</td><td>全社 OCaml の最著名事例。「正しさ+性能」の交点</td></tr>
-        <tr><td class="lang-cell">Clojure</td><td>Nubank</td><td>デジタル銀行の基盤</td><td>世界最大級のデジタル銀行。Clojure 中核企業 Cognitect ごと買収</td></tr>
-        <tr><td class="lang-cell">Julia</td><td>NASA / CliMA / 製薬</td><td>科学計算・気候モデル</td><td>Python の書きやすさで C 級の速度。科学計算以外ではほぼ採用されない</td></tr>
-        <tr><td class="lang-cell">Dart</td><td>Google Pay 等</td><td>モバイルアプリ</td><td>Flutter 経由での採用。言語単体で選ばれることはほぼない</td></tr>
-        <tr><td class="lang-cell">Swift</td><td>iOS アプリ全般</td><td>モバイル</td><td>Apple プラットフォームの公式言語。それ以外ではほぼ選ばれない</td></tr>
+        <tr><td class="lang-cell">Haskell</td><td>Cardano/IOG</td><td>ブロックチェーン</td><td>Haskell でチェーン本体を実装した稀有な例</td></tr>
+        <tr><td class="lang-cell">Haskell</td><td>Mercury</td><td>銀行バックエンド</td><td>Haskell を全面採用する金融スタートアップとして有名</td></tr>
+        <tr><td class="lang-cell">Haskell</td><td>Hasura</td><td>GraphQL エンジン</td><td>製品の中核が Haskell 製</td></tr>
+        <tr><td class="lang-cell">Haskell</td><td>Wire</td><td>セキュアメッセンジャー</td><td>バックエンドを Haskell で構築している公開例</td></tr>
+        <tr><td class="lang-cell">Haskell</td><td>Target</td><td>社内システムの一部</td><td>Haskell 採用を公開している小売大手</td></tr>
+        <tr><td class="lang-cell">F#</td><td>Jet.com</td><td>EC バックエンド</td><td>コアを F# で構築し Walmart に約33億ドルで買収 (2016)</td></tr>
+        <tr><td class="lang-cell">F#</td><td>金融・保険各社</td><td>定量分析/バックオフィス</td><td>数学に近い記述が書けることから金融で細く採用が続く</td></tr>
+        <tr><td class="lang-cell">F#</td><td>Microsoft 内部の一部</td><td>ツール/サービス</td><td>F# は Microsoft 公式言語であり社内利用がある</td></tr>
+        <tr><td class="lang-cell">OCaml</td><td>Jane Street</td><td>金融トレーディング</td><td>全社 OCaml の最著名事例。「正しさ+性能」の交点</td></tr>
+        <tr><td class="lang-cell">OCaml</td><td>Meta (Flow/Infer)</td><td>JS 型チェッカ/静的解析</td><td>大規模言語ツールを OCaml で実装した例</td></tr>
+        <tr><td class="lang-cell">OCaml</td><td>Tezos</td><td>ブロックチェーン</td><td>チェーン本体が OCaml 製</td></tr>
+        <tr><td class="lang-cell">OCaml</td><td>Ahrefs</td><td>SEO ツール</td><td>バックエンドの大規模採用として公開されている例</td></tr>
+        <tr><td class="lang-cell">OCaml</td><td>Rocq (旧Coq) 自体</td><td>証明支援系</td><td>定理証明ツール自体が OCaml で書かれている</td></tr>
+        <tr><td class="lang-cell">Clojure</td><td>Nubank</td><td>デジタル銀行の基盤</td><td>Clojure 中核企業 Cognitect ごと買収した巨大デジタル銀行</td></tr>
+        <tr><td class="lang-cell">Clojure</td><td>CircleCI</td><td>CI サービス</td><td>バックエンドの大規模 Clojure 採用例</td></tr>
+        <tr><td class="lang-cell">Clojure</td><td>Metabase</td><td>BI ツール</td><td>OSS の BI 製品が Clojure 製</td></tr>
+        <tr><td class="lang-cell">Clojure</td><td>Puppet</td><td>構成管理サーバ</td><td>Puppet Server が Clojure 製</td></tr>
+        <tr><td class="lang-cell">Clojure</td><td>Walmart Labs</td><td>EC 基盤の一部</td><td>Clojure 採用を公開していた例</td></tr>
+        <tr><td class="lang-cell">Julia</td><td>NASA</td><td>宇宙工学シミュレーション</td><td>科学計算での採用例</td></tr>
+        <tr><td class="lang-cell">Julia</td><td>CliMA</td><td>気候モデリング</td><td>大規模気候モデルを Julia で構築</td></tr>
+        <tr><td class="lang-cell">Julia</td><td>製薬 (Pumas-AI 等)</td><td>薬物動態シミュレーション</td><td>医薬シミュレーションでの採用</td></tr>
+        <tr><td class="lang-cell">Julia</td><td>NY 連邦準備銀行</td><td>経済モデル (DSGE)</td><td>中央銀行のマクロモデルが Julia で実装された例</td></tr>
+        <tr><td class="lang-cell">Julia</td><td>Invenia</td><td>電力網最適化</td><td>Julia を中核に据える企業の例</td></tr>
+        <tr><td class="lang-cell">Dart</td><td>Google Pay</td><td>決済アプリ</td><td>Flutter への書き直しを公式公開した大規模事例</td></tr>
+        <tr><td class="lang-cell">Dart</td><td>Alibaba (Xianyu)</td><td>中古 EC アプリ</td><td>大規模アプリへの Flutter 採用を公開</td></tr>
+        <tr><td class="lang-cell">Dart</td><td>BMW</td><td>車載連携アプリ</td><td>Flutter 採用を公開している自動車メーカー</td></tr>
+        <tr><td class="lang-cell">Dart</td><td>Nubank</td><td>銀行アプリ</td><td>大規模金融アプリでの Flutter 採用例</td></tr>
+        <tr><td class="lang-cell">Swift</td><td>iOS アプリ全般</td><td>モバイル</td><td>Apple プラットフォームの公式言語</td></tr>
+        <tr><td class="lang-cell">Swift</td><td>Apple 内部</td><td>OS/アプリ群</td><td>Swift 母体のドッグフーディング。OS の一部にも採用が進む</td></tr>
         <tr><td class="lang-cell">Zig</td><td>Bun</td><td>JS ランタイム</td><td>Zig 製であることを性能の売りにしている</td></tr>
-        <tr><td class="lang-cell">Zig</td><td>TigerBeetle</td><td>分散データベース</td><td>金融向け DB を Zig で実装</td></tr>
-        <tr><td class="lang-cell">Zig</td><td>Uber</td><td>クロスコンパイルツール</td><td>zig cc を Go サービスのビルドに利用 (言語としてでなくツールチェーンとして)</td></tr>
-        <tr><td class="lang-cell">C</td><td>Linux カーネル等</td><td>OS・組み込み</td><td>OS の基盤言語。50年の資産</td></tr>
-        <tr><td class="lang-cell">C++</td><td>Unreal Engine / Chrome / HFT</td><td>ゲーム・ブラウザ・金融</td><td>最上位の性能制御が必要な領域。新規はメモリ安全の問題から Rust に流れつつある</td></tr>
+        <tr><td class="lang-cell">Zig</td><td>TigerBeetle</td><td>金融向け分散 DB</td><td>安全性と性能を両立する設計を Zig で実装</td></tr>
+        <tr><td class="lang-cell">Zig</td><td>Uber</td><td>クロスコンパイルツール</td><td>zig cc を Go サービスのビルドに利用 (ツールとしての採用)</td></tr>
+        <tr><td class="lang-cell">Zig</td><td>Ghostty</td><td>ターミナルエミュレータ</td><td>HashiCorp 創業者の新作。Zig 製の注目プロジェクト</td></tr>
+        <tr><td class="lang-cell">C</td><td>Linux カーネル</td><td>OS</td><td>OS の基盤言語。30年以上の資産</td></tr>
+        <tr><td class="lang-cell">C</td><td>SQLite</td><td>組み込み DB</td><td>世界で最もデプロイされている DB。C 製</td></tr>
+        <tr><td class="lang-cell">C</td><td>Redis</td><td>インメモリ KVS</td><td>C 製インフラ製品の代表</td></tr>
+        <tr><td class="lang-cell">C</td><td>NGINX</td><td>Web サーバ/プロキシ</td><td>世界のトラフィックを支える C 製品</td></tr>
+        <tr><td class="lang-cell">C</td><td>CPython</td><td>Python インタプリタ</td><td>最も使われる言語処理系が C 製</td></tr>
+        <tr><td class="lang-cell">C++</td><td>Chrome/Firefox</td><td>ブラウザ中核</td><td>世界のトラフィックを捌く C++ 資産</td></tr>
+        <tr><td class="lang-cell">C++</td><td>Unreal Engine</td><td>ゲームエンジン</td><td>AAA ゲームの標準基盤</td></tr>
+        <tr><td class="lang-cell">C++</td><td>高頻度取引 (HFT) 各社</td><td>金融</td><td>超低レイテンシが絶対条件の領域</td></tr>
+        <tr><td class="lang-cell">C++</td><td>Adobe 製品群</td><td>クリエイティブツール</td><td>Photoshop 等の中核は C++</td></tr>
+        <tr><td class="lang-cell">C++</td><td>MongoDB/MySQL 等</td><td>データベース</td><td>DB エンジンの標準的な実装言語</td></tr>
+        <tr><td class="lang-cell">Nim</td><td>Status (Nimbus)</td><td>Ethereum クライアント</td><td>リソース制約環境向けのクライアントを Nim で実装</td></tr>
+        <tr><td class="lang-cell">Nim</td><td>(その他)</td><td>-</td><td>実務の大規模公開事例はほぼないのが現状</td></tr>
+        <tr><td class="lang-cell">D</td><td>Sociomantic (消滅)</td><td>広告配信</td><td>大規模採用していたが会社ごと消滅 (2017)。技術は優れるが普及せず</td></tr>
+        <tr><td class="lang-cell">D</td><td>eBay (一部ツール)</td><td>社内ツール</td><td>一部で採用が報告された例。規模は小さい</td></tr>
+        <tr><td class="lang-cell">MoonBit</td><td>(なし)</td><td>-</td><td>2023年生まれの新言語。実務採用の公開事例はほぼない</td></tr>
+        <tr><td class="lang-cell">Blood</td><td>(なし)</td><td>-</td><td>pre-alpha (2026)。本番採用事例は存在しない</td></tr>
+        <tr><td class="lang-cell">Lean</td><td>mathlib</td><td>数学ライブラリ</td><td>数学の形式化プロジェクト。数学界を巻き込む成功例だが産業採用ではない</td></tr>
+        <tr><td class="lang-cell">Idris</td><td>(なし)</td><td>-</td><td>研究言語。実務採用は想定外</td></tr>
+        <tr><td class="lang-cell">Agda</td><td>(なし)</td><td>-</td><td>研究言語。実務採用は想定外</td></tr>
       </tbody>
     </table>
     </div>
@@ -110,39 +246,68 @@
         <li>「言語が良いから」より「生態系・採用市場・運用負荷」が選定理由として明文化されることが多い (Ubie・Monzo の公式説明が典型)</li>
         <li>プラットフォーム所有者の意向 (Apple/Google) は言語の善し悪しを完全に上回る</li>
         <li>ニッチ言語の採用は「尖った人材の採用ブランディング」という意外な動機も公式に語られている (Chatwork・Ubie 創業期)</li>
+        <li>研究系・新興言語 (Nim/D/MoonBit/Blood/Idris/Agda) は公開採用事例がほぼない。言語の面白さと採用実績は無関係という現実が見える</li>
       </ul>
     </div>
     </section>
 
     <section id="tab-migration" role="tabpanel" class="prose-tab" hidden>
-    <p class="hint" style="margin-top:0">※ 言語の移植は「好み」ではなく、性能・安全性・生態系といった具体的な障壁で起きます。公開されている実際の移行事例を方向と理由で整理しました。</p>
+    <p class="hint" style="margin-top:0">※ 言語の移植は「好み」ではなく、性能・安全性・生態系といった具体的な障壁で起きます。公開されている移行事例を方向と理由で整理。列ヘッダクリックでソートできます。移植事例は公開されるものが限られるため、選定事例より母数が少ない点に注意してください。</p>
+    <div class="case-filter">
+      <input type="search" class="case-search" data-target="migration-table" placeholder="キーワードで絞り込み (例: GC, Rust, 銀行…)" aria-label="移植事例の絞り込み">
+      <select class="case-tag-filter" data-target="migration-table" aria-label="理由で絞り込み">
+        <option value="">すべての理由</option>
+        <option value="perf">性能/スケール</option>
+        <option value="safety">安全性/型</option>
+        <option value="eco">生態系/組織</option>
+        <option value="speed">開発速度</option>
+      </select>
+      <span class="case-count" data-for="migration-table"></span>
+    </div>
     <div class="case-table-wrap">
-    <table class="case-table">
-      <thead><tr><th>方向</th><th>企業・製品</th><th>年</th><th>移行理由</th><th>結果・備考</th></tr></thead>
+    <table class="case-table" id="migration-table" data-sortable>
+      <thead><tr><th data-col="0">方向</th><th data-col="1">企業・製品</th><th data-col="2">年</th><th data-col="3">移行理由</th><th data-col="4">結果・備考</th></tr></thead>
       <tbody>
-        <tr><td class="direction-cell"><span class="tag perf">性能/スケール</span><br>Ruby (Rails) → Go</td><td>Twitch</td><td>2015〜</td><td>組織拡大で Ruby の柔軟さが統制上の欠点に。モノリスの性能限界</td><td>「Wexit」プロジェクトで全バックエンドを Go マイクロサービス化。NGINX で段階移行</td></tr>
-        <tr><td class="direction-cell"><span class="tag perf">性能/スケール</span><br>Python → Go</td><td>Uber</td><td>2016頃</td><td>社内最高 QPS のジオフェンスサービスでスループット不足</td><td>高負荷サービスを Go で書き直し。移行の定番事例として引用される</td></tr>
-        <tr><td class="direction-cell"><span class="tag perf">性能/スケール</span><br>Python → Go</td><td>Khan Academy</td><td>2019〜</td><td>Python 2 サポート終了 + App Engine 移行が重なり全面書き直しを決断</td><td>50万行超を Go+GraphQL のサービス群に。成功事例として公式が詳細を公開</td></tr>
-        <tr><td class="direction-cell"><span class="tag eco">生態系/組織</span><br>PHP → Go</td><td>メルカリ</td><td>2018〜</td><td>マイクロサービス化に伴い1言語に統一。PHP 経験者が Go に移行</td><td>API モノリスを Go マイクロサービス群に段階移行。4年以上かけて完了</td></tr>
-        <tr><td class="direction-cell"><span class="tag perf">性能/スケール</span><br>Go → Rust</td><td>Discord</td><td>2020</td><td>巨大インメモリキャッシュの GC スキャンで数分ごとにレイテンシスパイク</td><td>スパイク解消。「Go 実装は正しかったが性能の天井」という典型例</td></tr>
-        <tr><td class="direction-cell"><span class="tag perf">性能/スケール</span><br>Go → Rust</td><td>Deno</td><td>2018頃</td><td>V8 の GC と Go の GC が二重に存在する設計を問題視</td><td>作者 Ryan Dahl 自ら Rust に切り替え。ランタイム本体の判断として著名</td></tr>
-        <tr><td class="direction-cell"><span class="tag perf">性能/スケール</span><br>Go → Rust</td><td>Grab</td><td>2021頃</td><td>高 QPS カウンターサービスのインフラコスト</td><td>コスト 70% 削減。移行対象の選び方 (単純機能×大トラフィック) も公開</td></tr>
-        <tr><td class="direction-cell"><span class="tag perf">性能/スケール</span><br>Go → Rust</td><td>InfluxDB</td><td>2023頃</td><td>マイクロサービスの複雑さとリソース効率</td><td>中核 API を Rust モノリスへ strangler fig パターンで段階移行</td></tr>
-        <tr><td class="direction-cell"><span class="tag perf">性能/スケール</span><br>Java/Node → Rust</td><td>PayPay</td><td>2023〜</td><td>数百ポッド規模の CPU/メモリコスト。JVM チューニングの運用負荷</td><td>API ゲートウェイから PoC 開始。日本の大規模 Rust 移行事例として注目</td></tr>
-        <tr><td class="direction-cell"><span class="tag perf">性能/スケール</span><br>TypeScript → Rust</td><td>Figma</td><td>2018</td><td>multiplayer サーバが単一スレッド + GC スパイクで限界</td><td>Rust 書き直しで大幅改善。TS でも性能の壁は越えられない例</td></tr>
-        <tr><td class="direction-cell"><span class="tag safety">安全性/型</span><br>C (NGINX) → Rust</td><td>Cloudflare (Pingora)</td><td>2022頃</td><td>NGINX の拡張性と安全性の限界</td><td>世界最大級のトラフィックを運用後、OSS 公開</td></tr>
-        <tr><td class="direction-cell"><span class="tag safety">安全性/型</span><br>C/C++ → Rust</td><td>Android</td><td>2019〜</td><td>メモリ安全由来の脆弱性を減らす組織的方針</td><td>新規ネイティブコードを Rust に寄せ、脆弱性割合の大幅低下を公式報告</td></tr>
-        <tr><td class="direction-cell"><span class="tag safety">安全性/型</span><br>C++ → Rust</td><td>Firefox (Stylo)</td><td>2017</td><td>Servo プロジェクトの成果をブラウザ本体に導入</td><td>ブラウザ中核への Rust 混入の最初の大規模成功例</td></tr>
-        <tr><td class="direction-cell"><span class="tag eco">生態系/組織</span><br>Rust → Go</td><td>Railway (Railpack)</td><td>2025</td><td>BuildKit (コンテナビルド) のライブラリが Go 製</td><td>生態系の重力による数少ない逆方向の大規模事例</td></tr>
-        <tr><td class="direction-cell"><span class="tag eco">生態系/組織</span><br>Kotlin → TypeScript</td><td>Ubie</td><td>2023〜</td><td>TS 経験者の採用市場・フロントとの言語統一・JVM 運用知見の不足</td><td>「Go と Node.js の会社になる」と公式宣言。導入者本人が経緯を公開</td></tr>
-        <tr><td class="direction-cell"><span class="tag speed">開発速度</span><br>Java/JSP → Node.js</td><td>PayPal</td><td>2013</td><td>フロント/バックエンドの人材分断を解消し開発速度を上げる</td><td>Node.js エンタープライズ採用の先駆的事例。ベンチマーク手法には後に批判も</td></tr>
-        <tr><td class="direction-cell"><span class="tag perf">性能/スケール</span><br>Ruby → Scala</td><td>Twitter</td><td>2011頃</td><td>Rails のスケール限界と型のない大規模開発の困難さ</td><td>JVM/Scala 基盤 (Finagle) を構築。ただし Shopify 等の Rails 存続例もあり「言語よりアーキテクチャ」の反論も根強い</td></tr>
-        <tr><td class="direction-cell"><span class="tag safety">安全性/型</span><br>PHP → Scala</td><td>Chatwork</td><td>2014〜</td><td>独自フレームの保守限界。静的言語での大規模開発を目指す</td><td>Scala 経験者ゼロからスタートし宣言採用で専門家を獲得。段階移行が継続中</td></tr>
-        <tr><td class="direction-cell"><span class="tag eco">生態系/組織</span><br>多言語 → JVM 系統合</td><td>SoundCloud</td><td>2012頃</td><td>「好きな言語で書け」ルールが保守不能に (Perl〜Julia まで乱立)</td><td>JVM 言語 (Scala/Clojure) に標準化。bus factor 問題の教訓的事例</td></tr>
-        <tr><td class="direction-cell"><span class="tag safety">安全性/型</span><br>JS → TypeScript</td><td>業界全体 (Airbnb/Slack/サイボウズ等)</td><td>2015〜</td><td>大人数での型安全な開発。JS のままでは大規模化に限界</td><td>過去10年で最大規模の言語移行。個別事件でなく潮流として発生</td></tr>
-        <tr><td class="direction-cell"><span class="tag eco">生態系/組織</span><br>CoffeeScript → ES6/TS</td><td>業界全体</td><td>2015頃</td><td>CoffeeScript の売り文法が JS 本体に取り込まれ存在意義が消滅</td><td>生態系ごと消滅。「改良言語は本体の進化で死ぬ」教訓</td></tr>
-        <tr><td class="direction-cell"><span class="tag eco">生態系/組織</span><br>Objective-C → Swift</td><td>iOS 生態系全体</td><td>2014〜</td><td>Apple がプラットフォームの公式言語を切り替え</td><td>プラットフォーム所有者の意向が決定打になる移行の代表例</td></tr>
-        <tr><td class="direction-cell"><span class="tag eco">生態系/組織</span><br>Java → Kotlin</td><td>Android 生態系</td><td>2017〜</td><td>Google が Kotlin を公式言語化・Kotlin-first 宣言</td><td>数年で生態系の大半が移行。サーバサイドにも波及</td></tr>
+        <tr data-tag="perf"><td class="direction-cell"><span class="tag perf">性能/スケール</span><br>Go → Rust</td><td>Discord</td><td>2020</td><td>巨大インメモリキャッシュの GC スキャンで数分ごとにレイテンシスパイク</td><td>スパイク解消。「Go 実装は正しかったが性能の天井」の典型例</td></tr>
+        <tr data-tag="perf"><td class="direction-cell"><span class="tag perf">性能/スケール</span><br>Go → Rust</td><td>Deno</td><td>2018頃</td><td>V8 の GC と Go の GC が二重に存在する設計を問題視</td><td>作者 Ryan Dahl 自ら Rust に切り替え</td></tr>
+        <tr data-tag="perf"><td class="direction-cell"><span class="tag perf">性能/スケール</span><br>Go → Rust</td><td>Grab</td><td>2021頃</td><td>高 QPS カウンターサービスのインフラコスト</td><td>コスト 70% 削減。移行対象の選び方も公開</td></tr>
+        <tr data-tag="perf"><td class="direction-cell"><span class="tag perf">性能/スケール</span><br>Go → Rust</td><td>InfluxDB</td><td>2023頃</td><td>マイクロサービスの複雑さとリソース効率</td><td>中核 API を Rust モノリスへ段階移行</td></tr>
+        <tr data-tag="perf"><td class="direction-cell"><span class="tag perf">性能/スケール</span><br>Java/Node → Rust</td><td>PayPay</td><td>2023〜</td><td>数百ポッド規模の CPU/メモリコスト。JVM チューニングの運用負荷</td><td>API ゲートウェイから PoC 開始。日本の大規模 Rust 移行事例</td></tr>
+        <tr data-tag="perf"><td class="direction-cell"><span class="tag perf">性能/スケール</span><br>TypeScript → Rust</td><td>Figma</td><td>2018</td><td>multiplayer サーバが単一スレッド + GC スパイクで限界</td><td>Rust 書き直しで大幅改善</td></tr>
+        <tr data-tag="perf"><td class="direction-cell"><span class="tag perf">性能/スケール</span><br>Node.js → Rust</td><td>npm</td><td>2019</td><td>CPU バウンドな認証系サービスで Node の性能が限界</td><td>「Rust か C++ か」で安全性から Rust を選択と公式公開</td></tr>
+        <tr data-tag="perf"><td class="direction-cell"><span class="tag perf">性能/スケール</span><br>TypeScript → Rust</td><td>Rome (現 Biome)</td><td>2022</td><td>JS 製ツールでは大規模コードベースで遅すぎた</td><td>linter/formatter を Rust で全面書き直し。ツール链の Rust 化潮流の例</td></tr>
+        <tr data-tag="perf"><td class="direction-cell"><span class="tag perf">性能/スケール</span><br>JS ツール → Rust</td><td>SWC / Turbopack (Vercel)</td><td>2021〜</td><td>webpack/babel の速度限界</td><td>Next.js 生態系のビルド基盤を Rust で再実装し数十倍高速化</td></tr>
+        <tr data-tag="perf"><td class="direction-cell"><span class="tag perf">性能/スケール</span><br>JS ツール → Go</td><td>esbuild</td><td>2020</td><td>webpack 系の速度限界</td><td>Go 製バンドラで10〜100倍速。言語速度自体が製品価値の例</td></tr>
+        <tr data-tag="perf"><td class="direction-cell"><span class="tag perf">性能/スケール</span><br>Python ツール → Rust</td><td>ruff / uv (Astral)</td><td>2023〜</td><td>flake8/pip 系の速度限界</td><td>Python 生態系のツールが Rust に置き換わる潮流の代表</td></tr>
+        <tr data-tag="perf"><td class="direction-cell"><span class="tag perf">性能/スケール</span><br>Ruby (Rails) → Go</td><td>Twitch</td><td>2015〜</td><td>組織拡大で Ruby の柔軟さが統制上の欠点に。モノリスの性能限界</td><td>「Wexit」プロジェクトで全バックエンドを Go マイクロサービス化</td></tr>
+        <tr data-tag="perf"><td class="direction-cell"><span class="tag perf">性能/スケール</span><br>Python → Go</td><td>Uber</td><td>2016頃</td><td>社内最高 QPS のジオフェンスサービスでスループット不足</td><td>高負荷サービスを Go で書き直し</td></tr>
+        <tr data-tag="perf"><td class="direction-cell"><span class="tag perf">性能/スケール</span><br>Python → Go</td><td>Khan Academy</td><td>2019〜</td><td>Python 2 サポート終了 + App Engine 移行が重なり全面書き直しを決断</td><td>50万行超を Go+GraphQL に。成功事例として公式が詳細を公開</td></tr>
+        <tr data-tag="perf"><td class="direction-cell"><span class="tag perf">性能/スケール</span><br>Python → Go</td><td>Dropbox</td><td>2014頃〜</td><td>性能が要るコンポーネントで Python の限界</td><td>高負荷部を Go で書き直した公開事例</td></tr>
+        <tr data-tag="eco"><td class="direction-cell"><span class="tag eco">生態系/組織</span><br>PHP → Go</td><td>メルカリ</td><td>2018〜</td><td>マイクロサービス化に伴い1言語に統一。PHP 経験者が Go に移行</td><td>API モノリスを Go マイクロサービス群に段階移行。4年以上かけて完了</td></tr>
+        <tr data-tag="perf"><td class="direction-cell"><span class="tag perf">性能/スケール</span><br>Ruby → Scala</td><td>Twitter</td><td>2011頃</td><td>Rails のスケール限界と型のない大規模開発の困難さ</td><td>JVM/Scala 基盤 (Finagle) を構築。「言語よりアーキテクチャ」の反論も根強い</td></tr>
+        <tr data-tag="perf"><td class="direction-cell"><span class="tag perf">性能/スケール</span><br>PHP → Scala</td><td>Tumblr</td><td>2012頃</td><td>PHP の大規模運用の限界</td><td>Scala サービスへの移行を公開していた例</td></tr>
+        <tr data-tag="safety"><td class="direction-cell"><span class="tag safety">安全性/型</span><br>PHP → Scala</td><td>Chatwork</td><td>2014〜</td><td>独自フレームの保守限界。静的言語での大規模開発を目指す</td><td>Scala 経験者ゼロから宣言採用で専門家獲得。段階移行が継続中</td></tr>
+        <tr data-tag="eco"><td class="direction-cell"><span class="tag eco">生態系/組織</span><br>多言語乱立 → JVM 統合</td><td>SoundCloud</td><td>2012頃</td><td>「好きな言語で書け」ルールが保守不能に (Perl〜Julia まで乱立)</td><td>JVM 言語 (Scala/Clojure) に標準化。bus factor の教訓的事例</td></tr>
+        <tr data-tag="perf"><td class="direction-cell"><span class="tag perf">性能/スケール</span><br>Ruby → Elixir</td><td>Bleacher Report</td><td>2015頃</td><td>高トラフィックに対するサーバコストとスケール</td><td>サーバ台数を大幅削減と報告。Ruby 系から Elixir への代表例</td></tr>
+        <tr data-tag="eco"><td class="direction-cell"><span class="tag eco">生態系/組織</span><br>Ruby (Rails) → Kotlin</td><td>DoorDash</td><td>2020</td><td>モノリスの大規模化による開発速度低下</td><td>段階的に Kotlin マイクロサービスへ分割。公式に詳細を公開</td></tr>
+        <tr data-tag="eco"><td class="direction-cell"><span class="tag eco">生態系/組織</span><br>Kotlin → TypeScript</td><td>Ubie</td><td>2023〜</td><td>TS 経験者の採用市場・フロントとの言語統一・JVM 運用知見の不足</td><td>「Go と Node.js の会社になる」と公式宣言。導入者本人が経緯を公開</td></tr>
+        <tr data-tag="speed"><td class="direction-cell"><span class="tag speed">開発速度</span><br>Java/JSP → Node.js</td><td>PayPal</td><td>2013</td><td>フロント/バックエンドの人材分断を解消し開発速度を上げる</td><td>Node.js エンタープライズ採用の先駆的事例</td></tr>
+        <tr data-tag="speed"><td class="direction-cell"><span class="tag speed">開発速度</span><br>Java → Node.js</td><td>Walmart</td><td>2013頃</td><td>モバイル向け API 層の開発速度と性能</td><td>Black Friday 級のトラフィックを Node で捌いた初期の著名事例</td></tr>
+        <tr data-tag="perf"><td class="direction-cell"><span class="tag perf">性能/スケール</span><br>Rails → Node.js</td><td>LinkedIn (モバイル基盤)</td><td>2012頃</td><td>Rails の並行性能がモバイル API に不足</td><td>サーバ台数を大幅削減と報告。ただし後に Node 以外も併用</td></tr>
+        <tr data-tag="safety"><td class="direction-cell"><span class="tag safety">安全性/型</span><br>C/C++ → Rust</td><td>Android</td><td>2019〜</td><td>メモリ安全由来の脆弱性を減らす組織的方針</td><td>新規ネイティブコードを Rust に寄せ脆弱性割合の大幅低下を公式報告</td></tr>
+        <tr data-tag="safety"><td class="direction-cell"><span class="tag safety">安全性/型</span><br>C (NGINX) → Rust</td><td>Cloudflare (Pingora)</td><td>2022頃</td><td>NGINX の拡張性と安全性の限界</td><td>世界最大級のトラフィックで運用後 OSS 公開</td></tr>
+        <tr data-tag="safety"><td class="direction-cell"><span class="tag safety">安全性/型</span><br>C++ → Rust</td><td>Firefox (Stylo)</td><td>2017</td><td>Servo の成果をブラウザ本体に導入</td><td>ブラウザ中核への Rust 混入の最初の大規模成功例</td></tr>
+        <tr data-tag="safety"><td class="direction-cell"><span class="tag safety">安全性/型</span><br>C/C++ → Rust</td><td>Windows カーネル / Linux カーネル</td><td>2023〜</td><td>メモリ安全を OS の中核でも要求</td><td>両 OS で Rust が公式に採用。歴史的な転換点</td></tr>
+        <tr data-tag="safety"><td class="direction-cell"><span class="tag safety">安全性/型</span><br>C ライブラリ → Rust</td><td>sudo-rs / coreutils 等</td><td>2023〜</td><td>広く使われる基盤ユーティリティの安全性向上</td><td>Ubuntu 等で採用が進む。末端ツールから侵食する流れ</td></tr>
+        <tr data-tag="perf"><td class="direction-cell"><span class="tag perf">性能/スケール</span><br>Solr (Java) → Rust</td><td>GitHub (code search)</td><td>2023</td><td>独自検索エンジンの性能とスケール要件</td><td>検索基盤 Blackbird を Rust で書き下ろしと公式公開</td></tr>
+        <tr data-tag="eco"><td class="direction-cell"><span class="tag eco">生態系/組織</span><br>Rust → Go</td><td>Railway (Railpack)</td><td>2025</td><td>BuildKit (コンテナビルド) のライブラリが Go 製</td><td>生態系の重力による数少ない逆方向の大規模事例</td></tr>
+        <tr data-tag="safety"><td class="direction-cell"><span class="tag safety">安全性/型</span><br>PHP → Hack</td><td>Meta (Facebook)</td><td>2010頃〜</td><td>PHP の言語欠点を型システムで補強しつつ資産を残す</td><td>言語を捨てず自社で改良言語を作る第三の道。後に Slack も Hack へ</td></tr>
+        <tr data-tag="safety"><td class="direction-cell"><span class="tag safety">安全性/型</span><br>JS → TypeScript</td><td>業界全体 (Airbnb/Slack/サイボウズ等)</td><td>2015〜</td><td>大人数での型安全な開発。JS のままでは大規模化に限界</td><td>過去10年で最大規模の言語移行。潮流として発生</td></tr>
+        <tr data-tag="eco"><td class="direction-cell"><span class="tag eco">生態系/組織</span><br>CoffeeScript → ES6/TS</td><td>業界全体</td><td>2015頃</td><td>CoffeeScript の売り文法が JS 本体に取り込まれ存在意義が消滅</td><td>生態系ごと消滅。「改良言語は本体の進化で死ぬ」教訓</td></tr>
+        <tr data-tag="eco"><td class="direction-cell"><span class="tag eco">生態系/組織</span><br>Flash/ActionScript → JS</td><td>業界全体</td><td>2010〜2015</td><td>モバイル非対応とセキュリティ問題でプラットフォームごと消滅</td><td>プラットフォーム死による言語消滅の例</td></tr>
+        <tr data-tag="eco"><td class="direction-cell"><span class="tag eco">生態系/組織</span><br>Lisp → Python</td><td>Reddit</td><td>2005</td><td>ライブラリと採用市場の欠如。立ち上げ直後の実用判断</td><td>数日で書き直したとされる有名な初期スタートアップの逸話</td></tr>
+        <tr data-tag="eco"><td class="direction-cell"><span class="tag eco">生態系/組織</span><br>Objective-C → Swift</td><td>iOS 生態系全体</td><td>2014〜</td><td>Apple がプラットフォームの公式言語を切り替え</td><td>所有者の意向が決定打になる移行の代表例</td></tr>
+        <tr data-tag="eco"><td class="direction-cell"><span class="tag eco">生態系/組織</span><br>Java → Kotlin</td><td>Android 生態系</td><td>2017〜</td><td>Google が Kotlin を公式言語化・Kotlin-first 宣言</td><td>数年で生態系の大半が移行。サーバサイドにも波及</td></tr>
       </tbody>
     </table>
     </div>
@@ -154,10 +319,17 @@
       </ul>
     </div>
     <div class="note-box">
+      <p><strong>ツール链の Rust/Go 化という新しい流れ</strong></p>
+      <ul>
+        <li>サービス本体だけでなく、ビルドツール・linter などのツール链が JS/Python 製から Rust/Go 製に置き換わる流れが加速している (SWC/Turbopack/esbuild/ruff/uv)</li>
+        <li>「100倍速い」が製品価値になる領域では、言語の実行速度がそのまま採用理由になる</li>
+      </ul>
+    </div>
+    <div class="note-box">
       <p><strong>逆に「移行しない」例も重要</strong></p>
       <ul>
         <li>Shopify / GitHub は Rails のまま巨大化に成功 — 言語の限界と見えたものはアーキテクチャの問題だった例</li>
-        <li>Kubernetes 等の Go 資産は書き直されない — 生態系の重力がある言語は衰退しても残り続ける。Java がそうであったように</li>
+        <li>Kubernetes 等の Go 資産は書き直されない — 生態系の重力がある言語は衰退しても残り続ける</li>
         <li>Stripe は Ruby を捨てず、型チェッカ Sorbet を自社開発して言語自体を補強する第三の道を取った</li>
       </ul>
     </div>
@@ -197,12 +369,12 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dart.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/d.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/nim.min.js"></script>
-  <script src="data.js?v=22"></script>
-  <script src="expressions-extra.js?v=22"></script>
-  <script src="expressions-blood.js?v=22"></script>
-  <script src="expressions-dlang.js?v=22"></script>
-  <script src="expressions-nim.js?v=22"></script>
-  <script src="expressions-extra2.js?v=22"></script>
-  <script src="app.js?v=22"></script>
+  <script src="data.js?v=23"></script>
+  <script src="expressions-extra.js?v=23"></script>
+  <script src="expressions-blood.js?v=23"></script>
+  <script src="expressions-dlang.js?v=23"></script>
+  <script src="expressions-nim.js?v=23"></script>
+  <script src="expressions-extra2.js?v=23"></script>
+  <script src="app.js?v=23"></script>
 </body>
 </html>
