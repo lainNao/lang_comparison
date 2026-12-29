@@ -666,3 +666,53 @@ td.expr-cell {
   margin: 1rem 0;
   border-radius: 0 6px 6px 0;
 }
+
+/* ---- 事例テーブル ---- */
+.case-table-wrap {
+  overflow-x: auto;
+  margin: 1rem 0 1.5rem;
+}
+
+.case-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.85rem;
+  min-width: 700px;
+}
+
+.case-table th,
+.case-table td {
+  border: 1px solid var(--border);
+  padding: 0.45rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.case-table thead th {
+  background: var(--header-bg);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.case-table .lang-cell {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.case-table .direction-cell {
+  white-space: nowrap;
+  font-size: 0.8rem;
+}
+
+.case-table tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--header-bg) 55%, transparent);
+}
+
+.case-table td:first-child {
+  font-weight: 600;
+}
+
+.case-table .tag { margin-bottom: 0.2rem; }
