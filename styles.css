@@ -673,6 +673,13 @@ td.expr-cell {
   margin: 1rem 0 1.5rem;
 }
 
+/* overflow-x: auto はスクロールコンテナを作り thead の sticky を無効化する。
+   テーブルが収まる広い画面では overflow を外し、ページスクロールで
+   ヘッダ行が sticky に追従するようにする (狭い画面では横スクロール優先) */
+@media (min-width: 960px) {
+  .case-table-wrap { overflow-x: visible; }
+}
+
 .case-table {
   border-collapse: collapse;
   width: 100%;
