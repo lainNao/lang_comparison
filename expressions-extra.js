@@ -4243,8 +4243,8 @@ EXPRESSIONS.push({
       "code": "# RubyVM::InstructionSequence\n#   .compile_option = {tailcall_optimization: true}\n# デフォルトは off で実戦投入は稀"
     },
     "c": {
-      "status": "partial",
-      "note": "GCC/Clang は -O2 で自己末尾再帰を消すことがあるが、規格としての保証はない。",
+      "status": "no",
+      "note": "規格としての保証はない。GCC/Clang は -O2 で自己末尾再帰を消すことがあるが頼れない (C++ と同じ状況)。",
       "code": "int loop(int n) {\n    if (!n) return 0;\n    return loop(n-1); // 最適化次第\n}"
     },
     "julia": {

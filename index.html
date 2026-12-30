@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="styles.css?v=23" />
+  <link rel="stylesheet" href="styles.css?v=24" />
 </head>
 <body>
   <header class="site-header">
@@ -207,7 +207,7 @@
         <tr><td class="lang-cell">Julia</td><td>CliMA</td><td>気候モデリング</td><td>大規模気候モデルを Julia で構築</td></tr>
         <tr><td class="lang-cell">Julia</td><td>製薬 (Pumas-AI 等)</td><td>薬物動態シミュレーション</td><td>医薬シミュレーションでの採用</td></tr>
         <tr><td class="lang-cell">Julia</td><td>NY 連邦準備銀行</td><td>経済モデル (DSGE)</td><td>中央銀行のマクロモデルが Julia で実装された例</td></tr>
-        <tr><td class="lang-cell">Julia</td><td>Invenia</td><td>電力網最適化</td><td>Julia を中核に据える企業の例</td></tr>
+        <tr><td class="lang-cell">Julia</td><td>Invenia</td><td>電力網最適化</td><td>Julia を中核に据える企業だったが 2023 年に倒産 (CEO の不正が原因で言語の是非とは無関係)</td></tr>
         <tr><td class="lang-cell">Dart</td><td>Google Pay</td><td>決済アプリ</td><td>Flutter への書き直しを公式公開した大規模事例</td></tr>
         <tr><td class="lang-cell">Dart</td><td>Alibaba (Xianyu)</td><td>中古 EC アプリ</td><td>大規模アプリへの Flutter 採用を公開</td></tr>
         <tr><td class="lang-cell">Dart</td><td>BMW</td><td>車載連携アプリ</td><td>Flutter 採用を公開している自動車メーカー</td></tr>
@@ -271,7 +271,7 @@
         <tr data-tag="perf"><td class="direction-cell">Go → Rust</td><td>Discord</td><td>2020</td><td><span class="tag perf">性能/スケール</span> 巨大インメモリキャッシュの GC スキャンで数分ごとにレイテンシスパイク</td><td>スパイク解消。「Go 実装は正しかったが性能の天井」の典型例</td></tr>
         <tr data-tag="perf"><td class="direction-cell">Go → Rust</td><td>Deno</td><td>2018頃</td><td><span class="tag perf">性能/スケール</span> V8 の GC と Go の GC が二重に存在する設計を問題視</td><td>作者 Ryan Dahl 自ら Rust に切り替え</td></tr>
         <tr data-tag="perf"><td class="direction-cell">Go → Rust</td><td>Grab</td><td>2024〜25</td><td><span class="tag perf">性能/スケール</span> 高 QPS カウンターサービスのインフラコスト</td><td>コスト 70% 削減。移行対象の選び方も公開</td></tr>
-        <tr data-tag="perf"><td class="direction-cell">Go → Rust</td><td>InfluxDB</td><td>2023頃</td><td><span class="tag perf">性能/スケール</span> マイクロサービスの複雑さとリソース効率</td><td>中核 API を Rust モノリスへ段階移行</td></tr>
+        <tr data-tag="perf"><td class="direction-cell">Go → Rust</td><td>InfluxDB</td><td>2020〜25</td><td><span class="tag perf">性能/スケール</span> DB エンジンのメモリ制御要件に加え、公式は複雑さ解消・型安全性を主理由に挙げる (性能だけが理由ではない点が特徴)</td><td>DB コアを Rust で全面再実装 (InfluxDB 3)。中核 API も Go マイクロサービスから Rust モノリスへ</td></tr>
         <tr data-tag="perf"><td class="direction-cell">Java/Node → Rust</td><td>PayPay</td><td>2023〜</td><td><span class="tag perf">性能/スケール</span> 数百ポッド規模の CPU/メモリコスト。JVM チューニングの運用負荷</td><td>API ゲートウェイから PoC 開始。日本の大規模 Rust 移行事例</td></tr>
         <tr data-tag="perf"><td class="direction-cell">TypeScript → Rust</td><td>Figma</td><td>2018</td><td><span class="tag perf">性能/スケール</span> multiplayer サーバが単一スレッド + GC スパイクで限界</td><td>Rust 書き直しで大幅改善</td></tr>
         <tr data-tag="perf"><td class="direction-cell">Node.js → Rust</td><td>npm</td><td>2016頃〜</td><td><span class="tag perf">性能/スケール</span> CPU バウンドな認証系サービスで Node の性能が限界</td><td>「Rust か C++ か」で安全性から Rust を選択と公式公開</td></tr>
@@ -286,9 +286,10 @@
         <tr data-tag="eco"><td class="direction-cell">PHP → Go</td><td>メルカリ</td><td>2018〜</td><td><span class="tag eco">生態系/組織</span> マイクロサービス化に伴い1言語に統一。PHP 経験者が Go に移行</td><td>API モノリスを Go マイクロサービス群に段階移行。4年以上かけて完了</td></tr>
         <tr data-tag="perf"><td class="direction-cell">Ruby → Scala</td><td>Twitter</td><td>2011頃</td><td><span class="tag perf">性能/スケール</span> Rails のスケール限界と型のない大規模開発の困難さ</td><td>JVM/Scala 基盤 (Finagle) を構築。「言語よりアーキテクチャ」の反論も根強い</td></tr>
         <tr data-tag="perf"><td class="direction-cell">PHP → Scala</td><td>Tumblr</td><td>2012頃</td><td><span class="tag perf">性能/スケール</span> PHP の大規模運用の限界</td><td>Scala サービスへの移行を公開していた例</td></tr>
+        <tr data-tag="eco"><td class="direction-cell">Scala → PHP</td><td>Tumblr (Automattic 買収後)</td><td>2020頃</td><td><span class="tag eco">生態系/組織</span> Automattic (WordPress 社) による買収後、社内標準の PHP に統合</td><td>組織の都合で逆方向に戻る稀有な例。言語の良し悪しではなく保守体制が決め手</td></tr>
         <tr data-tag="safety"><td class="direction-cell">PHP → Scala</td><td>Chatwork</td><td>2014〜</td><td><span class="tag safety">安全性/型</span> 独自フレームの保守限界。静的言語での大規模開発を目指す</td><td>Scala 経験者ゼロから宣言採用で専門家獲得。段階移行が継続中</td></tr>
         <tr data-tag="eco"><td class="direction-cell">多言語乱立 → JVM 統合</td><td>SoundCloud</td><td>2012頃</td><td><span class="tag eco">生態系/組織</span> 「好きな言語で書け」ルールが保守不能に (Perl〜Julia まで乱立)</td><td>JVM 言語 (Scala/Clojure) に標準化。bus factor の教訓的事例</td></tr>
-        <tr data-tag="perf"><td class="direction-cell">Ruby → Elixir</td><td>Bleacher Report</td><td>2015頃</td><td><span class="tag perf">性能/スケール</span> 高トラフィックに対するサーバコストとスケール</td><td>サーバ台数を大幅削減と報告。Ruby 系から Elixir への代表例</td></tr>
+        <tr data-tag="perf"><td class="direction-cell">Ruby → Elixir</td><td>Bleacher Report</td><td>2015頃</td><td><span class="tag perf">性能/スケール</span> 高トラフィックに対するサーバコストとスケール</td><td>サーバ約150台 → 5台に削減とリード開発者が証言。Ruby 系から Elixir への代表例</td></tr>
         <tr data-tag="eco"><td class="direction-cell">Python (Django) → Kotlin</td><td>DoorDash</td><td>2020</td><td><span class="tag eco">生態系/組織</span> モノリスの大規模化による開発速度低下</td><td>段階的に Kotlin マイクロサービスへ分割。公式に詳細を公開</td></tr>
         <tr data-tag="eco"><td class="direction-cell">Kotlin → TypeScript</td><td>Ubie</td><td>2023〜</td><td><span class="tag eco">生態系/組織</span> TS 経験者の採用市場・フロントとの言語統一・JVM 運用知見の不足</td><td>「Go と Node.js の会社になる」と公式宣言。導入者本人が経緯を公開</td></tr>
         <tr data-tag="speed"><td class="direction-cell">Java/JSP → Node.js</td><td>PayPal</td><td>2013</td><td><span class="tag speed">開発速度</span> フロント/バックエンドの人材分断を解消し開発速度を上げる</td><td>Node.js エンタープライズ採用の先駆的事例</td></tr>
@@ -369,12 +370,12 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dart.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/d.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/nim.min.js"></script>
-  <script src="data.js?v=23"></script>
-  <script src="expressions-extra.js?v=23"></script>
-  <script src="expressions-blood.js?v=23"></script>
-  <script src="expressions-dlang.js?v=23"></script>
-  <script src="expressions-nim.js?v=23"></script>
-  <script src="expressions-extra2.js?v=23"></script>
-  <script src="app.js?v=23"></script>
+  <script src="data.js?v=24"></script>
+  <script src="expressions-extra.js?v=24"></script>
+  <script src="expressions-blood.js?v=24"></script>
+  <script src="expressions-dlang.js?v=24"></script>
+  <script src="expressions-nim.js?v=24"></script>
+  <script src="expressions-extra2.js?v=24"></script>
+  <script src="app.js?v=24"></script>
 </body>
 </html>
