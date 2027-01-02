@@ -111,6 +111,7 @@ const HLJS_LANG = {
   blood: "rust",       // 近似 (所有権+struct/enum 系の構文が近い)
   dlang: "d",
   nim: "nim",
+  lyren: "haskell",   // 近似 (ML 系の構文)
 };
 
 function buildHeader() {

@@ -37,6 +37,7 @@ const LANGUAGES = [
   { id: "blood", name: "Blood", version: "pre-alpha", year: 2026, pop: 26 },
   { id: "dlang", name: "D", version: "DMD v2.111", year: 2001, pop: 27 },
   { id: "nim", name: "Nim", version: "v2.2", year: 2008, pop: 28 },
+  { id: "lyren", name: "Lyren", version: "pre-alpha", year: 2026, pop: 29 },
 ];
 
 
