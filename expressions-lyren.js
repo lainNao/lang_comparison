@@ -290,8 +290,8 @@ const LYREN_ENTRIES = {
   },
   "visibility": {
     "status": "yes",
-    "note": "モジュールの公開は grant で制御され、private な状態や内部構造を隠せる。インターフェース仕様 (18-interfaces) に詳しい。",
-    "code": "// 公開する名前を grant で制御する"
+    "note": "デフォルト非公開で、`let {pub} env.package.json.parser.parse` のような `{pub}` つき再エクスポートで公開面を明示的に構成する。ファイルを足しただけでは公開されず、親モジュールが子の束縛を選んで公開する設計。",
+    "code": "let {pub} env.package.json.parser.parse\n// json.parse だけを公開し、json.parser パス自体は隠せる"
   },
   "custom-operators": {
     "status": "partial",
@@ -439,9 +439,9 @@ const LYREN_ENTRIES = {
     "code": "// 該当機能なし"
   },
   "simd-vectors": {
-    "status": "partial",
-    "note": "ベクトル化はスカラーの意味論を保持するよう仕様で制約されている (オーバーフロー・レーン・順序・端数)。明示的な SIMD 型の公開情報は限定的。",
-    "code": "// 自動ベクトル化は意味論を保持する規則。明示 SIMD は未確認"
+    "status": "yes",
+    "note": "`simd u32 4` のような明示的なベクトル型が ABI 仕様に登場する (要素型×レーン数)。自動ベクトル化はスカラーの意味論 (オーバーフロー・レーン順序・端数処理) を保持することが仕様で厳密に要求される。",
+    "code": "let words : ref (slice u8 32) -> simd u32 8 := ...\nlet sha256_rounds : has sha256 -> simd u32 4 -> simd u32 4"
   },
   "assertions": {
     "status": "partial",
