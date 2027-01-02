@@ -1896,7 +1896,7 @@ EXPRESSIONS.push({
     },
     "go": {
       "status": "no",
-      "note": "nil ポインタ・nil インターフェースがあり、コンパイラは何も検査しない。実行時パニックで初めて気づく。ゼロ値の文化とも相まって見逃しやすい。",
+      "note": "nil ポインタ・nil インターフェースがあり、コンパイラは何も検査しない。実行時パニックで初めて気づく。ゼロ値の文化とも相まって見逃しやすい。自作の Optional[T] ({ Value T; Set bool }) でポインタを避ける手はあるが、言語標準ではなく強制力もない。",
       "code": "func len_(s *string) int {\n    if s == nil {\n        return 0\n    }\n    return len(*s) // nil チェックを忘れてもコンパイルは通る\n}"
     },
     "csharp": {
@@ -6050,7 +6050,7 @@ EXPRESSIONS.push({
     },
     "go": {
       "status": "partial",
-      "note": "iota で列挙風。データ持ちバリアントは interface で模倣。",
+      "note": "名前付き型 + const (や iota) で列挙風。switch の漏れは golangci-lint の `exhaustive` で検査できるが、Color(99) のような不正値の生成・代入自体は止められない。データ持ちバリアントは sealed 風 interface で模倣し `gochecksumtype` で補う。",
       "code": "type Color int\nconst (\n    Red Color = iota\n    Green\n)"
     },
     "csharp": {
@@ -8328,7 +8328,7 @@ EXPRESSIONS.push({
     },
     "go": {
       "status": "yes",
-      "note": "struct リテラル。",
+      "note": "struct リテラル。フィールド書き忘れはコンパイラを通ってゼロ値になるが、golangci-lint の `exhaustruct_v5` で初期化漏れを静的検査できる。",
       "code": "type Point struct{ X, Y float64 }\np := Point{1, 2}"
     },
     "csharp": {
